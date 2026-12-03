@@ -1,12 +1,12 @@
 /***********************************************************************************************************************
  * File Name    : wifi_app.h
- * Description  : Contains declarations of data structures and functions used in wifi_ep.c.
+ * Description  : Contains declarations of data structures and functions used in wifi_app.c.
  **********************************************************************************************************************/
-/***********************************************************************************************************************
-* Copyright (c) 2020 - 2024 Renesas Electronics Corporation and/or its affiliates
+/*
+* Copyright (c) 2020 - 2026 Renesas Electronics Corporation and/or its affiliates
 *
 * SPDX-License-Identifier: BSD-3-Clause
-***********************************************************************************************************************/
+*/
 
 #ifndef WIFI_APP_H_
 #define WIFI_APP_H_
@@ -76,9 +76,6 @@ typedef enum e_led_state
  * User-defined APIs
  **********************************************************************************************************************/
 
-/*
- * function declarations
- */
 fsp_err_t      wifi_init(void);
 fsp_err_t      wifi_preinit(void);
 fsp_err_t      wifi_deinit(void);
@@ -89,4 +86,4 @@ WIFISecurity_t user_wifi_security(char * value);
 void           led_on_off(e_led_type_t ltype, e_led_state_t lled_state);
 void           led_toggle(e_led_type_t ltype);
 
-#endif                                 /* WIFI_APP_H_ */
+#endif  /* WIFI_APP_H_ */

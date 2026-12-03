@@ -2,11 +2,11 @@
  * File Name    : wifi_app.c
  * Description  : Contains data structures and functions used in wifi_ek_ra6m3_sierra.
  **********************************************************************************************************************/
-/***********************************************************************************************************************
-* Copyright (c) 2020 - 2024 Renesas Electronics Corporation and/or its affiliates
+/*
+* Copyright (c) 2020 - 2026 Renesas Electronics Corporation and/or its affiliates
 *
 * SPDX-License-Identifier: BSD-3-Clause
-***********************************************************************************************************************/
+*/
 
 #include "common_utils.h"
 #include "wifi_app.h"
@@ -59,11 +59,6 @@ fsp_err_t wifi_init (void)
     return err;
 }
 
-/*******************************************************************************************************************//**
- * @brief       This functions disconnects the socket connection and closes the WiFi module.
- * @param[in]   None
- * @retval      fsp_err_t: FSP_SUCCESS, FSP_ERR_WIFI_INIT_FAILED, FSP_ERR_WIFI_FAILED
- **********************************************************************************************************************/
 fsp_err_t wifi_deinit (void)
 {
     fsp_err_t err = FSP_SUCCESS;
@@ -82,13 +77,6 @@ fsp_err_t wifi_deinit (void)
     return err;
 }
 
-/*******************************************************************************************************************//**
- * @brief       This functions takes user  WiFi AP's SSID, Password and security type
- *              credentials. And connects to the SSID.
- * @param[IN]   None.
- * @retval      FSP_SUCCESS                 Upon successful completion of the function.
- * @retval      Any Other Error code        If WiFi AP connect fails.
- **********************************************************************************************************************/
 fsp_err_t wifi_connect (void)
 {
     fsp_err_t           err       = FSP_SUCCESS;
@@ -109,12 +97,6 @@ fsp_err_t wifi_connect (void)
     return err;
 }
 
-/*******************************************************************************************************************//**
- * @brief       This functions ping the IP address.
- * @param[in]   p_ip_addr                   Pointer to IP address array.
- * @retval      FSP_SUCCESS                 Upon successful ping.
- * @retval      Any Other Error code        If ping fails.
- **********************************************************************************************************************/
 fsp_err_t ping (uint8_t * p_ip_addr)
 {
     fsp_err_t err = FSP_SUCCESS;
@@ -138,11 +120,6 @@ fsp_err_t ping (uint8_t * p_ip_addr)
     return err;
 }
 
-/*******************************************************************************************************************//**
- * @brief       This functions converts the security type selected by the user to supported security type IOT SDK.
- * @param[in]   value                   Security type configured by the user.
- * @retval      WIFISecurity_t          Security type supported by AWS Wi-Fi for IOT SDK (WIFISecurity_t).
- **********************************************************************************************************************/
 WIFISecurity_t user_wifi_security (char * value)
 {
     if (0 == strcmp(value, "Open"))
@@ -171,13 +148,6 @@ WIFISecurity_t user_wifi_security (char * value)
     }
 }
 
-/***********************************************************************************************************************
- * @brief       This function turns ON/OFF the LED based on the type(Colored LED) and its requested action.
- *
- * @param[IN]   e_led_type    Type of LED, (GREEN, BLUE, RED).
- * @param[IN]   lled_state    Requested Action for the LED, (LED_OFF, LED_ON).
- * @retval      void
- **********************************************************************************************************************/
 void led_on_off (e_led_type_t ltype, e_led_state_t lled_state)
 {
     /* Get pin to toggle */
@@ -204,13 +174,6 @@ void led_on_off (e_led_type_t ltype, e_led_state_t lled_state)
     R_BSP_PinAccessDisable();
 }
 
-/***********************************************************************************************************************
- * @brief       This function toggles(Turns ON if it was OFF or vice versa) the LED, based on the type of LED(Colored LED).
- * The periodic toggle is based on Application code handling or any other mechanism(such as Timer).
- *
- * @param[IN]   e_led_type    Type of LED, (GREEN, BLUE, RED).
- * @retval      void
- **********************************************************************************************************************/
 void led_toggle (e_led_type_t ltype)
 {
     /* Get pin to toggle */
@@ -243,7 +206,3 @@ void led_toggle (e_led_type_t ltype)
 
     R_BSP_PinAccessDisable();
 }
-
-/*******************************************************************************************************************//**
- * @} (end addtogroup wifi_ep)
- **********************************************************************************************************************/
