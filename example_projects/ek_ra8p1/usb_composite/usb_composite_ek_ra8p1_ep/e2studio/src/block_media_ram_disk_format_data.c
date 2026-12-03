@@ -1,24 +1,14 @@
 /***********************************************************************************************************************
- * File Name     : block_media_ram_disk_format_data.c
- * Description   : Contains initialized memory that provides a FAT file system format to the RAM disk.
+ * File Name    : block_media_ram_disk_format_data.c
+ * Description  : Contains initialized memory that provides a FAT file system format to the RAM disk.
  **********************************************************************************************************************/
 /***********************************************************************************************************************
-* Copyright (c) 2020 - 2025 Renesas Electronics Corporation and/or its affiliates
-*
-* SPDX-License-Identifier: BSD-3-Clause
-***********************************************************************************************************************/
-
-#include "common_utils.h"
-#include "block_media_ram_disk.h"
-
-/***********************************************************************************************************************
- * Exported global variables (to be accessed by other files)
+ * Copyright (c) 2020 - 2026 Renesas Electronics Corporation and/or its affiliates
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
  **********************************************************************************************************************/
-extern const uint8_t g_ram_disk_boot_sector[];
-extern const uint8_t g_usb_pmsc_table1[];
-extern const uint8_t g_usb_pmsc_tablefat1[];
-extern const uint8_t g_usb_pmsc_tablefat2[];
-extern const uint8_t g_usb_pmsc_rootdir[];
+
+#include "usb_composite_ep.h"
 
 /* Ram disk boot sector data */
 const uint8_t g_ram_disk_boot_sector[STRG_SECTSIZE] =
@@ -50,7 +40,7 @@ const uint8_t g_ram_disk_boot_sector[STRG_SECTSIZE] =
     (uint8_t) (STRG_TOTALSECT & 0xfful), ((uint8_t) (STRG_TOTALSECT >> 8) & 0xfful),
 #else
     0x00, 0x00,
-#endif
+#endif /* STRG_TOTALSECT < 65536 */
     /* 0x15: Media type */
     RAMDISK_MEDIATYPE,
 
@@ -74,7 +64,7 @@ const uint8_t g_ram_disk_boot_sector[STRG_SECTSIZE] =
     ((uint8_t)(STRG_TOTALSECT >> 8) & 0xfful),
     ((uint8_t)(STRG_TOTALSECT >> 16) & 0xfful),
     ((uint8_t)(STRG_TOTALSECT >> 24) & 0xfful),
-#endif
+#endif /* STRG_TOTALSECT < 65536 */
     /* 0x24: Drive number */
     0x00,
 

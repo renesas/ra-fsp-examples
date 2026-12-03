@@ -1,15 +1,11 @@
 /***********************************************************************************************************************
- * File Name    : r_usbx_pcdc_pmsc_descriptor.c
- * Description  : Contains macros and functions used in usb_composite_thread_entry.c
+ * File Name    : r_usb_pcdc_pmsc_descriptor.c
+ * Description  : Contains macros and data structures for USB PCDC and PMSC composite.
  **********************************************************************************************************************/
 /***********************************************************************************************************************
-* Copyright (c) 2020 - 2025 Renesas Electronics Corporation and/or its affiliates
-*
-* SPDX-License-Identifier: BSD-3-Clause
-***********************************************************************************************************************/
-
-/***********************************************************************************************************************
- * Includes   <System Includes> , "Project Includes"
+ * Copyright (c) 2020 - 2026 Renesas Electronics Corporation and/or its affiliates
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
  **********************************************************************************************************************/
 
 #include "r_usb_basic.h"
@@ -87,7 +83,7 @@
 
 /* Select SubClass */
 
-// #define USB_INTERFACE_SUBCLASS  (USB_SCSI)
+/* #define USB_INTERFACE_SUBCLASS  (USB_SCSI) */
 #define USB_INTERFACE_SUBCLASS        (USB_ATAPI)
 
 #define USB_VALUE_64                  (64)
@@ -564,7 +560,3 @@ const usb_descriptor_t g_usb_descriptor =
     gp_apl_string_table,            /* Pointer to the string descriptor table */
     NUM_STRING_DESCRIPTOR
 };
-
-/***********************************************************************************************************************
- * End Of File
- **********************************************************************************************************************/

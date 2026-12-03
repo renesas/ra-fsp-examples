@@ -1,56 +1,38 @@
 /***********************************************************************************************************************
  * File Name    : custom_block_media.c
- * Description  : Contains block media related function descriptions.
+ * Description  : Contains the custom block media (RAM disk) functions used by the USB PMSC module.
  **********************************************************************************************************************/
 /***********************************************************************************************************************
-* Copyright (c) 2020 - 2025 Renesas Electronics Corporation and/or its affiliates
-*
-* SPDX-License-Identifier: BSD-3-Clause
-***********************************************************************************************************************/
-
-#include "common_utils.h"
-#include "rm_block_media_api.h"
-#include "block_media_ram_disk.h"
-
-/*******************************************************************************************************************//**
- * @addtogroup usb_composite_ep
- * @{
+ * Copyright (c) 2020 - 2026 Renesas Electronics Corporation and/or its affiliates
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
  **********************************************************************************************************************/
 
-/***********************************************************************************************************************
- * Private function prototypes
- **********************************************************************************************************************/
-/* These API signatures (input parameters for all these API's) are standard signatures for block media driver
+#include <string.h>
+#include "usb_composite_ep.h"
+
+/* Private variable */
+static uint32_t s_ram_disk_base_address = RESET_VALUE;
+
+/* Private functions */
+/* These API signatures (input parameters for all these APIs) are standard signatures for block media driver
  * and used in this driver (block media custom driver) to maintain compatibility with the original block media APIs */
-static fsp_err_t RM_BLOCK_MEDIA_RAM_Open (rm_block_media_ctrl_t * const p_ctrl,\
-                                          rm_block_media_cfg_t const * const p_cfg);
-static fsp_err_t RM_BLOCK_MEDIA_RAM_MediaInit (rm_block_media_ctrl_t * const p_ctrl);
-static fsp_err_t RM_BLOCK_MEDIA_RAM_Read (rm_block_media_ctrl_t * const p_ctrl,
-                                          uint8_t * const               p_dest_address,
-                                          uint32_t const                block_address,
-                                          uint32_t const                num_blocks);
-static fsp_err_t RM_BLOCK_MEDIA_RAM_Write (rm_block_media_ctrl_t * const p_ctrl,
-                                           uint8_t const * const         p_src_address,
-                                           uint32_t const                block_address,
-                                           uint32_t const                num_blocks);
-static fsp_err_t RM_BLOCK_MEDIA_RAM_Erase (rm_block_media_ctrl_t * const p_ctrl,
-                                           uint32_t const                block_address,
-                                           uint32_t const                num_blocks);
-static fsp_err_t RM_BLOCK_MEDIA_RAM_StatusGet (rm_block_media_ctrl_t * const   p_api_ctrl,
-                                               rm_block_media_status_t * const p_status);
-static fsp_err_t RM_BLOCK_MEDIA_RAM_InfoGet (rm_block_media_ctrl_t * const p_ctrl,\
-                                             rm_block_media_info_t * const p_info);
-static fsp_err_t RM_BLOCK_MEDIA_RAM_Close (rm_block_media_ctrl_t * const p_ctrl);
+static fsp_err_t RM_BLOCK_MEDIA_RAM_Open(rm_block_media_ctrl_t * const p_ctrl,
+                                         rm_block_media_cfg_t const * const p_cfg);
+static fsp_err_t RM_BLOCK_MEDIA_RAM_MediaInit(rm_block_media_ctrl_t * const p_ctrl);
+static fsp_err_t RM_BLOCK_MEDIA_RAM_Read(rm_block_media_ctrl_t * const p_ctrl, uint8_t * const p_dest_address,
+                                         uint32_t const block_address, uint32_t const num_blocks);
+static fsp_err_t RM_BLOCK_MEDIA_RAM_Write(rm_block_media_ctrl_t * const p_ctrl, uint8_t const * const p_src_address,
+                                          uint32_t const block_address, uint32_t const num_blocks);
+static fsp_err_t RM_BLOCK_MEDIA_RAM_Erase(rm_block_media_ctrl_t * const p_ctrl, uint32_t const block_address,
+                                          uint32_t const num_blocks);
+static fsp_err_t RM_BLOCK_MEDIA_RAM_StatusGet(rm_block_media_ctrl_t * const p_api_ctrl,
+                                              rm_block_media_status_t * const p_status);
+static fsp_err_t RM_BLOCK_MEDIA_RAM_InfoGet(rm_block_media_ctrl_t * const p_ctrl,
+                                            rm_block_media_info_t * const p_info);
+static fsp_err_t RM_BLOCK_MEDIA_RAM_Close(rm_block_media_ctrl_t * const p_ctrl);
 
-/* Global variables */
-extern volatile bool g_blockmedia_complete_event;
-extern const uint8_t g_ram_disk_boot_sector[];
-extern const uint8_t g_usb_pmsc_table1[];
-extern const uint8_t g_usb_pmsc_tablefat1[];
-extern const uint8_t g_usb_pmsc_tablefat2[];
-extern const uint8_t g_usb_pmsc_rootdir[];
-uint32_t g_ram_disk_base_address;
-
+/* Global variable */
 const rm_block_media_api_t g_rm_block_media_on_user_media =
 {
     .open       = RM_BLOCK_MEDIA_RAM_Open,
@@ -62,28 +44,23 @@ const rm_block_media_api_t g_rm_block_media_on_user_media =
     .statusGet  = RM_BLOCK_MEDIA_RAM_StatusGet,
     .close      = RM_BLOCK_MEDIA_RAM_Close,
 };
-extern uint32_t __ddsc_RAM_END;
-#define ALIGN_4K (4096)
 
 /*******************************************************************************************************************//**
- * Opens the module.
- *
- * Implements @ref rm_block_media_api_t::open().
- *
- * @retval     FSP_SUCCESS                     Module is available and is now open.
- * @retval     Any other error code apart from FSP_SUCCESS on unsuccessful operation.
+ * @brief     This function opens the RAM disk and copies the FAT file system format data to it.
+ * @param[in] p_ctrl                    Pointer to the control structure.
+ * @param[in] p_cfg                     Pointer to a configuration structure.
+ * @retval    FSP_SUCCESS               Opened successfully.
  **********************************************************************************************************************/
-fsp_err_t RM_BLOCK_MEDIA_RAM_Open (rm_block_media_ctrl_t * const p_ctrl, rm_block_media_cfg_t const * const p_cfg)
+static fsp_err_t RM_BLOCK_MEDIA_RAM_Open(rm_block_media_ctrl_t * const p_ctrl, rm_block_media_cfg_t const * const p_cfg)
 {
     FSP_PARAMETER_NOT_USED(p_ctrl);
     FSP_PARAMETER_NOT_USED(p_cfg);
     uint32_t adr = RESET_VALUE;
 
     /* Update the SRAM media address and copy the boot sector data to it */
-
-    g_ram_disk_base_address = (uint32_t)&(__ddsc_RAM_END);
-    g_ram_disk_base_address = (g_ram_disk_base_address + (ALIGN_4K - 1)) & (uint32_t)~(ALIGN_4K - 1);
-    adr = g_ram_disk_base_address;
+    s_ram_disk_base_address = (uint32_t)&(__ddsc_RAM_END);
+    s_ram_disk_base_address = (s_ram_disk_base_address + (ALIGN_4K - 1U)) & (uint32_t)~(ALIGN_4K - 1U);
+    adr = s_ram_disk_base_address;
     memcpy((void *)adr, (void *)&g_ram_disk_boot_sector, STRG_SECTSIZE);
 
     /* Update the SRAM media address and copy the usb_pmsc table data to it */
@@ -106,75 +83,75 @@ fsp_err_t RM_BLOCK_MEDIA_RAM_Open (rm_block_media_ctrl_t * const p_ctrl, rm_bloc
 }
 
 /*******************************************************************************************************************//**
- * Initializes the media. This function blocks until all identification and configuration commands are complete.
- *
- * Implements @ref rm_block_media_api_t::mediaInit().
- *
- * @retval     FSP_SUCCESS               Module is initialized and ready to access the memory device.
+ * @brief     This function initializes the RAM disk. It does not block because no initialization is required.
+ * @param[in] p_ctrl                    Pointer to the control structure.
+ * @retval    FSP_SUCCESS               Initialized successfully.
  **********************************************************************************************************************/
-fsp_err_t RM_BLOCK_MEDIA_RAM_MediaInit (rm_block_media_ctrl_t * const p_ctrl)
+static fsp_err_t RM_BLOCK_MEDIA_RAM_MediaInit(rm_block_media_ctrl_t * const p_ctrl)
 {
     FSP_PARAMETER_NOT_USED(p_ctrl);
+
     /* Set the block media complete event flag */
     g_blockmedia_complete_event = true;
+
     return FSP_SUCCESS;
 }
 
 /*******************************************************************************************************************//**
- * Reads data from a media.
- * Implements @ref rm_block_media_api_t::read().
- *
- * @retval     FSP_SUCCESS                   Data read successfully.
- * @retval     Any other error code apart from FSP_SUCCESS on unsuccessful operation.
+ * @brief      This function reads data from the RAM disk.
+ * @param[in]  p_ctrl                   Pointer to the control structure.
+ * @param[out] p_dest_address           Pointer to the buffer storing the data read.
+ * @param[in]  block_address            Block address to start reading from.
+ * @param[in]  num_blocks               Number of blocks to read.
+ * @retval     FSP_SUCCESS              Read successfully.
  **********************************************************************************************************************/
-fsp_err_t RM_BLOCK_MEDIA_RAM_Read (rm_block_media_ctrl_t * const p_ctrl,
-                                     uint8_t * const               p_dest_address,
-                                     uint32_t const                block_address,
-                                     uint32_t const                num_blocks)
+static fsp_err_t RM_BLOCK_MEDIA_RAM_Read(rm_block_media_ctrl_t * const p_ctrl, uint8_t * const p_dest_address,
+                                         uint32_t const block_address, uint32_t const num_blocks)
 {
     FSP_PARAMETER_NOT_USED(p_ctrl);
 
-    /* Copy block from specified RAM disk block address to read_buffer */
-    memcpy(p_dest_address, (void *)(g_ram_disk_base_address + (block_address * STRG_SECTSIZE)),\
+    /* Copy the block from the specified RAM disk block address to the read buffer */
+    memcpy(p_dest_address, (void *)(s_ram_disk_base_address + (block_address * STRG_SECTSIZE)),
            (STRG_SECTSIZE * num_blocks));
 
     /* Set the block media complete event flag */
     g_blockmedia_complete_event = true;
+
     return FSP_SUCCESS;
 }
 
 /*******************************************************************************************************************//**
- * Writes data to a media.
- * Implements @ref rm_block_media_api_t::write().
- *
- * @retval     FSP_SUCCESS                   Write finished successfully.
- * @retval     Any other error code apart from FSP_SUCCESS on unsuccessful operation.
+ * @brief     This function writes data to the RAM disk.
+ * @param[in] p_ctrl                    Pointer to the control structure.
+ * @param[in] p_src_address             Pointer to the buffer storing the data to write.
+ * @param[in] block_address             Block address to start writing to.
+ * @param[in] num_blocks                Number of blocks to write.
+ * @retval    FSP_SUCCESS               Written successfully.
  **********************************************************************************************************************/
-fsp_err_t RM_BLOCK_MEDIA_RAM_Write (rm_block_media_ctrl_t * const p_ctrl,
-                                    uint8_t const * const         p_src_address,
-                                    uint32_t const                block_address,
-                                    uint32_t const                num_blocks)
+static fsp_err_t RM_BLOCK_MEDIA_RAM_Write(rm_block_media_ctrl_t * const p_ctrl, uint8_t const * const p_src_address,
+                                          uint32_t const block_address, uint32_t const num_blocks)
 {
     FSP_PARAMETER_NOT_USED(p_ctrl);
 
-    /* Copy block from write_buffer to appropriate block address in RAM disk */
-    memcpy((void *)(g_ram_disk_base_address + (block_address * STRG_SECTSIZE)), p_src_address,\
+    /* Copy the block from the write buffer to the appropriate block address in the RAM disk */
+    memcpy((void *)(s_ram_disk_base_address + (block_address * STRG_SECTSIZE)), p_src_address,
            (STRG_SECTSIZE * num_blocks));
 
     /* Set the block media complete event flag */
     g_blockmedia_complete_event = true;
+
     return FSP_SUCCESS;
 }
 
 /*******************************************************************************************************************//**
- * Erases sectors of a media.
- * Implements @ref rm_block_media_api_t::erase().
- *
- * @retval     FSP_SUCCESS                   Erase operation requested.
+ * @brief     This function erases sectors of the RAM disk. It does nothing because no erase is required.
+ * @param[in] p_ctrl                    Pointer to the control structure.
+ * @param[in] block_address             Block address to start erasing from.
+ * @param[in] num_blocks                Number of blocks to erase.
+ * @retval    FSP_SUCCESS               Erase requested successfully.
  **********************************************************************************************************************/
-fsp_err_t RM_BLOCK_MEDIA_RAM_Erase (rm_block_media_ctrl_t * const p_ctrl,
-                                    uint32_t const                block_address,
-                                    uint32_t const                num_blocks)
+static fsp_err_t RM_BLOCK_MEDIA_RAM_Erase(rm_block_media_ctrl_t * const p_ctrl, uint32_t const block_address,
+                                          uint32_t const num_blocks)
 {
     FSP_PARAMETER_NOT_USED(p_ctrl);
     FSP_PARAMETER_NOT_USED(block_address);
@@ -182,16 +159,18 @@ fsp_err_t RM_BLOCK_MEDIA_RAM_Erase (rm_block_media_ctrl_t * const p_ctrl,
 
     /* Set the block media complete event flag */
     g_blockmedia_complete_event = true;
+
     return FSP_SUCCESS;
 }
 
 /*******************************************************************************************************************//**
- * Provides driver status. Implements @ref rm_block_media_api_t::statusGet().
- *
- * @retval     FSP_SUCCESS                   Status stored in p_status.
+ * @brief      This function gets the status of the RAM disk.
+ * @param[in]  p_api_ctrl               Pointer to the control structure.
+ * @param[out] p_status                 Pointer to the structure storing the status.
+ * @retval     FSP_SUCCESS              Got successfully.
  **********************************************************************************************************************/
-fsp_err_t RM_BLOCK_MEDIA_RAM_StatusGet (rm_block_media_ctrl_t * const   p_api_ctrl,
-                                        rm_block_media_status_t * const p_status)
+static fsp_err_t RM_BLOCK_MEDIA_RAM_StatusGet(rm_block_media_ctrl_t * const p_api_ctrl,
+                                              rm_block_media_status_t * const p_status)
 {
     FSP_PARAMETER_NOT_USED(p_api_ctrl);
 
@@ -204,15 +183,16 @@ fsp_err_t RM_BLOCK_MEDIA_RAM_StatusGet (rm_block_media_ctrl_t * const   p_api_ct
 }
 
 /*******************************************************************************************************************//**
- * Retrieves module information. Implements @ref rm_block_media_api_t::infoGet().
- *
- * @retval     FSP_SUCCESS                   Erase operation requested.
+ * @brief      This function gets the information of the RAM disk.
+ * @param[in]  p_ctrl                   Pointer to the control structure.
+ * @param[out] p_info                   Pointer to the structure storing the information.
+ * @retval     FSP_SUCCESS              Got successfully.
  **********************************************************************************************************************/
-fsp_err_t RM_BLOCK_MEDIA_RAM_InfoGet (rm_block_media_ctrl_t * const p_ctrl, rm_block_media_info_t * const p_info)
+static fsp_err_t RM_BLOCK_MEDIA_RAM_InfoGet(rm_block_media_ctrl_t * const p_ctrl, rm_block_media_info_t * const p_info)
 {
     FSP_PARAMETER_NOT_USED(p_ctrl);
 
-    /* Update the block media driver info */
+    /* Update the block media driver information */
     p_info->sector_size_bytes = STRG_SECTSIZE;
     p_info->num_sectors       = STRG_TOTALSECT;
     p_info->reentrant         = false;
@@ -222,17 +202,13 @@ fsp_err_t RM_BLOCK_MEDIA_RAM_InfoGet (rm_block_media_ctrl_t * const p_ctrl, rm_b
 }
 
 /*******************************************************************************************************************//**
- * Closes an open media. Implements @ref rm_block_media_api_t::close().
- *
- * @retval     FSP_SUCCESS                   Successful close.
+ * @brief     This function closes the RAM disk.
+ * @param[in] p_ctrl                    Pointer to the control structure.
+ * @retval    FSP_SUCCESS               Closed successfully.
  **********************************************************************************************************************/
-fsp_err_t RM_BLOCK_MEDIA_RAM_Close (rm_block_media_ctrl_t * const p_ctrl)
+static fsp_err_t RM_BLOCK_MEDIA_RAM_Close(rm_block_media_ctrl_t * const p_ctrl)
 {
     FSP_PARAMETER_NOT_USED(p_ctrl);
 
     return FSP_SUCCESS;
 }
-
-/*******************************************************************************************************************//**
- * @} (end addtogroup usb_composite_ep)
- **********************************************************************************************************************/

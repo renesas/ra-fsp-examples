@@ -1,99 +1,31 @@
 /***********************************************************************************************************************
  * File Name    : audio_playback_dac.c
- * Description  : Contains data structures and functions used to play back the recorded audio by DAC.
+ * Description  : Contains data structures and functions used in audio_playback_dac.c.
  **********************************************************************************************************************/
 /***********************************************************************************************************************
-* Copyright (c) 2025 Renesas Electronics Corporation and/or its affiliates
-*
-* SPDX-License-Identifier: BSD-3-Clause
-***********************************************************************************************************************/
+ * Copyright (c) 2025 - 2026 Renesas Electronics Corporation and/or its affiliates
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ **********************************************************************************************************************/
 
 #include "audio_playback_dac.h"
 
 #if (ENABLE_PLAYBACK == 1U)
+/* Private variables */
+static volatile bool s_b_playback_started = false;
+static volatile bool s_b_audio_stop = false;
+static volatile uint32_t s_sample_offset = RESET_VALUE;
+static uint16_t s_playback_buffer[RECORD_BUFFER_SAMPLE] BSP_PLACE_IN_SECTION (BSP_UNINIT_SECTION_PREFIX ".sdram") = {0};
 
-/* Private global variables */
-static volatile bool g_playback_started = false;
-static volatile bool g_audio_stop = false;
-static volatile bool g_exit_flag = false;
-static uint32_t g_sample_offset = RESET_VALUE;
-static uint16_t g_playback_buffer[RECORD_BUFFER_SAMPLE] BSP_PLACE_IN_SECTION (BSP_UNINIT_SECTION_PREFIX ".sdram") = {0};
-
-/* External variables */
-extern int32_t g_record_buffer[RECORD_BUFFER_SAMPLE];
-extern pdm_buf_size_t g_buf_size;
-
-/* Private functions declarations */
-static fsp_err_t audio_playback_start(void);
-static fsp_err_t audio_playback_stop(void);
-static fsp_err_t process_audio_control(uint8_t user_input);
+/* Private function */
 static uint16_t pcm_to_dac12_with_gain(int32_t pcm_data, uint32_t gain_q15);
-static void convert_block_pcm_to_dac12(size_t samples, uint16_t volume_percent);
 
 /***********************************************************************************************************************
- *  Function Name: playback_operation
- *  Description  : This function is used to playback the recorded audio by DAC.
- *  Arguments    : None.
- *  Return Value : FSP_SUCCESS    Upon successful operation.
- *                 Any other error code apart from FSP_SUCCESS.
- **********************************************************************************************************************/
-fsp_err_t playback_operation (void)
-{
-    fsp_err_t err = FSP_SUCCESS;
-    uint8_t user_selection = RESET_VALUE;
-
-    /* Convert to DAC data */
-    convert_block_pcm_to_dac12(g_buf_size.samples, PLAYBACK_VOLUME_PERCENT);
-
-    /* Play back menu options */
-    APP_PRINT(MENU);
-
-    /* Clear g_exit_flag */
-    g_exit_flag = false;
-
-    while (!g_exit_flag)
-    {
-        if (APP_CHECK_DATA)
-        {
-            /* Get the selection */
-            user_selection = user_input_get();
-
-            /* Process audio according to user input */
-            err = process_audio_control(user_selection);
-            APP_ERR_RET(FSP_SUCCESS != err, err, "process_user_input function failed\r\n");
-        }
-
-        /* Play continuous audio until the user selects audio stop */
-        if (g_playback_started && (!g_audio_stop))
-        {
-            /* Clear the g_playback_started flag */
-            g_playback_started = false;
-
-            /* Transfer DAC data from SDRAM to DAC register */
-            err = R_DMAC_Reset(&g_transfer0_ctrl, &g_playback_buffer[g_sample_offset], (void *) DAC12_DATA_REG, ONE_SEC_FRAME_SAMPLE);
-            APP_ERR_RET(FSP_SUCCESS != err, err, "** R_DMAC_Reset API failed **\r\n");
-
-            /* Replay the audio */
-            if (g_sample_offset >= (g_buf_size.samples - ONE_SEC_FRAME_SAMPLE))
-            {
-                APP_PRINT("\r\nAudio replaying...\r\n");
-                g_sample_offset = RESET_VALUE;
-            }
-        }
-    }
-
-    return err;
-}
-/***********************************************************************************************************************
-* End of function playback_operation.
-***********************************************************************************************************************/
-
-/***********************************************************************************************************************
- *  Function Name: audio_playback_init
- *  Description  : This function is used to initialize the modules use to playback audio.
- *  Arguments    : None.
- *  Return Value : FSP_SUCCESS    Upon successful operation.
- *                 Any other error code apart from FSP_SUCCESS.
+ * Function Name: audio_playback_init.
+ * Description  : This function initializes the modules used to playback audio.
+ * Arguments    : None.
+ * Return Value : FSP_SUCCESS                 Initialized successfully.
+ *                Any other error codes       Failed to initialize.
  **********************************************************************************************************************/
 fsp_err_t audio_playback_init(void)
 {
@@ -101,139 +33,165 @@ fsp_err_t audio_playback_init(void)
 
     /* Initialize the AGT */
     err = R_AGT_Open(&g_timer0_ctrl, &g_timer0_cfg);
-    APP_ERR_RET(FSP_SUCCESS != err, err, "** R_AGT_Open API failed **\r\n");
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
 
     /* Initialize the DMAC */
     err = R_DMAC_Open(&g_transfer0_ctrl, &g_transfer0_cfg);
-    APP_ERR_RET(FSP_SUCCESS != err, err, "** R_DMAC_Open API failed **\r\n");
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
 
     /* Initialize the DAC */
     err = R_DAC_B_Open(&g_dac_b0_ctrl, &g_dac_b0_cfg);
-    APP_ERR_RET(FSP_SUCCESS != err, err, "** R_DAC_B_Open API failed **\r\n");
 
     return err;
 }
 /***********************************************************************************************************************
-* End of function audio_playback_init.
-***********************************************************************************************************************/
+ * End of function audio_playback_init.
+ **********************************************************************************************************************/
 
 /***********************************************************************************************************************
- *  Function Name: audio_playback_start
- *  Description  : This function is used to start the playback operation.
- *  Arguments    : None.
- *  Return Value : FSP_SUCCESS    Upon successful operation.
- *                 Any other error code apart from FSP_SUCCESS.
+ * Function Name: audio_playback_start.
+ * Description  : This function starts the playback operation.
+ * Arguments    : None.
+ * Return Value : FSP_SUCCESS                 Started successfully.
+ *                Any other error codes       Failed to start.
  **********************************************************************************************************************/
-static fsp_err_t audio_playback_start(void)
+fsp_err_t audio_playback_start(void)
 {
     fsp_err_t err = FSP_SUCCESS;
 
-    /* Set g_playback_started flag and clear g_audio_stop flag to start play the audio */
-    g_playback_started = true;
-    g_audio_stop = false;
+    /* Set s_b_playback_started flag and clear s_b_audio_stop flag to start playing the audio */
+    s_b_playback_started = true;
+    s_b_audio_stop = false;
 
     /* Start DAC_B module */
     err = R_DAC_B_Start(&g_dac_b0_ctrl);
-    APP_ERR_RET(FSP_SUCCESS != err, err, "**R_DAC_B_Start API failed**\r\n");
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
 
     /* Start AGT to trigger DMAC with sample rate same as the record audio frequency */
     err = R_AGT_Start(&g_timer0_ctrl);
-    APP_ERR_RET(FSP_SUCCESS != err, err, "**R_AGT_Start API failed**\r\n");
 
     return err;
 }
 /***********************************************************************************************************************
-* End of function audio_playback_start.
-***********************************************************************************************************************/
+ * End of function audio_playback_start.
+ **********************************************************************************************************************/
 
 /***********************************************************************************************************************
- *  Function Name: audio_playback_stop
- *  Description  : This function is used to stop the playback operation.
- *  Arguments    : None.
- *  Return Value : FSP_SUCCESS    Upon successful operation.
- *                 Any other error code apart from FSP_SUCCESS.
+ * Function Name: audio_playback_stop.
+ * Description  : This function stops the playback operation.
+ * Arguments    : None.
+ * Return Value : FSP_SUCCESS                 Stopped successfully.
+ *                Any other error codes       Failed to stop.
  **********************************************************************************************************************/
-static fsp_err_t audio_playback_stop(void)
+fsp_err_t audio_playback_stop(void)
 {
     fsp_err_t err = FSP_SUCCESS;
 
-    /* Set g_audio_stop flag to stop play the audio */
-    g_audio_stop = true;
+    /* Set s_b_audio_stop flag to stop playing the audio */
+    s_b_audio_stop = true;
 
     /* Stop DAC_B module */
     err = R_DAC_B_Stop(&g_dac_b0_ctrl);
-    APP_ERR_RET(FSP_SUCCESS != err, err, "**R_DAC_B_Stop API failed**\r\n");
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
 
     /* Stop AGT module */
     err = R_AGT_Stop(&g_timer0_ctrl);
-    APP_ERR_RET(FSP_SUCCESS != err, err, "**R_AGT_Stop API failed**\r\n");
 
     return err;
 }
 /***********************************************************************************************************************
-* End of function audio_playback_stop.
-***********************************************************************************************************************/
+ * End of function audio_playback_stop.
+ **********************************************************************************************************************/
 
 /***********************************************************************************************************************
- *  Function Name: process_audio_control
- *  Description  : This function is used to process the audio control according to user input.
- *  Arguments    : user_input     Audio control selection from user input.
- *  Return Value : FSP_SUCCESS    Upon successful operation.
- *                 Any other error code apart from FSP_SUCCESS.
+ * Function Name: audio_playback_next.
+ * Description  : This function transfers the next frame of the DAC data. It plays continuous audio until the audio
+ *                is stopped.
+ * Arguments    : p_replay                    Pointer to store whether the audio is replayed from the beginning.
+ * Return Value : FSP_SUCCESS                 Operated successfully.
+ *                Any other error codes       Failed to operate.
  **********************************************************************************************************************/
-static fsp_err_t process_audio_control(uint8_t user_input)
+fsp_err_t audio_playback_next(bool * p_replay)
 {
     fsp_err_t err = FSP_SUCCESS;
-    switch (user_input)
+
+    *p_replay = false;
+
+    if (s_b_playback_started && (!s_b_audio_stop))
     {
-        case PLAY_AUDIO:
-        {
-            /* Start playing audio */
-            err = audio_playback_start();
-            APP_ERR_RET(FSP_SUCCESS != err, err, "audio_playback_start failed\r\n");
+        /* Clear the s_b_playback_started flag */
+        s_b_playback_started = false;
 
-            APP_PRINT("\r\nAudio replay started (loop mode)\r\n");
-            APP_PRINT("Playing recorded audio...\r\n");
-        }
-        break;
-        case STOP_AUDIO:
+        /* Transfer DAC data from SDRAM to DAC register */
+        err = R_DMAC_Reset(&g_transfer0_ctrl, &s_playback_buffer[s_sample_offset], (void *) DAC12_DATA_REG,
+                           ONE_SEC_FRAME_SAMPLE);
+        if (FSP_SUCCESS != err)
         {
-            /* Stop playing audio */
-            err = audio_playback_stop();
-            APP_ERR_RET(FSP_SUCCESS != err, err, "audio_playback_stop failed\r\n");
-
-            APP_PRINT("\r\nAudio replay stopped\r\n");
+            return err;
         }
-        break;
-        case RECORD_NEW_AUDIO:
+
+        /* Replay the audio */
+        if (s_sample_offset >= (g_buf_size.samples - ONE_SEC_FRAME_SAMPLE))
         {
-            /* Force stop playing audio before recording the new audio */
-            err = audio_playback_stop();
-            APP_ERR_RET(FSP_SUCCESS != err, err, "audio_playback_stop failed\r\n");
-
-            /* Break the playback operation loop */
-            g_exit_flag = true;
-
+            *p_replay = true;
+            s_sample_offset = RESET_VALUE;
         }
-        break;
-        default:
-        {
-            APP_PRINT("\r\nInvalid Input entered\r\n");
-        }
-        break;
     }
+
     return err;
 }
 /***********************************************************************************************************************
-* End of function process_audio_control.
-***********************************************************************************************************************/
+ * End of function audio_playback_next.
+ **********************************************************************************************************************/
 
 /***********************************************************************************************************************
- *  Function Name: pcm_to_dac12_with_gain
- *  Description  : This function is used to convert PCM data to DAC 12-bit data.
- *  Arguments    : pcm_data       PCM value.
- *                 gain_q15       Gain value in Q15 format converted from volume percent.
- *  Return Value : dac_val        DAC value converted from PCM value.
+ * Function Name: audio_playback_deinit.
+ * Description  : This function closes the modules used to playback audio if they are opened.
+ * Arguments    : None.
+ * Return Value : None.
+ **********************************************************************************************************************/
+void audio_playback_deinit(void)
+{
+    /* Close opened DMAC module */
+    if (g_transfer0_ctrl.open)
+    {
+        (void)R_DMAC_Close(&g_transfer0_ctrl);
+    }
+
+    /* Close opened AGT module */
+    if (g_timer0_ctrl.open)
+    {
+        (void)R_AGT_Close(&g_timer0_ctrl);
+    }
+
+    /* Close opened DAC_B module */
+    if (g_dac_b0_ctrl.channel_opened)
+    {
+        (void)R_DAC_B_Close(&g_dac_b0_ctrl);
+    }
+}
+/***********************************************************************************************************************
+ * End of function audio_playback_deinit.
+ **********************************************************************************************************************/
+
+/***********************************************************************************************************************
+ * Function Name: pcm_to_dac12_with_gain.
+ * Description  : This function converts PCM data to DAC 12-bit data.
+ * Arguments    : pcm_data                    PCM value.
+ *                gain_q15                    Gain value in Q15 format converted from volume percent.
+ * Return Value : dac_val                     DAC value converted from PCM value.
  **********************************************************************************************************************/
 static uint16_t pcm_to_dac12_with_gain(int32_t pcm_data, uint32_t gain_q15)
 {
@@ -241,29 +199,41 @@ static uint16_t pcm_to_dac12_with_gain(int32_t pcm_data, uint32_t gain_q15)
     int64_t pcm_with_gain = ((int64_t)pcm_data * (int64_t)gain_q15) >> 15;
 
     /* Clamp to 32-bit signed range */
-    if (pcm_with_gain < INT32_MIN) pcm_with_gain = INT32_MIN;
-    if (pcm_with_gain > INT32_MAX) pcm_with_gain = INT32_MAX;
+    if (pcm_with_gain < INT32_MIN)
+    {
+        pcm_with_gain = INT32_MIN;
+    }
+    if (pcm_with_gain > INT32_MAX)
+    {
+        pcm_with_gain = INT32_MAX;
+    }
 
     int32_t dac_value = ((int32_t)pcm_with_gain >> 20) + 2048;
 
     /* Clamp to 12-bit DAC range */
-    if (dac_value < 0) return 0;
-    if (dac_value > DAC12_MAX) return DAC12_MAX;
+    if (dac_value < 0)
+    {
+        return 0;
+    }
+    if (dac_value > DAC12_MAX)
+    {
+        return DAC12_MAX;
+    }
 
     return (uint16_t)dac_value;
 }
 /***********************************************************************************************************************
-* End of function pcm_to_dac12_with_gain.
-***********************************************************************************************************************/
+ * End of function pcm_to_dac12_with_gain.
+ **********************************************************************************************************************/
 
 /***********************************************************************************************************************
- *  Function Name: convert_block_pcm_to_dac12
- *  Description  : This function is used to convert the entire recorded data from PCM to DAC values.
- *  Arguments    : samples          Number of desired samples to be converted.
- *                 volume_percent   Target playback volume percentage.
- *  Return Value : None.
+ * Function Name: convert_block_pcm_to_dac12.
+ * Description  : This function converts the entire recorded data from PCM to DAC values.
+ * Arguments    : samples                     Number of desired samples to be converted.
+ *                volume_percent              Target playback volume percentage.
+ * Return Value : None.
  **********************************************************************************************************************/
-static void convert_block_pcm_to_dac12(size_t samples, uint16_t volume_percent)
+void convert_block_pcm_to_dac12(size_t samples, uint16_t volume_percent)
 {
     /* Convert percentage to Q15 format with rounding */
     uint32_t gain_q15 = ((volume_percent * Q15_ONE + 50) / 100);
@@ -271,39 +241,47 @@ static void convert_block_pcm_to_dac12(size_t samples, uint16_t volume_percent)
     for (size_t i = 0; i < samples; ++i)
     {
         /* Convert PCM data to DAC 12-bit data */
-        g_playback_buffer[i] = pcm_to_dac12_with_gain(g_record_buffer[i], gain_q15);
+        s_playback_buffer[i] = pcm_to_dac12_with_gain(g_record_buffer[i], gain_q15);
     }
 }
 /***********************************************************************************************************************
-* End of function convert_block_pcm_to_dac12.
-***********************************************************************************************************************/
+ * End of function convert_block_pcm_to_dac12.
+ **********************************************************************************************************************/
 
 /***********************************************************************************************************************
- *  Function Name: transfer_callback
- *  Description  : This function is used to control the playback data transfer.
- *  Arguments    : None.
- *  Return Value : None.
+ * Function Name: transfer_callback.
+ * Description  : This function controls the playback data transfer.
+ * Arguments    : p_args                      Pointer to the transfer callback argument.
+ * Return Value : None.
  **********************************************************************************************************************/
 void transfer_callback(transfer_callback_args_t *p_args)
 {
     if (NULL != p_args)
     {
         /* Continue playback operation */
-        g_playback_started = true;
+        s_b_playback_started = true;
 
         /* Transfer next frame */
-        g_sample_offset += ONE_SEC_FRAME_SAMPLE;
+        s_sample_offset += ONE_SEC_FRAME_SAMPLE;
     }
 }
 /***********************************************************************************************************************
-* End of function transfer_callback.
-***********************************************************************************************************************/
+ * End of function transfer_callback.
+ **********************************************************************************************************************/
 
 #else
-/* Do nothing when disabling the playback operation */
+/***********************************************************************************************************************
+ * Function Name: transfer_callback.
+ * Description  : This function does nothing when the playback operation is disabled.
+ * Arguments    : p_args                      Pointer to the transfer callback argument.
+ * Return Value : None.
+ **********************************************************************************************************************/
 void transfer_callback(transfer_callback_args_t *p_args)
 {
     FSP_PARAMETER_NOT_USED(p_args);
 }
+/***********************************************************************************************************************
+ * End of function transfer_callback.
+ **********************************************************************************************************************/
 
 #endif /* ENABLE_PLAYBACK */

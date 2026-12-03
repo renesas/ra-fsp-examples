@@ -3,10 +3,10 @@
  * Description  : Contains macros used in the EP.
  **********************************************************************************************************************/
 /***********************************************************************************************************************
-* Copyright (c) 2022 - 2025 Renesas Electronics Corporation and/or its affiliates
-*
-* SPDX-License-Identifier: BSD-3-Clause
-***********************************************************************************************************************/
+ * Copyright (c) 2022 - 2026 Renesas Electronics Corporation and/or its affiliates
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ **********************************************************************************************************************/
 
 #ifndef FREERTOSCONFIG_H
 #define FREERTOSCONFIG_H

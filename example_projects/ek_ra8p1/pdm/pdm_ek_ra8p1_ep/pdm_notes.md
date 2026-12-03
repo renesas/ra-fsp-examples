@@ -10,11 +10,11 @@
         3. [Additional Hardware](#additional-hardware)
         4. [Hardware Connections](#hardware-connections)
     2. [Software Requirements](#software-requirements)
-3. [Verifying the application](#verifying-the-application)
+3. [Verifying Operation](#verifying-operation)
 4. [Project Notes](#project-notes)
     1. [System Level Block Diagram](#system-level-block-diagram)
     2. [FSP Modules Used](#FSP-Modules-Used)
-    3. [Module Configuration Notes:](#module-configuration-notes)
+    3. [Module Configuration Notes](#module-configuration-notes)
     4. [API Usage](#api-usage)
     5. [Memory Usage](#memory-usage)
     6. [Clock Configuration](#clock-configuration)
@@ -27,16 +27,9 @@
 8. [Notice](#notice)
 
 # Introduction
-The project demonstrates the basic functionality of the PDMIF (Pulse Density Modulation Interface) on Renesas RA MCUs using the Renesas FSP. PDM MEMS microphones are responsible for capturing environmental sound and converting it into a 1-bit digital audio stream. First, the user specifies the recording duration in seconds, and the MCU enters LPM software standby mode. When sound is detected, the MCU wakes up and starts the PDMIF to receive and convert the 1-bit data into PCM samples, which are then stored in external SDRAM. By default, the conversion outputs 20‑bit PCM samples, but the user can change this setting in the configuration.xml as described in the guidelines provided in the markdown file. For playback, the stored PCM samples are converted into an analog signal, amplified by an external audio amplifier (such as the PMOD AMP2), and played through a standard speaker or headphones. The user enters '1' to start or resume audio playback, '2' to stop or pause the playback, or '3' to record new audio.
+The example project demonstrates the basic functionality of the PDMIF (Pulse Density Modulation Interface) on Renesas RA MCUs using the Renesas FSP. PDM MEMS microphones are responsible for capturing environmental sound and converting it into a 1-bit digital audio stream. First, the user specifies the recording duration in seconds, and the MCU enters LPM software standby mode. When sound is detected, the MCU wakes up and starts the PDMIF to receive and convert the 1-bit data into PCM samples, which are then stored in external SDRAM. By default, the conversion outputs 20‑bit PCM samples, but the user can change this setting in the configuration.xml as described in the guidelines provided in the markdown file. For playback, the stored PCM samples are converted into an analog signal, amplified by an external audio amplifier (such as the PMOD AMP2), and played through a standard speaker or headphones. The user enters '1' to start or resume audio playback, '2' to stop or pause the playback, or '3' to record new audio.
 
 The EP information and error messages are displayed in the terminal application.
-
-The User can select between the SEGGER J-Link RTT viewer and the serial terminal (UART) with J-Link OB VCOM for the terminal application. Note that the EP supports the Serial terminal by default.
-
-Notes:
-* For the RA boards support J-Link OB VCOM, the EP uses the Serial Terminal by default.
-    * The board supports J-Link OB VCOM: EK-RA8P1.
-* For RA boards that do not support J-Link OB VCOM,  EP information is communicated to the user via host PC exclusively through the SEGGER J-Link RTT Viewer instead.
 
 Please refer to the [Example Project Usage Guide](https://github.com/renesas/ra-fsp-examples/blob/master/example_projects/Example%20Project%20Usage%20Guide.pdf) 
 
@@ -47,7 +40,7 @@ To build and run the PDM example project, the following resources are needed.
 
 ### Required Boards 
 
-* 1 x RA board
+* 1 × Supported RA board
 
 ### Supported Boards 
 
@@ -55,7 +48,7 @@ To build and run the PDM example project, the following resources are needed.
 
 ### Additional Hardware 
 
-* 1 x Type-C USB cable for programming and debugging
+* 1 x USB cable for programming and debugging (USB cable type varies by board model).
 * 1 x Breadboard
 * 1 x Digital pmod AMP2 
   * Link: [Pmod AMP2: Audio Amplifier - Digilent](https://digilent.com/shop/pmod-amp2-audio-amplifier/)
@@ -67,7 +60,7 @@ To build and run the PDM example project, the following resources are needed.
 
 ## Hardware Connections
 
-* Connect the USB Debug port on RA Board to the PC using a Type-C USB cable.
+* Connect the RA board USB debug port to the host PC using the appropriate USB cable for EP programming and debugging.
 * Connect the RA Board to PMOD AMP2:
 
   | RA Board                    | PMOD AMP2           |
@@ -83,40 +76,40 @@ To build and run the PDM example project, the following resources are needed.
   * DAC output pin: DA0 P014 (J2:04)
 
 ## Software Requirements
-* Renesas Flexible Software Package (FSP): Version 6.6.0
-* e2 studio: Version 2026-07
-* SEGGER J-Link RTT Viewer: Version 9.64
-* Terminal Console Application: Tera Term version 4.99
+* Renesas Flexible Software Package (FSP): Version 6.7.0
+* e2 studio: Version 2026-10.1
+* Terminal Console Application: Tera Term or a similar application
 * LLVM Embedded Toolchain for ARM: Version 22.1.0
 
 # Verifying Operation
 
 1. Import the example project.
 2. Generate, and build the example project.
-3. Before running the example project, make sure hardware connections are completed.
+3. Before running the example project, make sure [Hardware Connections](#hardware-connections) are completed.
 4. Connect the RA MCU debug port to the host PC.
-5. Open the terminal application on the host PC and connect to the RA board.
-6. Debug or flash the example project to the RA board to view output log.
+5. Debug or flash the example project to the RA board to view output log. J-Link may be disconnected when MCU enter LPM mode. So, if debugging is not required, stop the debugging session after downloading the example project.
+6. Open the terminal application on the host PC and connect to the RA board. To view output logs on a serial terminal application (e.g., Tera Term), configure the settings as follows:
+  * To make sure the received data shows properly, the user needs to set:
+    * [Setup] -> [Terminal...] -> [New-line] -> Select [Receive: CR] & [Transmit: CR].
+  * To echo back characters typed in Tera Term, the user needs to enable it through:
+    * [Setup] -> [Terminal...] -> Check [Local echo].
+  * The configuration parameters of the serial port on the serial terminal application:
+    * Port: The port is provided by the J-Link On-Board.
+    * Speed: 115200
+    * Data: 8 bit
+    * Parity: none
+    * Stop bits: 1 bit
+    * Flow control: none
+7. Power-cycle the RA board to start the example project.
 
-Note:
-* For the Serial Terminal application: The macro USE_VIRTUAL_COM is set to 1.
-    1. To echo back typed content in Tera Term, go to [Setup] -> [Terminal...] and check [Local echo].
-    2. The configuration parameters of the serial port are:
-        - COM port: Provided by the J-Link on-board
-        - Baud rate: 115200 bps
-        - Data length: 8 bits
-        - Parity: None
-        - Stop bit: 1 bit
-        - Flow control: None
-
-* Below images show terminal appication operation.
+* Below images show terminal application operation.
   * EP Information:
 
-    ![ep_infomation](images/ep_information.png "EP Infomation")
+    ![ep_information](images/ep_information.png "EP Information")
 
-  * Desired the recorded time:
+  * Desired recording time:
 
-    ![record_menu](images/record_time_input.png "Main menu")
+    ![record_audio_input](images/record_time_input.png "Record audio input")
 
   * Record audio with VOX wakeup operation, the EP enables VOX wakeup operation by default:
 
@@ -150,10 +143,11 @@ Note:
 * While debugging the project, enter the memory view and add "g_record_buffer" (recorded data) and "g_playback_buffer" (playback data) as variables to monitor.
 * Then click on New Rendering -> Waveform -> Waveform properties
 * Set the waveform properties: 
-  * Data Size to 32 bit (for g_record_buffer ) and 16 bit (for g_playback_buffer )
+  * Data Size to 32 bit (for g_record_buffer) and 16 bit (for g_playback_buffer)
   * Y-axis precision as 32bit
   * Channel to Mono
-  * Buffer Size as "<time_record> x 2 x 32000" (e.g. Time record is 5 seconds in this case, so the Buffer Size is 320000)
+  * Buffer Size as "<time_record> x 2 x 32000"
+    e.g., Time record is 5 seconds in this case, so the Buffer Size is 320000.
 
 * Waveform Properties for Record buffer
 
@@ -163,7 +157,7 @@ Note:
 
     ![waveform_properties](images/waveform_properties_playback.png "Waveform Properties for Playback buffer")
    
-**Note:** User can add the buffer address of each channel in the memory to view the waveform of each channel connected.
+**Note:** The user can add the buffer address of each channel in the memory to view the waveform of each channel connected.
 
 * Right-click on waveform to get the Play Sample Rate for listening on PC.
 
@@ -194,7 +188,7 @@ Lastly, any non-default clock configurations and special considerations for cloc
 ## System Level Block Diagram
 High level block diagram of the system is as shown below:
  
-![PDM](images/pdm-hld.drawio.png "High Level Block Diagram")
+![PDM](images/pdm_hld.png "High Level Block Diagram")
 
 ## FSP Modules Used
 List all the various modules that are used in this example project. Refer to the FSP User Manual for further details on each module listed below.
@@ -204,11 +198,13 @@ List all the various modules that are used in this example project. Refer to the
 | PDM | PDM is used to record the audio, and wakeup MCU from LPM SW standby mode | r_pdm |
 | Transfer | DMAC is used to transfer data from SDRAM to DAC register | r_dmac |
 | Timer, Low-Power  | AGT is used to trigger data transfers at a sample rate that matches the recording frequency | r_agt |
-| DAC | DAC is used to an analog output signal on the specified pin | r_dac_b |
+| DAC | DAC is used to output an analog signal on the specified pin | r_dac_b |
 | Low Power Modes | LPM is used to enter LPM SW standby mode | r_lpm |
+| UART | UART is used for the serial terminal to print the EP information and read the user input | r_sci_b_uart |
 
 ## Module Configuration Notes
-This section describes FSP Configurator properties which are important or different than those selected by default. 
+This section describes FSP Configurator properties which are important or different than those selected by default.  
+**Note: The configuration shown in this document is based on the original target board (e.g., EK-RA8P1). Some settings may differ on other supported boards due to hardware differences.**
 
 **Configuration Properties for PDM instance**
 
@@ -216,7 +212,7 @@ This section describes FSP Configurator properties which are important or differ
 |-----------------------------------------|-------------------|----------------|------------|
 | configuration.xml > g_pdm0 PDM (r_pdm) > Properties > Settings > Property > Common > DMAC support | Disabled | Enabled | Enable DMAC support |
 | configuration.xml > g_pdm0 PDM (r_pdm) > Properties > Settings > Property > Module g_pdm0 PDM (r_pdm) > Output > Bit Format | 20 Bits mode {1 Sign bit  and [18:0] bits of the buffer} | 20 Bits mode {1 Sign bit  and [18:0] bits of the buffer} | Use 20 bits mode output. Refer [Note #4 in Special Topics](#4-select-between-16-bit-and-20-bit-pdm-bit-formats-output-notes) to change to other bit formats. |
-| configuration.xml > g_pdm0 PDM (r_pdm) > Properties > Settings > Property > Module g_pdm0 PDM (r_pdm) > Output > Target Sampling Frequency (Hz) | 32000 | 32000 | Use 32KHz as target samplng output. |
+| configuration.xml > g_pdm0 PDM (r_pdm) > Properties > Settings > Property > Module g_pdm0 PDM (r_pdm) > Output > Target Sampling Frequency (Hz) | 32000 | 32000 | Use 32 kHz as target sampling output. |
 | configuration.xml > g_pdm0 PDM (r_pdm) > Properties > Settings > Property > Module g_pdm0 PDM (r_pdm) > Data Reception > Buffer Overwrite Detection Enable | Enabled | Enabled | Enable Buffer Overwrite Detection. |
 | configuration.xml > g_pdm0 PDM (r_pdm) > Properties > Settings > Property > Module g_pdm0 PDM (r_pdm) > Interrupt > Callback | NULL | pdm_callback | It is called from the interrupt service routine (ISR) upon PDM events. |
 | configuration.xml > g_pdm0 PDM (r_pdm) > Properties > Settings > Property > Module g_pdm0 PDM (r_pdm) > Interrupt > Sound Detection Interrupt Priority | Disabled | Priority 12 | Specify the Sound Detection Interrupt Priority. |
@@ -227,7 +223,7 @@ This section describes FSP Configurator properties which are important or differ
 | configuration.xml > g_pdm0 PDM (r_pdm) > Properties > Settings > Property > Module g_pdm0 PDM (r_pdm) > Short Circuit Detection > Short Circuit Detection High Continuous Detection Count | 0 | 0x1FFF | The error interrupt will be raised when the number of consecutive 1s exceeds this value. |
 | configuration.xml > g_pdm0 PDM (r_pdm) > Properties > Settings > Property > Module g_pdm0 PDM (r_pdm) > Short Circuit Detection > Short Circuit Detection Low Continuous Detection Count | 0 | 0x1FFF | The error interrupt will be raised when the number of consecutive 0s exceeds this value. |
 | configuration.xml > g_pdm0 PDM (r_pdm) > Properties > Settings > Property > Module g_pdm0 PDM (r_pdm) > Overvoltage Detection > Overvoltage Detection Lower Limit Enable | Disabled | Enabled | Enable the overvoltage detection lower limit. |
-| configuration.xml > g_pdm0 PDM (r_pdm) > Properties > Settings > Property > Module g_pdm0 PDM (r_pdm) > Overvoltage Detection > Overvoltage Detection Lower Limit | 0 | 0x85EE0 | The error interrupt will be raised when the overvoltage detection lower limit value is small than -500000. Refer [Note #6 in Special Topics](#6-adjust-the-overvoltage-detection-range-notes) to change to other values. |
+| configuration.xml > g_pdm0 PDM (r_pdm) > Properties > Settings > Property > Module g_pdm0 PDM (r_pdm) > Overvoltage Detection > Overvoltage Detection Lower Limit | 0 | 0x85EE0 | The error interrupt will be raised when the overvoltage detection lower limit value is smaller than -500000. Refer [Note #6 in Special Topics](#6-adjust-the-overvoltage-detection-range-notes) to change to other values. |
 | configuration.xml > g_pdm0 PDM (r_pdm) > Properties > Settings > Property > Module g_pdm0 PDM (r_pdm) > Overvoltage Detection > Overvoltage Detection Upper Limit Enable | Disabled | Enabled | Enable the overvoltage detection upper limit. |
 | configuration.xml > g_pdm0 PDM (r_pdm) > Properties > Settings > Property > Module g_pdm0 PDM (r_pdm) > Overvoltage Detection > Overvoltage Detection Upper Limit | 0 | 0x7A120 | The error interrupt will be raised when the overvoltage detection upper limit value is larger than 500000. Refer [Note #6 in Special Topics](#6-adjust-the-overvoltage-detection-range-notes) to change to other values. |
 
@@ -272,7 +268,7 @@ This section describes FSP Configurator properties which are important or differ
 | configuration.xml > Stacks > g_lpm_sw_standby Low Power Modes (r_lpm) > Properties > Settings > Property > Module g_lpm_sw_standby Low Power Modes (r_lpm) > RAM Retention Control (Not available on every MCU) > RAM retention in Standby mode > Supply power to RAM Region 5 [0x220A0000, 0x220BFFFF] | ☐ | ☑  | Retained this memory region in SW Standby mode. |
 | configuration.xml > Stacks > g_lpm_sw_standby Low Power Modes (r_lpm) > Properties > Settings > Property > Module g_lpm_sw_standby Low Power Modes (r_lpm) > RAM Retention Control (Not available on every MCU) > RAM retention in Standby mode > Supply power to RAM Region 6 [0x220C0000, 0x220DFFFF] | ☐ | ☑  | Retained this memory region in SW Standby mode. |
 | configuration.xml > Stacks > g_lpm_sw_standby Low Power Modes (r_lpm) > Properties > Settings > Property > Module g_lpm_sw_standby Low Power Modes (r_lpm) > RAM Retention Control (Not available on every MCU) > RAM retention in Standby mode > Supply power to RAM Region 7 [0x220E0000, 0x220FFFFF] | ☐ | ☑  | Retained this memory region in SW Standby mode. |
-| configuration.xml > Stacks > g_lpm_sw_standby Low Power Modes (r_lpm) > Properties > Settings > Property > Module g_lpm_sw_standby Low Power Modes (r_lpm) > RAM Retention Control (Not available on every MCU) > RAM retention in Standby mode > Supply power to RAM Region 8 [0x22100000, 0x221FFFFF] | ☐ | ☑  | Retained this memory region in SW Standby mode. |
+| configuration.xml > Stacks > g_lpm_sw_standby Low Power Modes (r_lpm) > Properties > Settings > Property > Module g_lpm_sw_standby Low Power Modes (r_lpm) > RAM Retention Control (Not available on every MCU) > RAM retention in Standby mode > Supply power to RAM Region 8 [0x22100000, 0x2211FFFF] | ☐ | ☑  | Retained this memory region in SW Standby mode. |
 | configuration.xml > Stacks > g_lpm_sw_standby Low Power Modes (r_lpm) > Properties > Settings > Property > Module g_lpm_sw_standby Low Power Modes (r_lpm) > RAM Retention Control (Not available on every MCU) > RAM retention in Standby mode > Supply power to RAM Region 9 [0x22120000, 0x2213FFFF] | ☐ | ☑  | Retained this memory region in SW Standby mode. |
 | configuration.xml > Stacks > g_lpm_sw_standby Low Power Modes (r_lpm) > Properties > Settings > Property > Module g_lpm_sw_standby Low Power Modes (r_lpm) > RAM Retention Control (Not available on every MCU) > RAM retention in Standby mode > Supply power to RAM Region 10 [0x22140000, 0x2215FFFF] | ☐ | ☑  | Retained this memory region in SW Standby mode. |
 | configuration.xml > Stacks > g_lpm_sw_standby Low Power Modes (r_lpm) > Properties > Settings > Property > Module g_lpm_sw_standby Low Power Modes (r_lpm) > RAM Retention Control (Not available on every MCU) > RAM retention in Standby mode > Supply power to RAM Region 11 [0x22160000, 0x2217FFFF] | ☐ | ☑  | Retained this memory region in SW Standby mode. |
@@ -289,14 +285,6 @@ This section describes FSP Configurator properties which are important or differ
 |-----------------------------------------|-------------------|----------------|------------|
 | configuration.xml > BSP > Properties > Settings > Property > RA8P1 Family > Cache setting > Data cache | Disabled | Enabled | Enable Data cache to improve performance. |
 | configuration.xml > BSP > Properties > Settings > Property > RA8P1 Family > Cache setting > Data cache forced write-through | Disabled | Enabled | Force D-Cache to use write-through for all cacheable writes. |
-
-**Configuration Properties for the Serial Terminal (UART instance)**   
-|   Configure interrupt event path   |   Default Value   |   Used Value   |   Reason   |
-|-----------------------------------------|-------------------|----------------|------------|
-| configuration.xml > Interrupts > Interrupts Configuration > New User Event > SCI > SCI8 > SCI8 RXI (Receive data full) | empty | sci_b_uart_rxi_isr | Assign the UART receive ISR (Receive data full) to the interrupt vector table. |
-| configuration.xml > Interrupts > Interrupts Configuration > New User Event > SCI > SCI8 > SCI8 TXI (Transmit data empty) | empty | sci_b_uart_txi_isr | Assign the UART transfer ISR (Transmit data empty) to the interrupt vector table. |
-| configuration.xml > Interrupts > Interrupts Configuration > New User Event > SCI > SCI8 > SCI8 TEI (Transmit end) | empty | sci_b_uart_tei_isr | Assign the UART transfer ISR (Transmit end) to the interrupt vector table. |
-| configuration.xml > Interrupts > Interrupts Configuration > New User Event > SCI > SCI8 > SCI8 ERI (Receive error) | empty | sci_b_uart_eri_isr | Assign the UART receive ISR (Receive error) to the interrupt vector table. |
 
 ## API Usage
 The links below list the FSP provided API used at the application layer by this example project.
@@ -315,7 +303,7 @@ This section outlines the code and data memory consumption in the example projec
 
 |   Compiler                              |   text	        |   data         |   .bss           |
 | :-------------------------------------: | :-------------: | :------------: | :--------------: |
-|   LLVM                                  |   29022 Bytes   |   20 Bytes     |    3843556 Bytes |
+|   LLVM                                  |   26262 Bytes   |   68 Bytes     |    4101652 Bytes |
 
 **Memory Analysis and Detailed View**
 
@@ -355,11 +343,7 @@ No known limitations are seen in this EP
 # Special Topics #
 
 ## 1. Terminal notes
-By default, the EP supports Serial terminal for RA boards that support J-link OB VCOM:
-* Define USE_VIRTUAL_COM = 1 macro in Project Properties -> C/C++ Build -> Settings -> Tool Settings -> Compiler -> Includes -> Macro Defines (-D)
-
-To use SEGGER J-Link RTT Viewer, please follow the instructions below:
-* Define USE_VIRTUAL_COM = 0 macro in Project Properties -> C/C++ Build -> Settings -> Tool Settings -> Compiler -> Includes -> Macro Defines (-D)
+The EP prints and reads through the UART console library in the src/console folder. The library retargets the standard C I/O functions (printf and fgets) to the g_uart_console UART instance (SCI8), which is connected to the J-Link On-Board VCOM. Open a serial terminal application on the host PC to view the output logs and to enter the user input.
 
 ## 2. VOX wakeup notes
 The VOX wakeup feature is enabled by default. To disable it, set the ENABLE_VOX_WAKEUP macro to 0 in the pdm_ep.h file.
@@ -368,7 +352,7 @@ The sound detection interrupt can wake up MCU to normal mode from the below LPM 
 * Deep sleep mode.
 * Software standby mode.
 
-Note: the connected microphones do not go to LPM in this example project, and impossible to enter because the MCU needs to receive signal continuously to detect a large amplitude sound level.
+Note: the connected microphones do not go to LPM in this example project, and it is impossible to enter because the MCU needs to receive signal continuously to detect a large amplitude sound level.
 
 ## 3. Sound output notes
 In this example project, the audio captured from the microphones can be played back through a speaker or headset. By default, playback is enabled so the user can select start playing audio option to hear the recorded sound.
@@ -378,7 +362,7 @@ If audio playback is not needed, the user can disable it by setting the ENABLE_P
 ## 4. Select between 16-bit and 20-bit PDM bit formats output notes
 This EP supports both 16-bit and 20-bit PDM bit formats output.
 
-The user can change the PDM bit format output by modify the configuration of g_pdm0 PDM (r_pdm) instance in the configuration.xml.
+The user can change the PDM bit format output by modifying the configuration of g_pdm0 PDM (r_pdm) instance in the configuration.xml.
 
 Go to **configuration.xml > g_pdm0 PDM (r_pdm) > Properties > Settings > Property > Module g_pdm0 PDM (r_pdm) > Output > Bit Format**, and then select the specific bit format output.
 

@@ -247,8 +247,8 @@ FSP Configuration
   RA8P1 Core 0 Options
   RA8P1 event data
   RA Common
-    Main stack size (bytes): 0x400
-    Heap size (bytes): 0x400
+    Main stack size (bytes): 0x1000
+    Heap size (bytes): 0x1000
     Bootloader Secondary XIP: Disabled
     MCU Vcc (mV): 3300
     Parameter checking: Disabled
@@ -1014,6 +1014,7 @@ FSP Configuration
     Common: Checksum computation support on transmitted ICMPv6 packets: Enabled (default)
     Common: Checksum computation support on transmitted ICMP packets: Enabled (default)
     Common: Packet Alignment: 
+    Common: Dual Packet Pool Configuration: Disabled (default)
     Common: Random Number Generator: rand
     Common: Seed Random Number Generator: srand
     DHCP: Common: IPv4: Type of Service for UDP requests: Normal
@@ -1384,6 +1385,7 @@ FSP Configuration
     Common: Checksum computation support on transmitted ICMPv6 packets: Enabled (default)
     Common: Checksum computation support on transmitted ICMP packets: Enabled (default)
     Common: Packet Alignment: 
+    Common: Dual Packet Pool Configuration: Disabled (default)
     Common: Random Number Generator: rand
     Common: Seed Random Number Generator: srand
     DHCP: Common: IPv4: Type of Service for UDP requests: Normal
@@ -1754,6 +1756,7 @@ FSP Configuration
     Common: Checksum computation support on transmitted ICMPv6 packets: Enabled (default)
     Common: Checksum computation support on transmitted ICMP packets: Enabled (default)
     Common: Packet Alignment: 
+    Common: Dual Packet Pool Configuration: Disabled (default)
     Common: Random Number Generator: rand
     Common: Seed Random Number Generator: srand
     DHCP: Common: IPv4: Type of Service for UDP requests: Normal
@@ -2038,6 +2041,7 @@ FSP Configuration
   Module "Ethernet MAC (r_rmac)"
     Parameter Checking: Default (BSP)
     Read Buffer Size Checking: Disabled
+    TAS Based Frame Transmission: Disabled
     
   Module "Switch (r_layer3_switch)"
     Parameter Checking: Default (BSP)
@@ -2137,6 +2141,7 @@ FSP Configuration
     Common: Checksum computation support on transmitted ICMPv6 packets: Enabled (default)
     Common: Checksum computation support on transmitted ICMP packets: Enabled (default)
     Common: Packet Alignment: 
+    Common: Dual Packet Pool Configuration: Disabled (default)
     Common: Random Number Generator: rand
     Common: Seed Random Number Generator: srand
     DHCP: Common: IPv4: Type of Service for UDP requests: Normal
@@ -2463,6 +2468,8 @@ FSP Configuration
     Memory-mapping Support: XiP Support: Disable
     DOTF Support: Disable
     Row Addressing Support: Disable
+    Target Reset Support: In-band reset: Disable
+    Target Reset Support: Reset pin: Disable
     
   Module "Ethernet (r_rmac_phy)"
     Parameter Checking: Default (BSP)
@@ -2485,6 +2492,12 @@ FSP Configuration
     VSC8541 Target: Disabled
     User Own Target: Disabled
     Reference Clock: Default
+    
+  Module "UART (r_sci_b_uart)"
+    Parameter Checking: Default (BSP)
+    FIFO Support: Disable
+    DTC Support: Disable
+    Flow Control Support: Disable
     
   Azure RTOS ThreadX
     General: Custom tx_user.h: 
@@ -2531,10 +2544,37 @@ FSP Configuration
       4th Port ELC Trigger Source: Disabled
       Pin Configuration Name: g_bsp_pin_cfg
       
+    Instance "g_uart_console UART (r_sci_b_uart)"
+      General: Name: g_uart_console
+      General: Channel: 8
+      General: Data Bits: 8bits
+      General: Parity: None
+      General: Stop Bits: 1bit
+      Baud: Baud Rate: 115200
+      Baud: Baud Rate Modulation: Disabled
+      Baud: Max Error (%): 5
+      Flow Control: CTS/RTS Selection: Hardware RTS
+      Flow Control: Software RTS Port: Disabled
+      Flow Control: Software RTS Pin: Disabled
+      Extra: Clock Source: Internal Clock
+      Extra: Start bit detection: Falling Edge
+      Extra: Noise Filter: Disable
+      Extra: Receive FIFO Trigger Level: Max
+      Extra: RS-485: DE Pin: Disable
+      Extra: RS-485: DE Pin Polarity: Active High
+      Extra: RS-485: DE Pin Assertion Time: 1
+      Extra: RS-485: DE Pin Negation Time: 1
+      Extra: TXI/TEI Synchronization Delay Cycles: 0
+      Interrupts: Callback: uart_console_callback
+      Interrupts: Receive Interrupt Priority: Priority 15
+      Interrupts: Transmit Data Empty Interrupt Priority: Priority 15
+      Interrupts: Transmit End Interrupt Priority: Priority 15
+      Interrupts: Error Interrupt Priority: Priority 15
+      
     Instance "Azure RTOS ThreadX Port (rm_threadx_port)"
-  Thread "RTT_Thread"
-    Symbol: rtt_thread
-    Name: RTT_Thread
+  Thread "Terminal Thread"
+    Symbol: terminal_thread
+    Name: Terminal Thread
     Stack size (bytes): 1024
     Priority: 3
     Auto start: Enabled
@@ -2554,15 +2594,19 @@ FSP Configuration
       
       Instance "g_ip0 Azure RTOS NetX Duo IP Instance"
         Name: g_ip0
-        IPv4 Address: 132.158.124.119
-        Subnet Mask: 255.255.255.128
-        Default Gateway Address: 0.0.0.0
+        IPv4 Address: 192.168.1.19
+        Subnet Mask: 255.255.255.0
+        Default Gateway Address: 192.168.1.1
         IPv6 Global Address: 2001:0:0:0:0:0:0:1
         IPv6 Link Local Address (All zeros means use MAC address): 0:0:0:0:0:0:0:0
         IP Helper Thread Stack Size (bytes): 2048
         IP Helper Thread Priority: 3
         ARP cache storage units: Bytes
             ARP cache size (in storage units): 520
+        Extended Network Interface: IPv4 Address: 192.168.10.2
+        Extended Network Interface: Subnet Mask: 255.255.255.0
+        Extended Network Interface: IPv6 Global Address: 2001:0:0:0:0:0:0:2
+        Extended Network Interface: IPv6 Link Local Address (All zeros means use MAC address): 0:0:0:0:0:0:0:0
         
         Instance "g_packet_pool0 Azure RTOS NetX Duo Packet Pool Instance"
           Name: g_packet_pool0
@@ -2612,6 +2656,7 @@ FSP Configuration
               Ports: CPU: Forwarding: 
               Ports: Port 0: IPV queues for preemptable frames: 
               Ports: Port 1: IPV queues for preemptable frames: 
+              Ts Description Length: 8
               Ports: Port 0: Minimum fragment size of preemptable frames: 64 bytes
               Ports: Port 1: Minimum fragment size of preemptable frames: 64 bytes
               Ports: Port 0: MAC address: 00:11:22:33:44:55
@@ -2785,6 +2830,11 @@ FSP Configuration
               Timing Settings: Chip Select: Command Interval: 2 cycles
               Timing Settings: Chip Select: Assertion Extension: No extension
               Timing Settings: Chip Select: Negation Extension: No extension
+              Timing Settings: In-Band Reset Pattern: Repeat Count: 4 times
+              Timing Settings: In-Band Reset Pattern: Width: 16 cycles
+              Timing Settings: In-Band Reset Pattern: SIO Setup Time: 1 cycle
+              Timing Settings: Reset Pin Hold Time: 1
+              Timing Settings: Reset Recovery Time: 1
               Timing Settings: DS Latching Delay: Auto-calibrate
               Timing Settings: SDR: Drive Timing: Drive 1/2 cycle before CK
               Timing Settings: SDR: CK Sampling Edge: Falling edge

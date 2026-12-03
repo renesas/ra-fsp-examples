@@ -1,6 +1,6 @@
 /***********************************************************************************************************************
  * File Name    : console.h
- * Description  : Contains macros used in the EP
+ * Description  : Contains macros, data structures, and functions used in console.h.
  **********************************************************************************************************************/
 /***********************************************************************************************************************
 * Copyright (c) 2020 - 2025 Renesas Electronics Corporation and/or its affiliates
@@ -11,34 +11,38 @@
 #ifndef CONSOLE_H_
 #define CONSOLE_H_
 
-#include "common_utils.h"
-#include "rtt.h"
+#include "console_thread.h"
+#include "terminal.h"
 
-#define CONSOLE_THREAD_SLEEP_TICK       (1U)
-#define PRINT_EP_BANNER_TICK            (1U)
-#define PRINT_EP_INFO_TICK              (1U)
-
+/* Main menu selections */
 #define SELECT_MEDIA_OPERATION          (1U)
 #define SELECT_DIR_OPERATION            (2U)
 #define SELECT_FILE_OPERATION           (3U)
 
+/* Media operation menu selections */
 #define SELECT_MEDIA_OPEN               (1U)
 #define SELECT_MEDIA_PROPERTY           (2U)
 #define SELECT_MEDIA_FORMAT             (3U)
 #define SELECT_MEDIA_CLOSE              (4U)
 #define SELECT_MEDIA_GO_BACK            (5U)
 
+/* Directory operation menu selections */
 #define SELECT_DIR_CREATE               (1U)
 #define SELECT_DIR_PROPERTY             (2U)
 #define SELECT_DIR_DELETE               (3U)
 #define SELECT_DIR_GO_BACK              (4U)
 
+/* File operation menu selections */
 #define SELECT_FILE_CREATE              (1U)
 #define SELECT_FILE_WRITE               (2U)
 #define SELECT_FILE_READ                (3U)
 #define SELECT_FILE_DELETE              (4U)
 #define SELECT_FILE_GO_BACK             (5U)
 
-#define PRINT_MENU(menu)                (send_data_to_rtt(RTT_OUTPUT_APP_MENU, sizeof(menu_t *), &(menu)))
+/* Mask for FileX file system request event flags */
+#define FILE_SYSTEM_REQUEST_MASK        (0x00001FFC)
+
+/* Function declarations */
+void console_thread_entry_run(void);
 
 #endif /* CONSOLE_H_ */
