@@ -33,66 +33,67 @@
 | 24 | r01an8278 | [RA8 CEU Webcam Getting Started Guide](https://www.renesas.com/en/document/apn/ra8-ceu-webcam-getting-started-guide) | 6.4.0 |
 | 25 | r01an8279 | [RA4C1 RA4L1 Secure Factory Programming](https://www.renesas.com/en/document/apn/ra4c1-ra4l1-secure-factory-programming) | 6.4.0 |
 | 26 | r01an8365 | [Audio AI Workflow on RA8](https://www.renesas.com/en/document/apn/audio-ai-workflow-ra8) | 6.5.0 |
-| 27 | r11an0416 | [Securing Data at Rest Utilizing the Renesas Security MPU](https://www.renesas.com/en/document/apn/securing-data-rest-utilizing-renesas-security-mpu) | 6.5.0 |
-| 28 | r11an0449 | [Establishing and Protecting Device Identity using SCE7 and FAW](https://www.renesas.com/en/document/apn/renesas-ra-family-establishing-and-protecting-device-identity-using-sce7-and-faw) | 6.4.0 |
-| 29 | r11an0463 | [Getting Started with the Graphics Application](https://www.renesas.com/en/document/apn/getting-started-graphics-application) | 6.0.0 |
-| 30 | r11an0467 | [Security Design with Arm® TrustZone® using Cortex-M33](https://www.renesas.com/en/document/apn/security-design-arm-trustzone-using-cortex-m33) | 6.5.1 |
-| 31 | r11an0468 | [Securing Data at Rest Using the Arm® TrustZone®](https://www.renesas.com/en/document/apn/renesas-ra-securing-data-rest-using-arm-trustzone) | 5.2.0 |
-| 32 | r11an0469 | [Device Lifecycle Management for Cortex-M33](https://www.renesas.com/en/document/apn/renesas-ra-family-device-lifecycle-management-cortex-m33) | RFPv3.22/SKMTv1.11 |
-| 33 | r11an0473 | [Injecting Plaintext User Keys](https://www.renesas.com/en/document/apn/injecting-plaintext-user-keys) | 6.0.0 |
-| 34 | r11an0474 | [RA Azure IoT Cloud Connectivity Solution](https://www.renesas.com/en/document/apn/ra-azure-iot-cloud-connectivity-solution) | 2.0.0 |
-| 35 | r11an0475 | [Establishing and Protecting Device Identity using SCE9 and Arm® TrustZone®](https://www.renesas.com/en/document/apn/establishing-and-protecting-device-identity-using-sce9-and-arm-trustzone) | 6.0.0 |
-| 36 | r11an0481 | [Getting Started with Low Power Applications Package](https://www.renesas.com/en/document/apn/getting-started-low-power-applications-package) | 6.0.0 |
+| 27 | r01an8452 | [Secure Bootloader using MCUboot with Post-Quantum Cryptography](https://www.renesas.com/en/document/apn/secure-bootloader-using-mcuboot-post-quantum-cryptography) | 6.6.0 |
+| 28 | r11an0416 | [Securing Data at Rest Utilizing the Renesas Security MPU](https://www.renesas.com/en/document/apn/securing-data-rest-utilizing-renesas-security-mpu) | 6.5.0 |
+| 29 | r11an0449 | [Establishing and Protecting Device Identity using SCE7 and FAW](https://www.renesas.com/en/document/apn/renesas-ra-family-establishing-and-protecting-device-identity-using-sce7-and-faw) | 6.4.0 |
+| 30 | r11an0463 | [Getting Started with the Graphics Application](https://www.renesas.com/en/document/apn/getting-started-graphics-application) | 6.0.0 |
+| 31 | r11an0467 | [Security Design with Arm® TrustZone® using Cortex-M33](https://www.renesas.com/en/document/apn/security-design-arm-trustzone-using-cortex-m33) | 6.5.1 |
+| 32 | r11an0468 | [Securing Data at Rest Using the Arm® TrustZone®](https://www.renesas.com/en/document/apn/renesas-ra-securing-data-rest-using-arm-trustzone) | 5.2.0 |
+| 33 | r11an0469 | [Device Lifecycle Management for Cortex-M33](https://www.renesas.com/en/document/apn/renesas-ra-family-device-lifecycle-management-cortex-m33) | RFPv3.22/SKMTv1.11 |
+| 34 | r11an0473 | [Injecting Plaintext User Keys](https://www.renesas.com/en/document/apn/injecting-plaintext-user-keys) | 6.0.0 |
+| 35 | r11an0474 | [RA Azure IoT Cloud Connectivity Solution](https://www.renesas.com/en/document/apn/ra-azure-iot-cloud-connectivity-solution) | 2.0.0 |
+| 36 | r11an0475 | [Establishing and Protecting Device Identity using SCE9 and Arm® TrustZone®](https://www.renesas.com/en/document/apn/establishing-and-protecting-device-identity-using-sce9-and-arm-trustzone) | 6.0.0 |
+| 37 | r11an0481 | [Getting Started with Low Power Applications Package](https://www.renesas.com/en/document/apn/getting-started-low-power-applications-package) | 6.0.0 |
 |   |   | [Related: r11an0480 - Getting Started with Low Power Applications for RA2L1/RA2E1 Group](https://www.renesas.com/en/document/apn/getting-started-low-power-applications-ra2l1ra2e1-group) |   |
 |   |   | [Related: r11an0471 - Getting Started with Low Power Applications for RA6 and RA4 Groups](https://www.renesas.com/en/document/apn/getting-started-low-power-applications-ra6-and-ra4-groups) |   |
-| 37 | r11an0486 | [Getting Started with Wi-Fi Modules on FSP](https://www.renesas.com/en/document/apn/getting-started-wi-fi-modules-fsp) | 6.6.0 |
-| 38 | r11an0493 | [Using Trusted Firmware-M (TF-M) with FSP v2.0.3](https://www.renesas.com/en/document/apn/using-trusted-firmware-m-tf-m-fsp-v203-application-project) | 2.0.3 |
-| 39 | r11an0496 | [Injecting and Updating Secure User Keys](https://www.renesas.com/en/document/apn/injecting-and-updating-secure-user-keys-ra-family-application-project) | 6.4.0 |
-| 40 | r11an0497 | [RA6 Basic Secure Bootloader Using MCUboot and Internal Code Flash](https://www.renesas.com/en/document/apn/ra6-basic-secure-bootloader-using-mcuboot-and-internal-code-flash) | 5.5.0 |
-| 41 | r11an0498 | [Renesas Security Engine Operational Modes](https://www.renesas.com/en/document/apn/renesas-security-engine-operational-modes) | 6.0.0 |
-| 42 | r11an0516 | [Secure Bootloader for RA2 MCU Series](https://www.renesas.com/en/document/apn/secure-bootloader-ra2-mcu-series-application-project) | 5.2.0 |
-| 43 | r11an0526 | [RA AWS MQTT/TLS Cloud Connectivity Solution](https://www.renesas.com/en/document/apn/ra-aws-mqtttls-cloud-connectivity-solution-application-project) | 3.6.0 |
-| 44 | r11an0531 | [RA FSP MQTT/TLS Azure Cloud Connectivity Solution](https://www.renesas.com/en/document/apn/ra-fsp-mqtttls-azure-cloud-connectivity-solution-application-note) | 3.7.0 |
-| 45 | r11an0538 | [Guidelines for Using the S Cache on the System Bus](https://www.renesas.com/en/document/apn/ra-family-guidelines-using-s-cache-system-bus) | 6.4.0 |
-| 46 | r11an0567 | [RA6 Booting Encrypted Image using MCUboot and QSPI](https://www.renesas.com/en/document/apn/ra6-booting-encrypted-image-using-mcuboot-and-qspi) | 6.2.0 |
-| 47 | r11an0570 | [RA6 MCU Advanced Secure Bootloader Design using MCUboot and Code Flash Dualbank Mode](https://www.renesas.com/en/document/apn/ra6-mcu-advanced-secure-bootloader-design-using-mcuboot-and-code-flash-dualbank-mode) | 5.5.0 |
-| 48 | r11an0571 | [Getting Started with PWM Output with Sub Nanosecond Delay](https://www.renesas.com/en/document/apn/getting-started-pwm-output-sub-nanosecond-delay-application-ra-family-application-project) | 6.0.0 |
-| 49 | r11an0594 | [Digital Filtering using the IIR Filter Accelerator](https://www.renesas.com/en/document/apn/digital-filtering-using-iir-filter-accelerator) | 6.0.0 |
-| 50 | r11an0604 | [RA AWS MQTT/TLS Cloud Connectivity Solution - Cellular](https://www.renesas.com/en/document/apn/ra-aws-mqtttls-cloud-connectivity-solution-cellular-application-project) | 5.3.0 |
+| 38 | r11an0486 | [Getting Started with Wi-Fi Modules on FSP](https://www.renesas.com/en/document/apn/getting-started-wi-fi-modules-fsp) | 6.6.0 |
+| 39 | r11an0493 | [Using Trusted Firmware-M (TF-M) with FSP v2.0.3](https://www.renesas.com/en/document/apn/using-trusted-firmware-m-tf-m-fsp-v203-application-project) | 2.0.3 |
+| 40 | r11an0496 | [Injecting and Updating Secure User Keys](https://www.renesas.com/en/document/apn/injecting-and-updating-secure-user-keys-ra-family-application-project) | 6.4.0 |
+| 41 | r11an0497 | [RA6 Basic Secure Bootloader Using MCUboot and Internal Code Flash](https://www.renesas.com/en/document/apn/ra6-basic-secure-bootloader-using-mcuboot-and-internal-code-flash) | 5.5.0 |
+| 42 | r11an0498 | [Renesas Security Engine Operational Modes](https://www.renesas.com/en/document/apn/renesas-security-engine-operational-modes) | 6.0.0 |
+| 43 | r11an0516 | [Secure Bootloader for RA2 MCU Series](https://www.renesas.com/en/document/apn/secure-bootloader-ra2-mcu-series-application-project) | 5.2.0 |
+| 44 | r11an0526 | [RA AWS MQTT/TLS Cloud Connectivity Solution](https://www.renesas.com/en/document/apn/ra-aws-mqtttls-cloud-connectivity-solution-application-project) | 3.6.0 |
+| 45 | r11an0531 | [RA FSP MQTT/TLS Azure Cloud Connectivity Solution](https://www.renesas.com/en/document/apn/ra-fsp-mqtttls-azure-cloud-connectivity-solution-application-note) | 3.7.0 |
+| 46 | r11an0538 | [Guidelines for Using the S Cache on the System Bus](https://www.renesas.com/en/document/apn/ra-family-guidelines-using-s-cache-system-bus) | 6.4.0 |
+| 47 | r11an0567 | [RA6 Booting Encrypted Image using MCUboot and QSPI](https://www.renesas.com/en/document/apn/ra6-booting-encrypted-image-using-mcuboot-and-qspi) | 6.2.0 |
+| 48 | r11an0570 | [RA6 MCU Advanced Secure Bootloader Design using MCUboot and Code Flash Dualbank Mode](https://www.renesas.com/en/document/apn/ra6-mcu-advanced-secure-bootloader-design-using-mcuboot-and-code-flash-dualbank-mode) | 5.5.0 |
+| 49 | r11an0571 | [Getting Started with PWM Output with Sub Nanosecond Delay](https://www.renesas.com/en/document/apn/getting-started-pwm-output-sub-nanosecond-delay-application-ra-family-application-project) | 6.0.0 |
+| 50 | r11an0594 | [Digital Filtering using the IIR Filter Accelerator](https://www.renesas.com/en/document/apn/digital-filtering-using-iir-filter-accelerator) | 6.0.0 |
+| 51 | r11an0604 | [RA AWS MQTT/TLS Cloud Connectivity Solution - Cellular](https://www.renesas.com/en/document/apn/ra-aws-mqtttls-cloud-connectivity-solution-cellular-application-project) | 5.3.0 |
 |   |   | [Related: r11an0746 - RA AWS Cloud Connectivity on CK-RA6M5v2 with Cellular – Getting Started Guide](https://www.renesas.com/en/document/apn/ra-aws-cloud-connectivity-ck-ra6m5-cellular-getting-started-guide) |   |
-| 51 | r11an0605 | [RA AWS MQTT/TLS Cloud Connectivity Solution - Ethernet](https://www.renesas.com/en/document/apn/ra-aws-mqtttls-cloud-connectivity-solution-ethernet) | 6.0.0 |
+| 52 | r11an0605 | [RA AWS MQTT/TLS Cloud Connectivity Solution - Ethernet](https://www.renesas.com/en/document/apn/ra-aws-mqtttls-cloud-connectivity-solution-ethernet) | 6.0.0 |
 |   |   | [Related: r11an0745 - RA AWS Cloud Connectivity on CK-RA6M5v2 with Ethernet – Getting Started Guide](https://www.renesas.com/en/document/apn/ra-aws-cloud-connectivity-ck-ra6m5-ethernet-getting-started-guide) |   |
-| 52 | r11an0697 | [Getting Started with ADC Interleaved Mode Application](https://www.renesas.com/en/document/apn/getting-started-adc-interleaved-mode-application-application-project) | 6.0.0 |
-| 53 | r11an0750 | [RA MQTT/TLS Azure Cloud Connectivity Solution - Ethernet](https://www.renesas.com/en/document/apn/ra-mqtttls-azure-cloud-connectivity-solution-ethernet) | 6.0.0 |
-| 54 | r11an0754 | [RA MQTT/TLS Azure Cloud Connectivity Solution - Cellular](https://www.renesas.com/en/document/apn/ra-mqtttls-azure-cloud-connectivity-solution-cellular-application-project) | 5.3.0 |
-| 55 | r11an0756 | [Reference System Design for Vision AI on EK-RA8D1](https://www.renesas.com/en/document/apn/reference-system-design-vision-ai-ek-ra8d1) | 6.4.0 |
-| 56 | r11an0773 | [Application Design using RA8 Series MCU Decryption on the Fly for OSPI](https://www.renesas.com/en/document/apn/application-design-using-ra8-series-mcu-decryption-fly-ospi) | 6.0.0 |
-| 57 | r11an0774 | [Application Design using RA8 First Stage Bootloader](https://www.renesas.com/en/document/apn/application-design-using-ra8-first-stage-bootloader-application-project) | 6.1.0 |
-| 58 | r11an0782 | [Virtual EEPROM Example Using RA4E2](https://www.renesas.com/en/document/apn/virtual-eeprom-example-using-ra4e2) | 6.2.0 |
-| 59 | r11an0785 | [Device Lifecycle Management for RA8 MCUs](https://www.renesas.com/en/document/apn/device-lifecycle-management-ra8-mcus) | RFPv3.21/SKMTv1.11 |
-| 60 | r11an0811 | [RA AWS MQTT/TLS Cloud Connectivity Solution - Wi-Fi DA16600](https://www.renesas.com/en/document/apn/ra-aws-mqtttls-cloud-connectivity-solution-wi-fi-da16600) | 6.0.0 |
+| 53 | r11an0697 | [Getting Started with ADC Interleaved Mode Application](https://www.renesas.com/en/document/apn/getting-started-adc-interleaved-mode-application-application-project) | 6.0.0 |
+| 54 | r11an0750 | [RA MQTT/TLS Azure Cloud Connectivity Solution - Ethernet](https://www.renesas.com/en/document/apn/ra-mqtttls-azure-cloud-connectivity-solution-ethernet) | 6.0.0 |
+| 55 | r11an0754 | [RA MQTT/TLS Azure Cloud Connectivity Solution - Cellular](https://www.renesas.com/en/document/apn/ra-mqtttls-azure-cloud-connectivity-solution-cellular-application-project) | 5.3.0 |
+| 56 | r11an0756 | [Reference System Design for Vision AI on EK-RA8D1](https://www.renesas.com/en/document/apn/reference-system-design-vision-ai-ek-ra8d1) | 6.4.0 |
+| 57 | r11an0773 | [Application Design using RA8 Series MCU Decryption on the Fly for OSPI](https://www.renesas.com/en/document/apn/application-design-using-ra8-series-mcu-decryption-fly-ospi) | 6.0.0 |
+| 58 | r11an0774 | [Application Design using RA8 First Stage Bootloader](https://www.renesas.com/en/document/apn/application-design-using-ra8-first-stage-bootloader-application-project) | 6.1.0 |
+| 59 | r11an0782 | [Virtual EEPROM Example Using RA4E2](https://www.renesas.com/en/document/apn/virtual-eeprom-example-using-ra4e2) | 6.2.0 |
+| 60 | r11an0785 | [Device Lifecycle Management for RA8 MCUs](https://www.renesas.com/en/document/apn/device-lifecycle-management-ra8-mcus) | RFPv3.21/SKMTv1.11 |
+| 61 | r11an0811 | [RA AWS MQTT/TLS Cloud Connectivity Solution - Wi-Fi DA16600](https://www.renesas.com/en/document/apn/ra-aws-mqtttls-cloud-connectivity-solution-wi-fi-da16600) | 6.0.0 |
 |   |   | [Related: r11an0812 - RA AWS Cloud Connectivity on CK-RA6M5v2 with Wi-Fi DA16600– Getting Started Guide](https://www.renesas.com/en/document/qsg/ra-aws-cloud-connectivity-ck-ra6m5v2-wi-fi-da16600-getting-started-guide) |   |
-| 61 | r11an0868 | [Booting Encrypted Image on RA4 using MCUboot and QSPI](https://www.renesas.com/en/document/apn/booting-encrypted-image-ra4-using-mcuboot-and-qspi-application-project) | 6.2.0 |
-| 62 | r11an0869 | [RA4 Secure Bootloader Using MCUboot and Internal Code Flash](https://www.renesas.com/en/document/apn/ra4-secure-bootloader-using-mcuboot-and-internal-code-flash) | 5.2.0 |
-| 63 | r11an0897 | [Security Design using Arm TrustZone - Cortex M85](https://www.renesas.com/en/document/apn/security-design-using-arm-trustzone-cortex-m85) | 5.6.0 |
-| 64 | r11an0901 | [RA AWS MQTT/TLS Cloud Connectivity Solution - Cellular GM02S](https://www.renesas.com/en/document/apn/ra-aws-mqtttls-cloud-connectivity-solution-cellular-gm02s) | 6.0.0 |
+| 62 | r11an0868 | [Booting Encrypted Image on RA4 using MCUboot and QSPI](https://www.renesas.com/en/document/apn/booting-encrypted-image-ra4-using-mcuboot-and-qspi-application-project) | 6.2.0 |
+| 63 | r11an0869 | [RA4 Secure Bootloader Using MCUboot and Internal Code Flash](https://www.renesas.com/en/document/apn/ra4-secure-bootloader-using-mcuboot-and-internal-code-flash) | 5.2.0 |
+| 64 | r11an0897 | [Security Design using Arm TrustZone - Cortex M85](https://www.renesas.com/en/document/apn/security-design-using-arm-trustzone-cortex-m85) | 5.6.0 |
+| 65 | r11an0901 | [RA AWS MQTT/TLS Cloud Connectivity Solution - Cellular GM02S](https://www.renesas.com/en/document/apn/ra-aws-mqtttls-cloud-connectivity-solution-cellular-gm02s) | 6.0.0 |
 |   |   | [Related: r11an0902 - RA AWS Cloud Connectivity on CK-RA6M5 v2 with Cellular GM02S – Getting Started Guide](https://www.renesas.com/en/document/qsg/ra-aws-cloud-connectivity-ck-ra6m5-v2-cellular-gm02s-getting-started-guide) |   |
-| 65 | r11an0909 | [RA8 Basic Secure Bootloader Using MCUboot and Internal Code Flash](https://www.renesas.com/en/document/apn/ra8-basic-secure-bootloader-using-mcuboot-and-internal-code-flash) | 5.5.0 |
-| 66 | r11an0915 | [RA AWS Cloud Connectivity and Firmware Update OTA on CK-RA6M5 v2 with Ethernet](https://www.renesas.com/en/document/apn/ra-aws-cloud-connectivity-and-firmware-update-ota-ck-ra6m5-v2-ethernet) | 6.1.0 |
+| 66 | r11an0909 | [RA8 Basic Secure Bootloader Using MCUboot and Internal Code Flash](https://www.renesas.com/en/document/apn/ra8-basic-secure-bootloader-using-mcuboot-and-internal-code-flash) | 5.5.0 |
+| 67 | r11an0915 | [RA AWS Cloud Connectivity and Firmware Update OTA on CK-RA6M5 v2 with Ethernet](https://www.renesas.com/en/document/apn/ra-aws-cloud-connectivity-and-firmware-update-ota-ck-ra6m5-v2-ethernet) | 6.1.0 |
 |   |   | [Related: r11an0914 - RA AWS Cloud Connectivity and Firmware Update OTA on CK-RA6M5 v2 with Ethernet – Getting Started Guide](https://www.renesas.com/en/document/apn/ra-aws-cloud-connectivity-and-firmware-update-ota-ck-ra6m5-v2-ethernet-getting-started-guide) |   |
-| 67 | r11an0979 | [Establishing and Protecting Device Identity using RSIP](https://www.renesas.com/en/document/apn/establishing-and-protecting-device-identity-using-rsip) | 6.0.0 |
-| 68 | r11an0995 | [Building a Vision AI Application using the RA8P1 MCU with Ethos-U55 NPU](https://www.renesas.com/en/document/apn/building-vision-ai-application-using-ra8p1-mcu-ethos-u55-npu) | 6.4.0 |
-| 69 | r11an1048 | [Secure Bootloader Using MCUboot with SCE9 Protected Mode and Internal Code Flash](https://www.renesas.com/en/document/apn/secure-bootloader-using-mcuboot-sce9-protected-mode-and-internal-code-flash) | 6.5.0 |
-| 70 | r11an1056 | [Getting Started with the Graphics Application on EK-RA8E2](https://www.renesas.com/document/apn/getting-started-graphics-application-ek-ra8e2) | 6.0.0 |
-| 71 | r11an1065 | [Secure Bootloader using MCUboot with the Ocrypto Cryptographic Library](https://www.renesas.com/en/document/apn/secure-bootloader-using-mcuboot-ocrypto-cryptographic-library) | 6.1.0 |
-| 72 | r11an1068 | [Getting Started with the Graphics Application on RA8D2](https://www.renesas.com/en/document/apn/getting-started-graphics-application-ek-ra8d2) | 6.2.0 |
-| 73 | r11an1088 | [RA0/RA2 MCUboot and USB-Based Firmware Updates](https://www.renesas.com/en/document/apn/ra0ra2-mcuboot-and-usb-based-firmware-updates) | 6.1.0 |
-| 74 | r11an1099 | [Using MCUboot with Dual core RA8 MCUs](https://www.renesas.com/en/document/apn/using-mcuboot-dual-core-ra8-mcus) | 6.4.0 |
-| 75 | r11an1106 | [RA2 Internal Flash Rewrite Program via CAN](https://www.renesas.com/en/document/apn/ra2-internal-flash-rewrite-program-can) | 6.5.0 |
-| 76 | r12an0120 | [Getting Started with GUIX Thermostat Application](https://www.renesas.com/en/document/apn/getting-started-guix-thermostat-application) | 6.0.0 |
-| 77 | r12an0142 | [GUIX Hello World Application on RA8E2](https://www.renesas.com/en/document/apn/guix-hello-world-ek-ra8e2) | 6.0.0 |
-| 78 | r21qs0007 | [RYZ024A PMOD LTE Connectivity with RA6M5 MCU Quick Start Guide](https://www.renesas.com/en/document/qsg/ryz024a-pmod-lte-connectivity-ra6m5-mcu-quick-start-guide) | 5.0.0 |
-| 79 | r21qs0008 | [RYZ024A PMOD LTE Connectivity with RA4M2 MCU Quick Start Guide](https://www.renesas.com/en/document/qsg/ryz024a-pmod-lte-connectivity-ek-ra4m2-mcu-quick-start-guide) | 5.0.0 |
-| 80 | r30an0384 | [Example of Low Power Application (Data Logger)](https://www.renesas.com/en/document/apn/ra2l1ra2e1-group-example-low-power-application-data-logger) | 5.5.0 |
-| 81 | r30an0392 | [Low Power Application (Use of ADC, DTC and ELC at Snooze mode) for FPB-RA2E1 and FPB-RA2E2](https://www.renesas.com/en/document/apn/low-power-application-use-adc-dtc-and-elc-snooze-mode-fpb-ra2e1-and-fpb-ra2e2) | 5.5.0 |
-| 82 | r30an0423 | [Low Power Application for FPB-RA4E1 or FPB-RA6E1](https://www.renesas.com/en/document/apn/low-power-application-fpb-ra4e1-or-fpb-ra6e1-application-project) | 6.0.0 |
+| 68 | r11an0979 | [Establishing and Protecting Device Identity using RSIP](https://www.renesas.com/en/document/apn/establishing-and-protecting-device-identity-using-rsip) | 6.0.0 |
+| 69 | r11an0995 | [Building a Vision AI Application using the RA8P1 MCU with Ethos-U55 NPU](https://www.renesas.com/en/document/apn/building-vision-ai-application-using-ra8p1-mcu-ethos-u55-npu) | 6.4.0 |
+| 70 | r11an1048 | [Secure Bootloader Using MCUboot with SCE9 Protected Mode and Internal Code Flash](https://www.renesas.com/en/document/apn/secure-bootloader-using-mcuboot-sce9-protected-mode-and-internal-code-flash) | 6.5.0 |
+| 71 | r11an1056 | [Getting Started with the Graphics Application on EK-RA8E2](https://www.renesas.com/document/apn/getting-started-graphics-application-ek-ra8e2) | 6.0.0 |
+| 72 | r11an1065 | [Secure Bootloader using MCUboot with the Ocrypto Cryptographic Library](https://www.renesas.com/en/document/apn/secure-bootloader-using-mcuboot-ocrypto-cryptographic-library) | 6.1.0 |
+| 73 | r11an1068 | [Getting Started with the Graphics Application on RA8D2](https://www.renesas.com/en/document/apn/getting-started-graphics-application-ek-ra8d2) | 6.2.0 |
+| 74 | r11an1088 | [RA0/RA2 MCUboot and USB-Based Firmware Updates](https://www.renesas.com/en/document/apn/ra0ra2-mcuboot-and-usb-based-firmware-updates) | 6.1.0 |
+| 75 | r11an1099 | [Using MCUboot with Dual core RA8 MCUs](https://www.renesas.com/en/document/apn/using-mcuboot-dual-core-ra8-mcus) | 6.4.0 |
+| 76 | r11an1106 | [RA2 Internal Flash Rewrite Program via CAN](https://www.renesas.com/en/document/apn/ra2-internal-flash-rewrite-program-can) | 6.5.0 |
+| 77 | r12an0120 | [Getting Started with GUIX Thermostat Application](https://www.renesas.com/en/document/apn/getting-started-guix-thermostat-application) | 6.0.0 |
+| 78 | r12an0142 | [GUIX Hello World Application on RA8E2](https://www.renesas.com/en/document/apn/guix-hello-world-ek-ra8e2) | 6.0.0 |
+| 79 | r21qs0007 | [RYZ024A PMOD LTE Connectivity with RA6M5 MCU Quick Start Guide](https://www.renesas.com/en/document/qsg/ryz024a-pmod-lte-connectivity-ra6m5-mcu-quick-start-guide) | 5.0.0 |
+| 80 | r21qs0008 | [RYZ024A PMOD LTE Connectivity with RA4M2 MCU Quick Start Guide](https://www.renesas.com/en/document/qsg/ryz024a-pmod-lte-connectivity-ek-ra4m2-mcu-quick-start-guide) | 5.0.0 |
+| 81 | r30an0384 | [Example of Low Power Application (Data Logger)](https://www.renesas.com/en/document/apn/ra2l1ra2e1-group-example-low-power-application-data-logger) | 5.5.0 |
+| 82 | r30an0392 | [Low Power Application (Use of ADC, DTC and ELC at Snooze mode) for FPB-RA2E1 and FPB-RA2E2](https://www.renesas.com/en/document/apn/low-power-application-use-adc-dtc-and-elc-snooze-mode-fpb-ra2e1-and-fpb-ra2e2) | 5.5.0 |
+| 83 | r30an0423 | [Low Power Application for FPB-RA4E1 or FPB-RA6E1](https://www.renesas.com/en/document/apn/low-power-application-fpb-ra4e1-or-fpb-ra6e1-application-project) | 6.0.0 |
