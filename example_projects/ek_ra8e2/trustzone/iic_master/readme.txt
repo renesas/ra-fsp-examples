@@ -74,10 +74,10 @@
 
     	For EK-RA8E2:
     	--------
-    		SDA1 P511 (J4:3)  ----> SDA (on Pmod ACL)
-    		SCL1 P512 (J4:5)  ----> SCL (on Pmod ACL)
-    		VCC pin   (J4:1)  ----> VCC (on Pmod ACL)
-    		GND pin   (J4:19) ----> GND (on Pmod ACL)
+    		SDA0 P409 (J2:28) ----> SDA (on Pmod ACL)
+    		SCL0 P410 (J2:26) ----> SCL (on Pmod ACL)
+    		VCC pin   (J2:1)  ----> VCC (on Pmod ACL)
+    		GND pin   (J2:39) ----> GND (on Pmod ACL)
 
 Note:
 1) For the functioning of IIC Master on all the boards except for EK-RA8M1, EK-RA8D1, FPB-RA8E1, EK-RA4L1, EK-RA8E2 external

@@ -108,7 +108,7 @@ The table below lists the FSP provided API used at the application layer by this
 | R_USB_PipeInfoGet | This API is used to get the following pipe information. |
 
 ## Verifying Operation ##
-**Note:** By default, the USB HVND example project runs in High-Speed mode.
+**Note:** By default, the USB HVND example project runs in High-Speed mode (except on EK-RA8M2, example project runs in Full-Speed mode).
 
 To import, build and debug the EP, *see section Starting Development* of **FSP User Manual**. After running the EP, open J-Link RTT Viewer to see the output.
 

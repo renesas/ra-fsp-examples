@@ -917,11 +917,10 @@ void network_thread_entry (void * pvParameters)
      *  is called when the network has been initialised with a static IP address. */ // https://www.freertos.org/FreeRTOS-Plus/FreeRTOS_Plus_TCP/API/vApplicationIPNetworkEventHook_Multi.html
 #endif
 
-    status = pdFALSE;
-    while (status == pdFALSE)
+    /* The number of eNetworkUp events depends on the FSP version, so wait for the IP address (DHCP done) instead */
+    while (0U == FreeRTOS_FirstEndPoint(NULL)->ipv4_settings.ulIPAddress)
     {
-        status = xTaskNotifyWait(pdFALSE, pdFALSE, &ip_status, 0x30000);
-        vTaskDelay(100);
+        xTaskNotifyWait(pdFALSE, pdFALSE, &ip_status, 100);
     }
 
     print_ipconfig();

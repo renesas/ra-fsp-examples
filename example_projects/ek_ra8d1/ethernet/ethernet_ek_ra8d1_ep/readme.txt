@@ -63,7 +63,7 @@ NOTE  : While running the application using DHCP or Static Address mode, the fol
 ﻿
 1) Segger RTT block address may be needed to download and observe EP operation using a hex file with RTT-Viewer.
    RTT Block address for hex file committed in repository are as follows:
-   a. e2studio: 0x22003950
+   a. e2studio: 0x22003970
    b. Keil:	0x220082dc
    c. IAR: 0x22014684
  

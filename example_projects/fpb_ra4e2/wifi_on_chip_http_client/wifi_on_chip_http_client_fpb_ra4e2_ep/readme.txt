@@ -11,9 +11,9 @@
 	prints it to the terminal. Additionally, status and failure messages are displayed on the terminal.
 
 2. Software Requirements:
-	Renesas Flexible Software Package (FSP): Version 6.5.0
-	e2 studio: Version 2026-04.2
-	LLVM Embedded Toolchain for ARM: Version 21.1.1
+	Renesas Flexible Software Package (FSP): Version 6.7.0
+	e2 studio: Version 2026-10.1
+	LLVM Embedded Toolchain for ARM: Version 22.1.0
 	Terminal Console Application: Tera Term or a similar application
 
 3. Hardware Requirements:

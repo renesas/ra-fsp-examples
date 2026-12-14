@@ -69,7 +69,7 @@
 		Connect Type-C USB High Speed port (J7) of the board to the board 2 through OTG cable.
 
 Note:
-1) By default, the USB HVND example project runs in High-Speed mode.
+1) By default, the USB HVND example project runs in High-Speed mode (except on EK-RA8M2, example project runs in Full-Speed mode).
 
 2) Segger RTT block address may be needed to download and observe EP operation using a hex file with RTT Viewer.
    RTT Block address for hex file committed in repository are as follows:

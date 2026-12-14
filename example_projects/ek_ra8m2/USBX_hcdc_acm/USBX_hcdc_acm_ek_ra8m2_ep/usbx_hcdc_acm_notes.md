@@ -144,7 +144,7 @@ The ux_host_usr_event_notification callback function is called to identify the U
 
 **Note:**  
 * Both USBX HCDC ACM and USBX PCDC ACM need to be running at High Speed or Full Speed for the EP functionality to work correctly.
-* By default, the USBX HCDC ACM example project runs in Full-Speed mode.
+* By default, the USBX HCDC ACM example project runs in Full-Speed mode (except on EK-RA8M2, example project runs in High-Speed mode).
 
 1. The output on **J-Link RTT Viewer** for USBX HCDC:
 

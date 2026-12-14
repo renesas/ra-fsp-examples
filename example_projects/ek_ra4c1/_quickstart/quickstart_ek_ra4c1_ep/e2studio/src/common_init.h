@@ -43,9 +43,9 @@
 #define LED_INTENSITY_50                (50)            /* 50 percent */
 #define LED_INTENSITY_90                (90)            /* 90 percent */
 
-#define BLINK_FREQ_1HZ                  (60000000)      /* 1Hz */
-#define BLINK_FREQ_5HZ                  (12000000)      /* 5Hz */
-#define BLINK_FREQ_10HZ                 (6000000)       /* 10Hz */
+#define BLINK_FREQ_1HZ                  (80000000)      /* 1Hz */
+#define BLINK_FREQ_5HZ                  (16000000)      /* 5Hz */
+#define BLINK_FREQ_10HZ                 (8000000)       /* 10Hz */
 
 #define  HOUR_MINUTES                   (60)
 #define  DAY_HOURS                      (24u)

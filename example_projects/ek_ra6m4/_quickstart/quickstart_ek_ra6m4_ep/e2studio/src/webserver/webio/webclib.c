@@ -173,7 +173,7 @@ char * wi_checkip(u_long * out, char * input)
         ipval = (ipval & 0x000000FF) + ((ipval & 0x00FFFF00) << 8);
     }
 
-    *out = htonl(ipval);
+    *out = FreeRTOS_htonl(ipval);
     return NULL;        /* No error */
 }
 

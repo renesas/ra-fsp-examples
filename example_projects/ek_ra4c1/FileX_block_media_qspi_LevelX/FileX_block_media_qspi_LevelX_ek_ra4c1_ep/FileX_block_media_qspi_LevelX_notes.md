@@ -12,10 +12,10 @@ for general information on example projects and [readme.txt](./readme.txt) for s
 To build and run the FileX Blockmedia QSPI with LevelX example project, the following resources are needed.
 
 ### Software ###
-* Renesas Flexible Software Package (FSP): Version 6.6.0
-* e2 studio: Version 2026-07
-* SEGGER J-Link RTT Viewer: Version 9.64
-* GCC ARM Embedded Toolchain: Version 13.2.1.arm-13-7
+* Renesas Flexible Software Package (FSP): Version 6.7.0
+* e2 studio: Version 2026-10.1
+* SEGGER J-Link RTT Viewer: Version 9.96a
+* GCC ARM Embedded Toolchain: Version 15.3.1.arm-15-149
 
 ### Hardware ###
 Supported RA boards: EK-RA4M2, EK-RA4M3, EK-RA6E2, EK-RA6M3, EK-RA6M4, EK-RA6M5, EK-RA4L1, EK-RA4C1

@@ -47,9 +47,9 @@ Supported RA boards: EK-RA8D1, EK-RA8M2.
 	* The user must place jumper J6 on pins 2-3, J8 on pins 1-2, J9 on pins 2-3, and J29 on pins 1-2, 3-4, 5-6, 7-8 to use the on-board debug functionality.
 
 ### Software ###
-* Renesas Flexible Software Package (FSP): Version 6.6.0
-* e2 studio: Version 2026-07
-* SEGGER J-Link RTT Viewer: Version 9.64
+* Renesas Flexible Software Package (FSP): Version 6.7.0
+* e2 studio: Version 2026-10.1
+* SEGGER J-Link RTT Viewer: Version 9.96a
 * LLVM Embedded Toolchain for ARM: Version 22.1.0
 * Terminal Console Application: Tera Term or a similar application
 

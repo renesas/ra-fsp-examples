@@ -856,7 +856,7 @@ static void taskReadWritePerfTest (PMSTEST pMsTest)
     /* Show that the test task has completed and another can be started */
     pMsTest->uiTaskID = NULL;
 
-    R_OS_DeleteTask(NULL);
+    vTaskDelete(NULL);
 }
 /******************************************************************************
  End of function  taskReadWritePerfTest

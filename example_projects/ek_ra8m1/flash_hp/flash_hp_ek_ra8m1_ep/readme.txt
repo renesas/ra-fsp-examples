@@ -34,7 +34,7 @@ Note:   User is expected to enter data of size not exceeding 15 bytes.
 
 2) Segger RTT block address may be needed to download and observe EP operation using a hex file with RTT-Viewer.
    RTT Block address for hex file committed in repository are as follows:
-   a. e2studio: 0x22000f60
+   a. e2studio: 0x22000fa0
    b. Keil:	0x22000e30
    c. IAR: 0x22000f38
  

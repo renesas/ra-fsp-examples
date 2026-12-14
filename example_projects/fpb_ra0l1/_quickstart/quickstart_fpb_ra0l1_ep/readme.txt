@@ -9,9 +9,9 @@
         User LEDs. Once programmed the user can control the board by button presses on device.
 
 2. Software Requirements:
-	Renesas Flexible Software Package (FSP): Version 6.6.0
-	e2 studio: Version 2026-07
-	GCC ARM Embedded Toolchain: Version 13.2.1.arm-13-7
+	Renesas Flexible Software Package (FSP): Version 6.7.0
+	e2 studio: Version 2026-10.1
+	GCC ARM Embedded Toolchain: Version 15.3.1.arm-15-149
 
 3. Hardware settings for the project:
 	Link to access Quick Start Guide - https://www.renesas.com/us/en/document/qsg/fpb-ra0l1-quick-start-guide

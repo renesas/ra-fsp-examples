@@ -53,7 +53,7 @@ FSP Configuration
     OFS Registers: OFS1 (Option Function Select Register 1) Settings: Voltage Detection 0 Level: 1.90 V
     OFS Registers: OFS1 (Option Function Select Register 1) Settings: HOCO Oscillation Enable: HOCO oscillation is disabled after reset
     OFS Registers: BANKSEL (Bank Select Register) Settings: Disabled
-    OFS Registers: BANKSEL (Bank Select Register) Settings: Bank Swap Switch: Disabled
+    OFS Registers: BANKSEL (Bank Select Register) Settings: Startup Bank Switch: Disabled
     OFS Registers: BANKSEL (Bank Select Register) Settings: Block Swap Select: Disabled
     OFS Registers: BPS (Block Protect Setting Register) Settings: Disabled
     OFS Registers: BPS (Block Protect Setting Register) Settings: BPS0: 
@@ -66,7 +66,7 @@ FSP Configuration
     OFS Registers: OFS1_SEC (Option Function Select Register 1 Secure) Settings: Voltage Detection 0 Level: 1.90 V
     OFS Registers: OFS1_SEC (Option Function Select Register 1 Secure) Settings: HOCO Oscillation Enable: HOCO oscillation is disabled after reset
     OFS Registers: BANKSEL_SEC (Bank Select Register Secure) Settings: Disabled
-    OFS Registers: BANKSEL_SEC (Bank Select Register Secure) Settings: Bank Swap Switch: Disabled
+    OFS Registers: BANKSEL_SEC (Bank Select Register Secure) Settings: Startup Bank Switch: Disabled
     OFS Registers: BANKSEL_SEC (Bank Select Register Secure) Settings: Block Swap Select: Disabled
     OFS Registers: BPS_SEC (Block Protect Setting Register Secure) Settings: Disabled
     OFS Registers: BPS_SEC (Block Protect Setting Register Secure) Settings: BPS_SEC0: 
@@ -74,19 +74,19 @@ FSP Configuration
     OFS Registers: PBPS_SEC (Permanent Block Protect Setting Register Secure) Settings: Disabled
     OFS Registers: PBPS_SEC (Permanent Block Protect Setting Register Secure) Settings: PBPS_SEC0: 
     OFS Registers: PBPS_SEC (Permanent Block Protect Setting Register Secure) Settings: PBPS_SEC2: 
-    OFS Registers: OFS1_SEL (OFS1 Register Select) Settings: Enabled
-    OFS Registers: OFS1_SEL (OFS1 Register Select) Settings: Voltage Detection 0 Level Security Attribution: VDSEL setting loads from OFS1_SEC
-    OFS Registers: OFS1_SEL (OFS1 Register Select) Settings: Voltage Detection 0 Circuit Start Security Attribution: LVDAS setting loads from OFS1_SEC
-    OFS Registers: BANKSEL_SEL (Banksel Register Select) Settings: Disabled
-    OFS Registers: BANKSEL_SEL (Banksel Register Select) Settings: Flash Bank Select Accessibility: Both Secure and Non-Secure State
-    OFS Registers: BPS_SEL (BPS Register Select) Settings: Disabled
-    OFS Registers: BPS_SEL (BPS Register Select) Settings: BPS_SEL0: 
-    OFS Registers: BPS_SEL (BPS Register Select) Settings: BPS_SEL2: 
+    OFS Registers: OFS1_SEL (OFS1 Security Attribution) Settings: Enabled
+    OFS Registers: OFS1_SEL (OFS1 Security Attribution) Settings: Voltage Detection 0 Level Security Attribution: VDSEL setting loads from OFS1_SEC
+    OFS Registers: OFS1_SEL (OFS1 Security Attribution) Settings: Voltage Detection 0 Circuit Start Security Attribution: LVDAS setting loads from OFS1_SEC
+    OFS Registers: BANKSEL_SEL (Banksel Security Attribution) Settings: Disabled
+    OFS Registers: BANKSEL_SEL (Banksel Security Attribution) Settings: Flash Bank Select Accessibility: Non-Secure State
+    OFS Registers: BPS_SEL (BPS Security Attribution) Settings: Disabled
+    OFS Registers: BPS_SEL (BPS Security Attribution) Settings: BPS_SEL0: 
+    OFS Registers: BPS_SEL (BPS Security Attribution) Settings: BPS_SEL2: 
     
   RA4C1 event data
   RA Common
     Main stack size (bytes): 0x400
-    Heap size (bytes): 0x400
+    Heap size (bytes): 0
     Bootloader Secondary XIP: Disabled
     MCU Vcc (mV): 3300
     Parameter checking: Disabled
@@ -175,9 +175,9 @@ FSP Configuration
       P401 2 IIC1_SDA1 IIC_SYSTEM_SDA - - "Peripheral mode" - - "CANFD0: CRX0; GPT2: GTIOC2B; GPT_POEGA: GTETRGA; IIC1: SDA1; IRQ5: IRQ5; SCI1: RXD1; SLCDC: SEG5" - None - - 
       P402 3 SLCDC_SEG6 SLCD_SEG6_PMOD1_P8_RST - - "Peripheral mode" - - "AGT0: AGTIO0; AGT1: AGTIO1; CAC: CACREF; CANFD0: CTX0; GPT_POEGC: GTETRGC; IRQ4: IRQ4; SCI1: CTS_RTS1; SLCDC: SEG6" - None - - 
       P403 4 SLCDC_SEG7 SLCDC_SEG7_ARDUINO_D2 - - "Peripheral mode" - - "AGT0: AGTIO0; AGT1: AGTIO1; IRQ14: IRQ14; SCI1: SCK1; SLCDC: SEG7" - None - - 
-      P404 5 GPIO USER_LED3_RED - - "Output mode (Initial Low)" - - "AGT0: AGTIO0; AGT1: AGTIO1; GPT1: GTIOC1B; IRQ15: IRQ15; SCI5: TXD5; SLCDC: SEG23" - IO - - 
+      P404 5 GPIO USER_LED3_RED - - "Output mode (Initial Low)" - - "AGT0: AGTIO0; AGT1: AGTIO1; GPT1: GTIOC1B; IRQ15: IRQ15; SCI5: TXD5; SLCDC: SEG23" - None - - 
       P405 6 SLCDC_SEG24 SLCD_SEG24 - - "Peripheral mode" - - "GPT1: GTIOC1A; SCI5: RXD5; SLCDC: SEG24" - None - - 
-      P407 25 GPIO USER_LED2_GREEN - - "Output mode (Initial Low)" - - "ADC0(Digital): ADTRG0; AGT0: AGTIO0; GPT2: GTIOC2A; RTC: RTCOUT; SCI4: CTS4; SLCDC: SEG13" - IO - - 
+      P407 25 GPIO USER_LED2_GREEN - - "Output mode (Initial Low)" - - "ADC0(Digital): ADTRG0; AGT0: AGTIO0; GPT2: GTIOC2A; RTC: RTCOUT; SCI4: CTS4; SLCDC: SEG13" - None - - 
       P408 24 SLCDC_VL3 SLCD_VL3_PMOD2_P4_RSPCKB - - "Peripheral mode" - - "GPT2: GTIOC2B; GPT_OPS: GTOWLO; IRQ7: IRQ7; SCI3: RXD3; SCI4: CTS_RTS4; SLCDC: VL3; SPI1: RSPCK1" - None - - 
       P409 23 SLCDC_VL4 SLCD_VL4_PMOD2_P3_MISOB - - "Peripheral mode" - - "GPT_OPS: GTOWUP; IRQ6: IRQ6; SCI3: TXD3; SLCDC: VL4; SPI1: MISO1" - None - - 
       P410 22 SLCDC_VL2 SLCD_VL2_PMOD2_P2_MOSIB - - "Peripheral mode" - - "AGT1: AGTOB1; GPT_OPS: GTOVLO; IRQ5: IRQ5; SCI3: SCK3; SLCDC: VL2; SPI1: MOSI1" - None - - 
@@ -276,9 +276,9 @@ FSP Configuration
       P401 2 - IIC_SYSTEM_SDA - - Disabled - - "CANFD0: CRX0; GPT2: GTIOC2B; GPT_POEGA: GTETRGA; IIC1: SDA1; IRQ5: IRQ5; SCI1: RXD1; SLCDC: SEG5" - None - - 
       P402 3 - SLCD_SEG6_PMOD1_P8_RST - - Disabled - - "AGT0: AGTIO0; AGT1: AGTIO1; CAC: CACREF; CANFD0: CTX0; GPT_POEGC: GTETRGC; IRQ4: IRQ4; SCI1: CTS_RTS1; SLCDC: SEG6" - None - - 
       P403 4 - SLCDC_SEG7_ARDUINO_D2 - - Disabled - - "AGT0: AGTIO0; AGT1: AGTIO1; IRQ14: IRQ14; SCI1: SCK1; SLCDC: SEG7" - None - - 
-      P404 5 GPIO USER_LED3_RED - - "Output mode (Initial Low)" - - "AGT0: AGTIO0; AGT1: AGTIO1; GPT1: GTIOC1B; IRQ15: IRQ15; SCI5: TXD5; SLCDC: SEG23" - IO - - 
+      P404 5 - USER_LED3_RED - - Disabled - - "AGT0: AGTIO0; AGT1: AGTIO1; GPT1: GTIOC1B; IRQ15: IRQ15; SCI5: TXD5; SLCDC: SEG23" - None - - 
       P405 6 - SLCD_SEG24 - - Disabled - - "GPT1: GTIOC1A; SCI5: RXD5; SLCDC: SEG24" - None - - 
-      P407 25 GPIO USER_LED2_GREEN - - "Output mode (Initial Low)" - - "ADC0(Digital): ADTRG0; AGT0: AGTIO0; GPT2: GTIOC2A; RTC: RTCOUT; SCI4: CTS4; SLCDC: SEG13" - IO - - 
+      P407 25 - USER_LED2_GREEN - - Disabled - - "ADC0(Digital): ADTRG0; AGT0: AGTIO0; GPT2: GTIOC2A; RTC: RTCOUT; SCI4: CTS4; SLCDC: SEG13" - None - - 
       P408 24 - SLCD_VL3_PMOD2_P4_RSPCKB - - Disabled - - "GPT2: GTIOC2B; GPT_OPS: GTOWLO; IRQ7: IRQ7; SCI3: RXD3; SCI4: CTS_RTS4; SLCDC: VL3; SPI1: RSPCK1" - None - - 
       P409 23 - SLCD_VL4_PMOD2_P3_MISOB - - Disabled - - "GPT_OPS: GTOWUP; IRQ6: IRQ6; SCI3: TXD3; SLCDC: VL4; SPI1: MISO1" - None - - 
       P410 22 - SLCD_VL2_PMOD2_P2_MOSIB - - Disabled - - "AGT1: AGTOB1; GPT_OPS: GTOVLO; IRQ5: IRQ5; SCI3: SCK3; SLCDC: VL2; SPI1: MOSI1" - None - - 
@@ -331,9 +331,13 @@ FSP Configuration
   User Event Links
     
   Linker Section Mappings
+    *(.bss.*_fsp_nocache): RAM Zeroed (Uncached)
+    *(.bss.g_heap): RAM Uninitialized
+    *(.bss.g_main_stack): RAM Uninitialized
     
   Module "I/O Port (r_ioport)"
     Parameter Checking: Default (BSP)
+    CCD Support: Not Supported
     
   Module "Data Operation Circuit (r_doc)"
     Parameter Checking: Default (BSP)

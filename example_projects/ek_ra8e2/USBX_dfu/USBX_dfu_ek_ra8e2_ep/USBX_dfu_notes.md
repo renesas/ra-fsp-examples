@@ -28,9 +28,9 @@ for general information on example projects and [readme.txt](./readme.txt) for s
 To build and run the USBX Device Firmware Update(DFU) example project, the following resources are needed.
 
 ### Software ###
-* Renesas Flexible Software Package (FSP): Version 6.6.0
-* e2 studio: Version 2026-07
-* SEGGER J-Link RTT Viewer: Version 9.64
+* Renesas Flexible Software Package (FSP): Version 6.7.0
+* e2 studio: Version 2026-10.1
+* SEGGER J-Link RTT Viewer: Version 9.96a
 * LLVM Embedded Toolchain for ARM: Version 22.1.0
 * Zadig.exe - v2.0.1.160 (https://sourceforge.net/projects/libwdi/files/zadig/)
 * dfu-util-0.11-binaries.tar.xz (https://sourceforge.net/projects/dfu-util/files/)

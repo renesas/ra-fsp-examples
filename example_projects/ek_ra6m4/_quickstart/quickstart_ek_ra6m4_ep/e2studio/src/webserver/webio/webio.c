@@ -44,6 +44,7 @@
 
 #include "websys.h"     /* port dependent system files */
 #include "webio.h"
+#include "strstri.h"     /* strstri */
 #include "webfs.h"
 #include "webCGI.h"
 
@@ -203,7 +204,7 @@ int wi_poll()
 {
    wi_sess * sess;
    wi_sess * next_sess;
-   BaseType_t   sessions = FREERTOS_INVALID_SOCKET;
+   BaseType_t   sessions = -1;
 
    int   recvs;
    int   sends;
@@ -249,7 +250,7 @@ int wi_poll()
 //   sessions = FreeRTOS_select( wi_highsocket->pxSocketSet, wi_seltmo);
    sessions = FreeRTOS_select( sel_recv, wi_seltmo  );
 
-   if(sessions == FREERTOS_INVALID_SOCKET)
+   if(sessions == -1)
    {
       error = errno;
       /* ++ REE/EDC */
@@ -517,7 +518,7 @@ int
 wi_sockaccept()
 {
    struct freertos_sockaddr sa;
-   socktype    newsock = -1;
+   socktype    newsock = INVALID_SOCKET;
    wi_sess *   newsess;
    socklen_t   sasize;
    int         error = 0;

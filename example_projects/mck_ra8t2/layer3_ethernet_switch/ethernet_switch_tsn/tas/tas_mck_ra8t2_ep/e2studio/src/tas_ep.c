@@ -179,7 +179,7 @@ static fsp_err_t tas_prepare_switch_config(const tas_profile_t * p_profile)
             return FSP_ERR_INVALID_ARGUMENT;
         }
 
-        s_switch_extended_cfg.fowarding_target_port_masks[p_profile->source_port] |=
+        s_switch_extended_cfg.forwarding_target_port_masks[p_profile->source_port] |=
             (uint32_t) (1UL << egress_port);
     }
 
@@ -655,7 +655,7 @@ fsp_err_t tas_init(tas_profile_t const * p_profile,
 
 #define TAS_TX_HEADER_LEN  (14U)   /* Dst(6) + src(6) + EtherType(2) */
 
-static layer3_switch_descriptor_t           s_tx_desc[TAS_TX_DESC_NUM + 1U];
+static layer3_switch_tx_descriptor_t           s_tx_desc[TAS_TX_DESC_NUM + 1U];
 static uint8_t                              s_tx_frame_buf[TAS_TX_DESC_NUM][TAS_FRAME_SIZE_MAX];
 static uint32_t                             s_tx_queue_index;
 
@@ -788,7 +788,7 @@ fsp_err_t tas_tx_queue_create(void)
 fsp_err_t tas_send_frames(tas_profile_t const * p_profile)
 {
     fsp_err_t                  err;
-    layer3_switch_descriptor_t desc = {0};
+    layer3_switch_tx_descriptor_t desc = {0};
 
     if (!tas_profile_is_valid(p_profile))
     {

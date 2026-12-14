@@ -33,6 +33,9 @@
 
 #include "usr_app.h"
 
+/* defined in net_thread_entry.c */
+extern bool_t getResolvedIPAddress(uint8_t *ipv4a, uint8_t *ipv4b, uint8_t *ipv4c, uint8_t *ipv4d);
+
 #define CONNECTION_ABORT_CRTL    (0x00)
 #define MENU_EXIT_CRTL           (0x20)
 #define MENU_ENTER_RESPONSE_CRTL (0x09)

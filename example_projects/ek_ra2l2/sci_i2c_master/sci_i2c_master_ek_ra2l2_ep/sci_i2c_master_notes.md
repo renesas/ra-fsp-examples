@@ -20,10 +20,10 @@ To build and run the SCI I2C example project, the following resources are needed
 Refer to [readme.txt](./readme.txt) for information on how to connect the hardware.
 
 ### Software ###
-* Renesas Flexible Software Package (FSP): Version 6.6.0
-* e2 studio: Version 2026-07
-* SEGGER J-Link RTT Viewer: Version 9.64
-* GCC ARM Embedded Toolchain: Version 13.2.1.arm-13-7
+* Renesas Flexible Software Package (FSP): Version 6.7.0
+* e2 studio: Version 2026-10.1
+* SEGGER J-Link RTT Viewer: Version 9.96a
+* GCC ARM Embedded Toolchain: Version 15.3.1.arm-15-149
 
 ### Hardware Connections ###  
 * Connect the USB Debug port on the RA board to the host PC via a Micro USB cable.  

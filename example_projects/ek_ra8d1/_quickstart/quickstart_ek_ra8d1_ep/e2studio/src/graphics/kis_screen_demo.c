@@ -131,7 +131,7 @@ static void check_for_temp (void)
     size_t len_c = (strcspn(cs, ".") + 3);
 
     /* Update temperature to display */
-    memset(s_temp_buffer, " ", 30);
+    memset(s_temp_buffer, ' ', 30);
     s_temp_buffer[30] = '\0';
     s_temp_buffer[31] = '\0';
 

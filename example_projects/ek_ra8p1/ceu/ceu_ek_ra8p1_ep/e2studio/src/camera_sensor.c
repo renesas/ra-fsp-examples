@@ -1,28 +1,23 @@
 /***********************************************************************************************************************
  * File Name    : camera_sensor.c
- * Description  : Contains data structures and functions setup camera sensors used in hal_entry.c.
+ * Description  : Contains data structures and functions used in camera_sensor.c
  **********************************************************************************************************************/
 /***********************************************************************************************************************
-* Copyright (c) 2023 - 2025 Renesas Electronics Corporation and/or its affiliates
-*
-* SPDX-License-Identifier: BSD-3-Clause
-***********************************************************************************************************************/
+ * Copyright (c) 2023 - 2026 Renesas Electronics Corporation and/or its affiliates
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ **********************************************************************************************************************/
 
 #include "camera_sensor.h"
 
-/*******************************************************************************************************************//**
- * @addtogroup ceu_ep
- * @{
- **********************************************************************************************************************/
-
-/* Global variable */
-static volatile i2c_master_event_t g_i2c_event_for_cam = (i2c_master_event_t)RESET_VALUE;
+/* Private variable */
+static volatile i2c_master_event_t s_i2c_event_for_cam = (i2c_master_event_t) RESET_VALUE;
 
 /* OV3640 YUV format preview
  * The below values are different from the values published from the camera module manufacturer's datasheet
  * Please consult the manufacturer for the recommended values for your end application */
 #if (CAMERA_VERSION == CAMERA_OV3640)
-const sensor_reg_t g_cam_fmt_yuv422[] =
+static const sensor_reg_t s_cam_fmt_yuv422[] =
 {
     {0x304d, 0x45}, {0x30a7, 0x5e}, {0x3087, 0x16}, {0x309c, 0x1a},
     {0x30a2, 0xe4}, {0x30aa, 0x42}, {0x30b0, 0xff}, {0x30b1, 0xff},
@@ -49,7 +44,7 @@ const sensor_reg_t g_cam_fmt_yuv422[] =
     {0x3086, 0x03}, {0x3086, 0x00}, {0x3011, 0x00}, {0x304c, 0x85},
 #if (CAM_TEST_PATTERN)
     {0x307B, 0x02}, {0x307D, 0x80}, {0x306C, 0x00},
-#endif
+#endif /* CAM_TEST_PATTERN */
     {REG_CAM_END_OF_ARRAY, 0xff} /* End of file marker (0xFFFF) */
 };
 
@@ -66,7 +61,7 @@ const sensor_reg_t g_cam_qxga[] =
 };
 
 #if defined (BOARD_RA8E1_FPB)
-/* OV3640 Capture scale down from QXGA to QVGA 320x240
+/* OV3640 capture scale down from QXGA to QVGA 320x240
  * The below values are different from the values published from the camera module manufacturer's datasheet
  * Please consult the manufacturer for the recommended values for your end application */
 const sensor_reg_t g_cam_qvga[] = 
@@ -79,7 +74,7 @@ const sensor_reg_t g_cam_qvga[] =
 };
 
 #else
-/* OV3640 Capture scale down from QXGA to VGA 640x480
+/* OV3640 capture scale down from QXGA to VGA 640x480
  * The below values are different from the values published from the camera module manufacturer's datasheet
  * Please consult the manufacturer for the recommended values for your end application */
 const sensor_reg_t g_cam_vga[] =
@@ -91,7 +86,7 @@ const sensor_reg_t g_cam_vga[] =
    {REG_CAM_END_OF_ARRAY, 0xff} /* End of file marker (0xFFFF) */
 };
 
-/* OV3640 Capture scale down from QXGA to SXGA 1280x960
+/* OV3640 capture scale down from QXGA to SXGA 1280x960
  * The below values are different from the values published from the camera module manufacturer's datasheet
  * Please consult the manufacturer for the recommended values for your end application */
 const sensor_reg_t g_cam_sxga[] =
@@ -102,12 +97,10 @@ const sensor_reg_t g_cam_sxga[] =
     {0x304c, 0x81},
     {REG_CAM_END_OF_ARRAY, 0xff} /* End of file marker (0xFFFF) */
 };
-
-#endif /* Capture scale down for the specific board using OV3640 camera */
+#endif /* BOARD_RA8E1_FPB */
 
 #elif (CAMERA_VERSION == CAMERA_OV5640)
-
-static sensor_reg_t g_cam_fmt_yuv422[] =
+static const sensor_reg_t s_cam_fmt_yuv422[] =
 {
     {0x3103, 0x11},
 
@@ -144,9 +137,9 @@ static sensor_reg_t g_cam_fmt_yuv422[] =
     {0x3c0a, 0x9c}, /* Sample number H */
     {0x3c0b, 0x40}, /* Sample number L */
 
-    /* Mirror and Flip */
-    {0x3820, 0x41}, /* default: 0x40 | (B1:Sensor vflip, B2: ISP vflip) */
-    {0x3821, 0x01}, /* default: 0x00 | (B0:Horizontal binning, B1:Sensor mirror, B2: ISP mirror) */
+    /* Mirror and flip */
+    {0x3820, 0x41}, /* Default: 0x40 | (B1: Sensor vflip, B2: ISP vflip) */
+    {0x3821, 0x01}, /* Default: 0x00 | (B0: Horizontal binning, B1:Sensor mirror, B2: ISP mirror) */
 
     /* Data output size (after scaling) */
     {0x3808, ((CAMERA_ACTIVE_IMAGE_WIDTH >> 8) & 0xFF)},  /* Xout size_high */
@@ -220,7 +213,7 @@ static sensor_reg_t g_cam_fmt_yuv422[] =
     {0x5385, 0x82}, {0x5386, 0x88}, {0x5387, 0x7c}, {0x5388, 0x60},
     {0x5389, 0x1c}, {0x538a, 0x01}, {0x538b, 0x98},
 
-    /* Sharp & Noise */
+    /* Sharp & noise */
     {0x5300, 0x08}, {0x5301, 0x30}, {0x5302, 0x3f}, {0x5303, 0x10},
     {0x5304, 0x08}, {0x5305, 0x30}, {0x5306, 0x18}, {0x5307, 0x28},
     {0x5309, 0x08}, {0x530a, 0x30}, {0x530b, 0x04}, {0x530c, 0x06},
@@ -269,12 +262,12 @@ static sensor_reg_t g_cam_fmt_yuv422[] =
     {0x5025, 0x00},
 
     /* AEC target */
-    {0x3a0f, 0x30}, /* stable in H */
-    {0x3a10, 0x28}, /* stable in L */
-    {0x3a1b, 0x30}, /* stable out H */
-    {0x3a1e, 0x28}, /* stable out L */
-    {0x3a11, 0x61}, /* fast zone H */
-    {0x3a1f, 0x10}, /* fast zone L */
+    {0x3a0f, 0x30}, /* Stable in H */
+    {0x3a10, 0x28}, /* Stable in L */
+    {0x3a1b, 0x30}, /* Stable out H */
+    {0x3a1e, 0x28}, /* Stable out L */
+    {0x3a11, 0x61}, /* Fast zone H */
+    {0x3a1f, 0x10}, /* Fast zone L */
 
     {0x4005, 0x1a},
     {0x3406, 0x00}, /* awbinit */
@@ -285,10 +278,10 @@ static sensor_reg_t g_cam_fmt_yuv422[] =
     {0x4745, 0x00}, /* Bit1~2: 00-D[9:0], 10-{D[7:0],D[9:8]}, x1-{D[1:0],D[9:2]} */
     {0x4301, 0x01}, /* U/V generated from first pixel */
 
-#if CAM_TEST_PATTERN
+#if (CAM_TEST_PATTERN)
     {0x503D, 0x80},
     {0x4741, 0x00},
-#endif
+#endif /* CAM_TEST_PATTERN */
 
     /* End of file marker (0xFFFF) */
     {REG_CAM_END_OF_ARRAY, 0x00ff}
@@ -301,7 +294,8 @@ const sensor_reg_t g_cam_qxga[] =
     {0x3302, 0xef}, {0x335f, 0x68}, {0x3360, 0x18}, {0x3361, 0x0C},
     {0x3362, 0x68}, {0x3363, 0x08}, {0x3364, 0x04}, {0x3403, 0x42},
     {0x3088, 0x08}, {0x3089, 0x00}, {0x308a, 0x06}, {0x308b, 0x00},
-#endif
+#endif /* CAMERA_OV3640 */
+
     /* End of file marker (0xFFFF) */
     {REG_CAM_END_OF_ARRAY, 0x00ff}
 };
@@ -367,8 +361,8 @@ const sensor_reg_t g_cam_vga[] =
 
 #endif /* CAMERA_VERSION */
 
-#if CAM_TEST_PATTERN
-/* Camera in test pattern mode, image data in one line is exported from e2 memory view */
+#if (CAM_TEST_PATTERN)
+/* Camera in test pattern mode, image data in one line is exported from e2studio memory view */
 #if defined (BOARD_RA8E1_FPB)
 /* Image data in one line is exported from the e2 memory view of the FPB-RA8E1 board */
 const uint32_t g_cam_qvga_color_one_line[] =
@@ -395,7 +389,7 @@ const uint32_t g_cam_qvga_color_one_line[] =
     0x01810181, 0x01810181, 0x01810181, 0x01810181, 0x01810181, 0x01810181, 0x01810181, 0x01810181,
 };
 #elif defined (BOARD_RA8D1_EK)
-/* Image data in one line is exported from the e2 memory view of the EK-RA8D1 board */
+/* Image data in one line is exported from the e2studio memory view of the EK-RA8D1 board */
 const uint32_t g_cam_vga_color_one_line[] =
 {
     0xFE80FE80, 0xFE80FE80, 0xFE80FE80, 0xFE80FE80, 0xFE80FE80, 0xFE80FE80, 0xFE80FE80, 0xFE80FE80,
@@ -523,8 +517,8 @@ const uint32_t g_cam_sxga_color_one_line[] =
     0x00800080, 0x00800080, 0x00800080, 0x00800080, 0x00800080, 0x00800080, 0x00800080, 0x00800080,
     0x00800080, 0x00800080, 0x00800080, 0xB5800680, 0xFE80FE80, 0xFE80FE80, 0xFE80FE80, 0xFE80FE80,
 };
-#elif defined (BOARD_RA8P1_EK)
-/* Image data in one line is exported from the e2 memory view of the EK-RA8P1 board */
+#elif defined (BOARD_RA8P1_EK) || defined (BOARD_RA8D2_EK) || defined (BOARD_RA8P1_EK_V2)
+/* Image data in one line is exported from the e2studio memory view of the EK-RA8P1, EK-RA8D2, EK-RA8P1 V2 boards */
 const uint32_t g_cam_vga_color_one_line[] =
 {
     0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80,
@@ -570,281 +564,103 @@ const uint32_t g_cam_vga_color_one_line[] =
 };
 const uint32_t g_cam_sxga_color_one_line[] =
 {
-   0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80,
-   0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80,
-   0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80,
-   0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80,
-   0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80,
-   0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80,
-   0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80,
-   0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80,
-   0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80,
-   0xFF80FF80, 0xFA9DFF14, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100,
-   0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100,
-   0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100,
-   0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100,
-   0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100,
-   0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100,
-   0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100,
-   0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100,
-   0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100,
-   0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100,
-   0xF1B6F100, 0xF1B6F100, 0xEDAEF100, 0xF053F217, 0xDD00E88A, 0xDE00DD8B, 0xDE00DE8B, 0xDE00DE8B,
-   0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B,
-   0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B,
-   0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B,
-   0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B,
-   0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B,
-   0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B,
-   0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B,
-   0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B,
-   0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B,
-   0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xBF00D21E, 0xB600B600, 0xB600B600,
-   0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600,
-   0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600,
-   0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600,
-   0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600,
-   0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600,
-   0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600,
-   0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600,
-   0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600,
-   0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600,
-   0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xBA00B600, 0x2E4DD457,
-   0x65FF53FF, 0x66FF65FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF,
-   0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF,
-   0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF,
-   0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF,
-   0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF,
-   0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF,
-   0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF,
-   0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF,
-   0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF,
-   0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF,
-   0x66FF66FF, 0x4AFF5DE0, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74,
-   0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74,
-   0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74,
-   0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74,
-   0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74,
-   0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74,
-   0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74,
-   0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74,
-   0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74,
-   0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74,
-   0x3FFF3F74, 0x3FFF3F74, 0x3BFF3F74, 0x46F442E1, 0x2B6338FF, 0x2B482BFF, 0x2B492BFF, 0x2B492BFF,
-   0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF,
-   0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF,
-   0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF,
-   0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF,
-   0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF,
-   0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF,
-   0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF,
-   0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF,
-   0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF,
-   0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x106222EA, 0x04800480, 0x04800480,
-   0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480,
-   0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480,
-   0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480,
-   0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480,
-   0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480,
-   0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480,
-   0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480,
-   0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480,
-   0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480,
+    0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80,
+    0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80,
+    0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80,
+    0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80,
+    0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80,
+    0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80,
+    0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80,
+    0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80,
+    0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80, 0xFF80FF80,
+    0xFF80FF80, 0xFA9DFF14, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100,
+    0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100,
+    0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100,
+    0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100,
+    0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100,
+    0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100,
+    0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100,
+    0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100,
+    0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100,
+    0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100, 0xF1B6F100,
+    0xF1B6F100, 0xF1B6F100, 0xEDAEF100, 0xF053F217, 0xDD00E88A, 0xDE00DD8B, 0xDE00DE8B, 0xDE00DE8B,
+    0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B,
+    0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B,
+    0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B,
+    0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B,
+    0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B,
+    0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B,
+    0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B,
+    0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B,
+    0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B,
+    0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xDE00DE8B, 0xBF00D21E, 0xB600B600, 0xB600B600,
+    0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600,
+    0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600,
+    0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600,
+    0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600,
+    0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600,
+    0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600,
+    0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600,
+    0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600,
+    0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600,
+    0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xB600B600, 0xBA00B600, 0x2E4DD457,
+    0x65FF53FF, 0x66FF65FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF,
+    0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF,
+    0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF,
+    0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF,
+    0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF,
+    0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF,
+    0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF,
+    0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF,
+    0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF,
+    0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF, 0x66FF66FF,
+    0x66FF66FF, 0x4AFF5DE0, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74,
+    0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74,
+    0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74,
+    0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74,
+    0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74,
+    0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74,
+    0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74,
+    0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74,
+    0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74,
+    0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74, 0x3FFF3F74,
+    0x3FFF3F74, 0x3FFF3F74, 0x3BFF3F74, 0x46F442E1, 0x2B6338FF, 0x2B482BFF, 0x2B492BFF, 0x2B492BFF,
+    0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF,
+    0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF,
+    0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF,
+    0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF,
+    0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF,
+    0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF,
+    0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF,
+    0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF,
+    0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF,
+    0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x2B492BFF, 0x106222EA, 0x04800480, 0x04800480,
+    0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480,
+    0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480,
+    0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480,
+    0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480,
+    0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480,
+    0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480,
+    0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480,
+    0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480,
+    0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480, 0x04800480,
 };
-#endif /* Image data in one line is exported from the e2 memory view of the specific board */
-#endif /* Camera test pattern mode */
+#endif /* Specific board */
+#endif /* CAM_TEST_PATTERN */
 
-/* Functions declarations */
-static fsp_err_t i2c_master_wait_event(const i2c_master_event_t i2c_event);
+/* Function declarations */
 static fsp_err_t camera_reg_write(uint16_t address, uint8_t data);
 static fsp_err_t camera_reg_read(uint16_t address, uint8_t * p_data);
 static fsp_err_t camera_write_array(sensor_reg_t const * p_array);
 static fsp_err_t camera_software_reset(void);
 static void camera_power(camera_power_t power_state);
+static fsp_err_t i2c_master_wait_event(const i2c_master_event_t i2c_event);
 
 /*******************************************************************************************************************//**
- * @brief       Wait for i2c master event.
- * @param[in]   i2c_event       i2c master events need to wait for.
- * @retval      FSP_SUCCESS     Upon successful operation.
- * @retval      Any other error code apart from FSP_SUCCESS.
- **********************************************************************************************************************/
-static fsp_err_t i2c_master_wait_event(const i2c_master_event_t i2c_event)
-{
-    fsp_err_t err      = FSP_SUCCESS;
-    uint8_t   time_out = UINT8_MAX;
-
-    /* Wait until event occur */
-    while (i2c_event != g_i2c_event_for_cam)
-    {
-        /* Check for aborted event */
-        if (I2C_MASTER_EVENT_ABORTED == g_i2c_event_for_cam)
-        {
-            APP_ERR_RETURN(FSP_ERR_TRANSFER_ABORTED,
-                           "** Error EVENT_ABORTED received during perform i2c operation **\r\n");
-        }
-        else
-        {
-            /* Start checking for time out to avoid infinite loop */
-            time_out --;
-            R_BSP_SoftwareDelay(REG_CAM_I2C_TIMEOUT_UNIT, BSP_DELAY_UNITS_MICROSECONDS);
-
-            /* Check for time elapse */
-            if (RESET_VALUE == time_out)
-            {
-                APP_ERR_RETURN(FSP_ERR_TIMEOUT,
-                               " ** I2C Master Callback event not received **\r\n");
-            }
-        }
-    }
-    return err;
-}
-
-/*******************************************************************************************************************//**
- * @brief       Write data to camera register.
- * @param[in]   address         Register address.
- * @param[in]   data            Data to be written.
- * @retval      FSP_SUCCESS     Upon successful operation.
- * @retval      Any other error code apart from FSP_SUCCESS.
- **********************************************************************************************************************/
-static fsp_err_t camera_reg_write(uint16_t address, uint8_t data)
-{
-    fsp_err_t err = FSP_SUCCESS;
-    uint8_t i2c_buffer[3];
-
-    /* Prepare data for write operation */
-    i2c_buffer[0] = (uint8_t)((address >> 8 ) & 0xFF);
-    i2c_buffer[1] = (uint8_t)(address & 0xFF);
-    i2c_buffer[2] = data;
-
-    /* Reset callback event */
-    g_i2c_event_for_cam = (i2c_master_event_t)RESET_VALUE;
-
-    /* Perform I2C write operation */
-    err = R_IIC_MASTER_Write(&g_i2c_master_for_cam_ctrl, i2c_buffer, 3, false);
-    APP_ERR_RETURN(err, "** R_IIC_MASTER_Write API FAILED **\r\n");
-
-    /* Wait until write transmission complete */
-    err = i2c_master_wait_event(I2C_MASTER_EVENT_TX_COMPLETE);
-    APP_ERR_RETURN(err, "** i2c_master_wait_event FAILED **\r\n");
-    return err;
-}
-
-/*******************************************************************************************************************//**
- * @brief       Read data from camera register.
- * @param[in]   address         Register address.
- * @param[in]   p_data          Pointer used to store register data.
- * @retval      FSP_SUCCESS     Upon successful operation.
- * @retval      Any other error code apart from FSP_SUCCESS.
- **********************************************************************************************************************/
-static fsp_err_t camera_reg_read(uint16_t address, uint8_t * p_data)
-{
-    fsp_err_t err = FSP_SUCCESS;
-    uint8_t i2c_buffer[2];
-
-    /* Prepare data for write operation */
-    i2c_buffer[0] = (uint8_t)((address >> 8 ) & 0xFF);
-    i2c_buffer[1] = (uint8_t)(address & 0xFF);
-
-    /* Reset callback event */
-    g_i2c_event_for_cam = (i2c_master_event_t)RESET_VALUE;
-
-    /* Perform I2C write operation */
-    err = R_IIC_MASTER_Write(&g_i2c_master_for_cam_ctrl, i2c_buffer, 2, true);
-    APP_ERR_RETURN(err, "** R_IIC_MASTER_Write API FAILED **\r\n");
-
-    /* Wait until write transmission complete */
-    err = i2c_master_wait_event(I2C_MASTER_EVENT_TX_COMPLETE);
-    APP_ERR_RETURN(err, "** i2c_master_wait_event FAILED **\r\n");
-
-    /* Reset callback event */
-    g_i2c_event_for_cam = (i2c_master_event_t)RESET_VALUE;
-
-    /* Perform I2C read operation */
-    err = R_IIC_MASTER_Read(&g_i2c_master_for_cam_ctrl, p_data, 1, false);
-    APP_ERR_RETURN(err, "** R_IIC_MASTER_Read API FAILED **\r\n");
-
-    /* Wait until read transmission complete */
-    err = i2c_master_wait_event(I2C_MASTER_EVENT_RX_COMPLETE);
-    APP_ERR_RETURN(err, "** i2c_master_wait_event FAILED **\r\n");
-    return err;
-}
-
-/*******************************************************************************************************************//**
- * @brief       Write data to camera registers.
- * @param[in]   p_array         Pointer to array of structures containing a register address and value.
- * @retval      FSP_SUCCESS     Upon successful operation.
- * @retval      Any other error code apart from FSP_SUCCESS.
- **********************************************************************************************************************/
-static fsp_err_t camera_write_array(sensor_reg_t const * p_array)
-{
-    fsp_err_t err   = FSP_SUCCESS;
-    uint8_t   value = RESET_VALUE;
-
-    /* Check end of register array */
-    while (REG_CAM_END_OF_ARRAY != p_array->reg)
-    {
-        if (p_array->reg != REQUEST_SOFTWARE_WAIT)
-        {
-            /* Write data to the camera register */
-            err = camera_reg_write(p_array->reg, p_array->val);
-            APP_ERR_RETURN(err, "** camera_reg_write FAILED **\r\n");
-
-            /* Read-back data from the camera register */
-            err = camera_reg_read(p_array->reg, &value);
-            APP_ERR_RETURN(err, "** camera_reg_read FAILED **\r\n");
-
-            /* Compare data written and data read-back */
-            if (value != p_array->val)
-            {
-                APP_ERR_RETURN(FSP_ERR_ASSERTION, "** Data Write and read-back data do not match **\r\n");
-            }
-        }
-        else
-        {
-            R_BSP_SoftwareDelay(p_array->val, BSP_DELAY_UNITS_MILLISECONDS);
-        }
-        /* Select next register in register array */
-        p_array ++;
-    }
-    return err;
-}
-
-/*******************************************************************************************************************//**
- * @brief       Software reset the camera.
- * @param       None.
- * @retval      FSP_SUCCESS     Upon successful operation.
- * @retval      Any other error code apart from FSP_SUCCESS.
- **********************************************************************************************************************/
-static fsp_err_t camera_software_reset(void)
-{
-    fsp_err_t err = FSP_SUCCESS;
-
-    err = camera_reg_write(REG_CAM_RESET_ADDRESS, REG_CAM_RESET_VALUE);
-    APP_ERR_RETURN(err, "** camera_reg_write FAILED **\r\n");
-    R_BSP_SoftwareDelay(100, BSP_DELAY_UNITS_MILLISECONDS);
-    return err;
-}
-
-/*******************************************************************************************************************//**
- * @brief       Power on the camera.
- * @param[in]   power_state     Power state wants to set the camera.
- * @retval      None.
- **********************************************************************************************************************/
-static void camera_power(camera_power_t power_state)
-{
-    R_BSP_PinAccessEnable();
-    if (BSP_IO_PORT_FF_PIN_FF != PIN_CAM_PWR_ON)
-    {
-        R_BSP_PinWrite(PIN_CAM_PWR_ON, (bsp_io_level_t)power_state);
-    }
-    R_BSP_PinAccessDisable();
-}
-
-/*******************************************************************************************************************//**
- * @brief       Initialization the camera.
- * @param       None.
- * @retval      FSP_SUCCESS    Upon successful initialization.
- * @retval      Any other error code apart from FSP_SUCCESS.
+ * @brief     This function initializes the camera.
+ * @param[in] None.
+ * @retval    FSP_SUCCESS               Initialized successfully.
+ * @retval    Any other error codes     Failed to initialize.
  **********************************************************************************************************************/
 fsp_err_t camera_open(void)
 {
@@ -856,57 +672,267 @@ fsp_err_t camera_open(void)
 
     /* Software reset the camera */
     err = camera_software_reset();
-    APP_ERR_RETURN(err, "** camera_software_reset FAILED **\r\n");
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
 
-    /* Write array register initialize camera */
-    err = camera_write_array(g_cam_fmt_yuv422);
-    APP_ERR_RETURN(err, "** camera_write_array FAILED **\r\n");
+    /* Write register array to initialize the camera */
+    err = camera_write_array(s_cam_fmt_yuv422);
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
 
-    /* Delay 50ms to complete write array register */
+    /* Wait 50 ms for the register write to complete */
     R_BSP_SoftwareDelay(50, BSP_DELAY_UNITS_MILLISECONDS);
 
     return err;
 }
 
 /*******************************************************************************************************************//**
- * @brief       Configure camera resolution.
- * @param[in]   p_array       Pointer to array of structures containing a register address and value for set resolution.
- * @retval      FSP_SUCCESS   Upon successful initialization.
- * @retval      Any other error code apart from FSP_SUCCESS.
+ * @brief     This function configures the camera resolution.
+ * @param[in] p_array                   Pointer to array of structures containing a register address and value for
+ *                                      set resolution.
+ * @retval    FSP_SUCCESS               Configured successfully.
+ * @retval    Any other error codes     Failed to configure.
  **********************************************************************************************************************/
 fsp_err_t camera_set_resolution(sensor_reg_t const * p_array)
 {
     fsp_err_t err = FSP_SUCCESS;
 
-    /* Configure the camera resolution as QXGA */
+    /* Configure the camera to QXGA resolution */
     err = camera_write_array(g_cam_qxga);
-    APP_ERR_RETURN(err, "** camera_write_array FAILED **\r\n");
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
 
     /* Delay 50ms to complete write array register */
     R_BSP_SoftwareDelay(50, BSP_DELAY_UNITS_MILLISECONDS);
 
     /* Configure down scale the camera resolution from QXGA to selected resolution */
     err = camera_write_array(p_array);
-    APP_ERR_RETURN(err, "** camera_write_array FAILED **\r\n");
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
 
     /* Delay 50ms to complete write array register */
     R_BSP_SoftwareDelay(50, BSP_DELAY_UNITS_MILLISECONDS);
+
     return err;
 }
 
 /*******************************************************************************************************************//**
- *  @brief      g_i2c_master_for_cam_callback function.
- *  @param[in]  p_args  I2C callback parameter.
- *  @retval     None.
+ * @brief     This function writes the data to camera register.
+ * @param[in] address                   Register address.
+ * @param[in] data                      Data to be written.
+ * @retval    FSP_SUCCESS               Wrote successfully.
+ * @retval    Any other error codes     Failed to write.
  **********************************************************************************************************************/
-void g_i2c_master_for_cam_callback(i2c_master_callback_args_t * p_args)
+static fsp_err_t camera_reg_write(uint16_t address, uint8_t data)
 {
-    if (NULL != p_args)
+    fsp_err_t err = FSP_SUCCESS;
+    uint8_t i2c_buffer[3];
+
+    /* Prepare data for write operation */
+    i2c_buffer[0] = (uint8_t) ((address >> 8) & 0xFF);
+    i2c_buffer[1] = (uint8_t) (address & 0xFF);
+    i2c_buffer[2] = data;
+
+    /* Reset callback event */
+    s_i2c_event_for_cam = (i2c_master_event_t) RESET_VALUE;
+
+    /* Perform I2C write operation */
+    err = R_IIC_MASTER_Write(&g_i2c_master_for_cam_ctrl, i2c_buffer, 3, false);
+    if (FSP_SUCCESS != err)
     {
-        g_i2c_event_for_cam = p_args->event;
+        return err;
     }
+
+    /* Wait until the write transmission is complete */
+    err = i2c_master_wait_event(I2C_MASTER_EVENT_TX_COMPLETE);
+
+    return err;
 }
 
 /*******************************************************************************************************************//**
- * @} (end addtogroup ceu_ep)
+ * @brief      This function reads the data from camera register.
+ * @param[in]  address                  Register address.
+ * @param[out] p_data                   Pointer used to store register data.
+ * @retval     FSP_SUCCESS              Read successfully.
+ * @retval     Any other error codes    Failed to read.
  **********************************************************************************************************************/
+static fsp_err_t camera_reg_read(uint16_t address, uint8_t * p_data)
+{
+    fsp_err_t err = FSP_SUCCESS;
+    uint8_t i2c_buffer[2];
+
+    /* Prepare data for write operation */
+    i2c_buffer[0] = (uint8_t) ((address >> 8) & 0xFF);
+    i2c_buffer[1] = (uint8_t) (address & 0xFF);
+
+    /* Reset callback event */
+    s_i2c_event_for_cam = (i2c_master_event_t) RESET_VALUE;
+
+    /* Perform I2C write operation */
+    err = R_IIC_MASTER_Write(&g_i2c_master_for_cam_ctrl, i2c_buffer, 2, true);
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
+
+    /* Wait until the write transmission is complete */
+    err = i2c_master_wait_event(I2C_MASTER_EVENT_TX_COMPLETE);
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
+
+    /* Reset callback event */
+    s_i2c_event_for_cam = (i2c_master_event_t) RESET_VALUE;
+
+    /* Perform I2C read operation */
+    err = R_IIC_MASTER_Read(&g_i2c_master_for_cam_ctrl, p_data, 1, false);
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
+
+    /* Wait until the read transmission is complete */
+    err = i2c_master_wait_event(I2C_MASTER_EVENT_RX_COMPLETE);
+    return err;
+}
+
+/*******************************************************************************************************************//**
+ * @brief     This function writes the data to camera registers.
+ * @param[in] p_array                   Pointer to array of structures containing a register address and value.
+ * @retval    FSP_SUCCESS               Wrote successfully.
+ * @retval    Any other error codes     Failed to write.
+ **********************************************************************************************************************/
+static fsp_err_t camera_write_array(sensor_reg_t const * p_array)
+{
+    fsp_err_t err = FSP_SUCCESS;
+    uint8_t value = RESET_VALUE;
+
+    /* Check end of register array */
+    while (REG_CAM_END_OF_ARRAY != p_array->reg)
+    {
+        if (p_array->reg != REQUEST_SOFTWARE_WAIT)
+        {
+            /* Write data to the camera register */
+            err = camera_reg_write(p_array->reg, p_array->val);
+            if (FSP_SUCCESS != err)
+            {
+                return err;
+            }
+
+            /* Read-back data from the camera register */
+            err = camera_reg_read(p_array->reg, &value);
+            if (FSP_SUCCESS != err)
+            {
+                return err;
+            }
+
+            /* Compare written data and read-back data */
+            if (value != p_array->val)
+            {
+                return FSP_ERR_ASSERTION;
+            }
+        }
+        else
+        {
+            R_BSP_SoftwareDelay(p_array->val, BSP_DELAY_UNITS_MILLISECONDS);
+        }
+
+        /* Select next register in register array */
+        p_array++;
+    }
+
+    return err;
+}
+
+/*******************************************************************************************************************//**
+ * @brief     This function resets the camera by software.
+ * @param[in] None.
+ * @retval    FSP_SUCCESS               Reset successfully.
+ * @retval    Any other error codes     Failed to reset.
+ **********************************************************************************************************************/
+static fsp_err_t camera_software_reset(void)
+{
+    fsp_err_t err = FSP_SUCCESS;
+
+    err = camera_reg_write(REG_CAM_RESET_ADDRESS, REG_CAM_RESET_VALUE);
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
+
+    R_BSP_SoftwareDelay(100, BSP_DELAY_UNITS_MILLISECONDS);
+
+    return err;
+}
+
+/*******************************************************************************************************************//**
+ * @brief     This function sets the camera power state.
+ * @param[in] power_state               The desired camera power state.
+ * @retval    None.
+ **********************************************************************************************************************/
+static void camera_power(camera_power_t power_state)
+{
+    R_BSP_PinAccessEnable();
+    if (BSP_IO_PORT_FF_PIN_FF != PIN_CAM_PWR_ON)
+    {
+        R_BSP_PinWrite(PIN_CAM_PWR_ON, (bsp_io_level_t) power_state);
+    }
+    R_BSP_PinAccessDisable();
+}
+
+/*******************************************************************************************************************//**
+ * @brief     This function waits for I2C Master event.
+ * @param[in] i2c_event                 I2C Master event that needs to wait for.
+ * @retval    FSP_SUCCESS               Operated successfully.
+ * @retval    Any other error codes     Failed to operate.
+ **********************************************************************************************************************/
+static fsp_err_t i2c_master_wait_event(const i2c_master_event_t i2c_event)
+{
+    fsp_err_t err = FSP_SUCCESS;
+    uint8_t time_out = UINT8_MAX;
+
+    /* Wait until the expected event occurs */
+    while (i2c_event != s_i2c_event_for_cam)
+    {
+        /* Check for aborted event */
+        if (I2C_MASTER_EVENT_ABORTED == s_i2c_event_for_cam)
+        {
+            return FSP_ERR_TRANSFER_ABORTED;
+        }
+        else
+        {
+            /* Start checking for time out to avoid infinite loop */
+            time_out--;
+            R_BSP_SoftwareDelay(CAM_I2C_TIMEOUT_DELAY, BSP_DELAY_UNITS_MICROSECONDS);
+
+            /* Check for time elapse */
+            if (RESET_VALUE == time_out)
+            {
+                return FSP_ERR_TIMEOUT;
+            }
+        }
+    }
+    return err;
+}
+
+/*******************************************************************************************************************//**
+ * @brief     This function is a callback for I2C Master module.
+ * @param[in] p_args                    Pointer to the callback argument.
+ * @retval    None.
+ **********************************************************************************************************************/
+void i2c_master_for_cam_callback(i2c_master_callback_args_t * p_args)
+{
+    if (NULL != p_args)
+    {
+        s_i2c_event_for_cam = p_args->event;
+    }
+}

@@ -149,7 +149,7 @@ fsp_err_t check_acmplp_status(void)
         APP_PRINT (" \r\nComparator Output is HIGH and Setting On-board LED HIGH\r\n");
 
         /* Turn on the Led */
-        err = R_IOPORT_PinWrite(&g_ioport_ctrl, g_bsp_leds.p_leds[0], BSP_IO_LEVEL_HIGH);
+        err = R_IOPORT_PinWrite(&g_ioport_ctrl, g_bsp_leds.p_leds[0], BSP_IO_LEVEL_LOW);
         if (FSP_SUCCESS != err)
         {
             APP_ERR_PRINT ("\r\n ** R_IOPORT_PINWRITE API FAILED ** \r\n");
@@ -161,7 +161,7 @@ fsp_err_t check_acmplp_status(void)
         APP_PRINT(" \r\nComparator Output is LOW and Setting On-board LED LOW\r\n");
 
         /* Turn off the Led */
-        err = R_IOPORT_PinWrite(&g_ioport_ctrl, g_bsp_leds.p_leds[0], BSP_IO_LEVEL_LOW);
+        err = R_IOPORT_PinWrite(&g_ioport_ctrl, g_bsp_leds.p_leds[0], BSP_IO_LEVEL_HIGH);
         if (FSP_SUCCESS != err)
         {
             APP_ERR_PRINT ("\r\n ** R_IOPORT_PINWRITE API FAILED ** \r\n");

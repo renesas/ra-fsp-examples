@@ -1,12 +1,12 @@
 /***********************************************************************************************************************
-* File Name    : hal_warmstart.c
-* Description  : Contains macros, data structures, and functions commonly used in hal_warmstart.c.
-***********************************************************************************************************************/
+ * File Name    : hal_warmstart.c
+ * Description  : Contains data structures and functions used in hal_warmstart.c.
+ **********************************************************************************************************************/
 /***********************************************************************************************************************
-* Copyright (c) 2024 - 2025 Renesas Electronics Corporation and/or its affiliates
-*
-* SPDX-License-Identifier: BSD-3-Clause
-***********************************************************************************************************************/
+ * Copyright (c) 2020 - 2026 Renesas Electronics Corporation and/or its affiliates
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ **********************************************************************************************************************/
 
 #include "hal_data.h"
 

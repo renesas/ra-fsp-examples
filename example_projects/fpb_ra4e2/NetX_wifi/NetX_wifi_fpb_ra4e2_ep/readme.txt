@@ -14,10 +14,10 @@
 	Invalid commands do not affect the current LED state.
 
 2. Software Requirements:
-	Renesas Flexible Software Package (FSP): Version 6.5.0
-	e2 studio: Version 2026-04.2
+	Renesas Flexible Software Package (FSP): Version 6.7.0
+	e2 studio: Version 2026-10.1
 	Terminal Console Application: Tera Term or a similar application
-	LLVM Embedded Toolchain for ARM: Version 21.1.1
+	LLVM Embedded Toolchain for ARM: Version 22.1.0
 	Sokit software is required for creation of TCP server over specified IP and port (detailed steps
         mentioned below)
 	Download Link: https://www.softpedia.com/get/Network-Tools/Misc-Networking-Tools/sokit.shtml

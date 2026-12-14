@@ -17,10 +17,10 @@ for general information on example projects and [readme.txt](./readme.txt) for s
 To build and run the SMBus example project, the following resources are needed.
 
 ### Software ###
-* Renesas Flexible Software Package (FSP): Version 6.6.0
-* E2 studio: Version 2026-07
-* SEGGER J-Link RTT Viewer: Version 9.64
-* GCC ARM Embedded Toolchain: Version 13.2.1.arm-13-7
+* Renesas Flexible Software Package (FSP): Version 6.7.0
+* E2 studio: Version 2026-10.1
+* SEGGER J-Link RTT Viewer: Version 9.96a
+* GCC ARM Embedded Toolchain: Version 15.3.1.arm-15-149
 * Serial Terminal Console Application: Tera Term or a similar application (for boards that support J-Link OB VCOM)
 
 ### Hardware Requirements ###

@@ -41,11 +41,11 @@
 
 /* DISABLE RTT I/F */
  #define SEGGER_INDEX                     0
- #define APP_PRINT(fn_, ...)        ()
- #define APP_ERR_PRINT(fn_, ...)    ()
- #define APP_ERR_TRAP(err)          ()
- #define APP_READ(read_data)        ()
- #define APP_CHECK_DATA                   ()
+ #define APP_PRINT(fn_, ...)        ((void) 0)
+ #define APP_ERR_PRINT(fn_, ...)    ((void) 0)
+ #define APP_ERR_TRAP(err)          ((void) (err))
+ #define APP_READ(read_data)        ((void) 0)
+ #define APP_CHECK_DATA                   ((void) 0)
 
 /* g_update_console_event */
  #define STATUS_DISPLAY_MENU_KIS          (1 << 0)  /* Update Kit Information Screen EVENT */

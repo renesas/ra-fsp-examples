@@ -71,7 +71,7 @@ extern socktype wi_listen;
  ******************************************************************************/
 extern _Bool cmdCheckUserNameAndPassword(char *pszUserName, char *pszPassword);
 
-static TaskHandle_t *gs_pgui_webio_task_id = NULL;
+static TaskHandle_t gs_pgui_webio_task_id = NULL;
 
 /*****************************************************************************
  Public Functions
@@ -147,7 +147,7 @@ void wsStop (void)
         wi_sess *pNext;
 
         /* Kill the Webio task */
-        R_OS_DeleteTask(gs_pgui_webio_task_id);
+        vTaskDelete(gs_pgui_webio_task_id);
         gs_pgui_webio_task_id = NULL;
 
         /* No function to uninit Webio */

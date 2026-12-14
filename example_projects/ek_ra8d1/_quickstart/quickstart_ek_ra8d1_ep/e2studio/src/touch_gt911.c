@@ -186,7 +186,7 @@ void touch_i2c_callback (i2c_master_callback_args_t * p_args)
 #else
     if (p_args->event == I2C_MASTER_EVENT_TX_COMPLETE)
     {
-        R_IIC_MASTER_Read(&p_api_ctrl, &touch_payload, sizeof(GT911_payload_t), false);
+        R_IIC_MASTER_Read(&p_api_ctrl, (uint8_t *) &touch_payload, sizeof(GT911_payload_t), false);
     }
     else if (p_args->event == I2C_MASTER_EVENT_RX_COMPLETE)
     {
@@ -469,7 +469,7 @@ bool_t init_ts (void)
 
     wrSensorReg16_8(GT911_REG_CONFIG_VERSION, 0x00U);
 
-    productId(&product_id);
+    productId(product_id);
 
     if (product_id[0] == '9')
     {

@@ -153,7 +153,7 @@ extern   wi_sess * wi_sessions;
 #define TRUE   1
 #endif
 #ifndef INVALID_SOCKET
-#define INVALID_SOCKET -1
+#define INVALID_SOCKET FREERTOS_INVALID_SOCKET
 #endif
 
 #ifndef SOCKET_ERROR

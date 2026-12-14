@@ -42,9 +42,9 @@ In Sector menu, based on the input, user selects operations to perform.
 Please refer to the [Example Project Usage Guide](https://github.com/renesas/ra-fsp-examples/blob/master/example_projects/Example%20Project%20Usage%20Guide.pdf) for general information on example projects and [readme.txt](./readme.txt) for specifics of operation.
 
 ### Software ###
-* Renesas Flexible Software Package (FSP): Version 6.6.0
-* E2 studio: Version 2026-07
-* SEGGER J-Link RTT Viewer: Version 9.64
+* Renesas Flexible Software Package (FSP): Version 6.7.0
+* E2 studio: Version 2026-10.1
+* SEGGER J-Link RTT Viewer: Version 9.96a
 * LLVM Embedded Toolchain for ARM: Version 22.1.0
 * Terminal Console Application: Tera Term or a similar application
 

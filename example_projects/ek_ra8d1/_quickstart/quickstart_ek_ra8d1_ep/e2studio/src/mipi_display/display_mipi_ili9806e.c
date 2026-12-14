@@ -18,6 +18,9 @@
  */
 #include "display_mipi_ili9806e.h"
 #include "display_mipi_ili9806e_commands.h"
+#include "FreeRTOS.h"
+#include "task.h"
+#include "dsi_layer.h"
 
 /* Set this to 1 to set the return packet size when requesting information from the panel */
 #define ILI9806E_CONFIGURE_RETURN_PACKET_SIZE    (0)

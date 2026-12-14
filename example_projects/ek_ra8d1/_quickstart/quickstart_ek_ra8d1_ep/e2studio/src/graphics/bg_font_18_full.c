@@ -745,7 +745,7 @@ bool_t initialise_bg_font_18_full (void)
  *              : voffset
  * Return Value : .
  *********************************************************************************************************************/
-static void draw_with_alpha (st_gimp_fg_font_22_image_t * object, uint16_t hoffset, uint16_t voffset)
+static void draw_with_alpha (st_gimp_bg_font_18_image_t * object, uint16_t hoffset, uint16_t voffset)
 {
     display_input_cfg_t const * p_input = &g_display0.p_cfg->input[0]; // Layer 2
 
@@ -800,7 +800,7 @@ void print_bg_font_18_direct (d2_point _xs, d2_point _ys, char * _str)
         {
             if ((uint8_t) myc < 127)
             {
-                img = (st_gimp_fg_font_22_image_t *) &ascii_table[myc];
+                img = (st_gimp_bg_font_18_image_t *) &ascii_table[myc];
 
                 if (img != NULL)
                 {

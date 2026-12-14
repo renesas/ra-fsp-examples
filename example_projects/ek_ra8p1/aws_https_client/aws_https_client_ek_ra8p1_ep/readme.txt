@@ -15,8 +15,8 @@
 	      request prior to running the PUT request.
 
 2. Software Requirements:
-	Renesas Flexible Software Package (FSP): Version 6.6.0
-	e2 studio: Version 2026-07
+	Renesas Flexible Software Package (FSP): Version 6.7.0
+	e2 studio: Version 2026-10.1
 	Terminal Console Application: Tera Term or a similar application
 	LLVM Embedded Toolchain for ARM: Version 22.1.0
 

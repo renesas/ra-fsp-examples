@@ -207,12 +207,12 @@
 	|     OFF     |      OFF    |      OFF     |     OFF    |     OFF    |      OFF   |      OFF    |     OFF   |
 	+-------------+-------------+--------------+------------+------------+------------+-------------+-----------+	
 
-	CAUTION: Do not enable SW1-3, SW1-5 and SW1-8, use pin P401, P400 for SCI_I2C.
+	CAUTION: Do not enable SW1-3, SW1-5 and SW1-8.
 
     Channel 1 has been used by SCI_I2C Master and Channel 0 has been used by IIC Slave.
     1) SCI_I2C Master pins
-        SCI1 P401 (Jumper J51 Pin7)   ----> SCL
-        SCI1 P400 (Jumper J51 Pin10)  ----> SDA
+        SCI1 P706 (Jumper J51 Pin7)   ----> SCL
+        SCI1 P707 (Jumper J51 Pin10)  ----> SDA
     2) Slave IIC pins
         IIC0 P410 (Jumper J52 Pin11)  ----> SCL 
         IIC0 P409 (Jumper J52 Pin16)  ----> SDA

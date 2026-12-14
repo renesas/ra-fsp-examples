@@ -8,9 +8,9 @@ Please refer to the [Example Project Usage Guide](https://github.com/renesas/ra-
 To build and run the SCI I2C Master example project, the following resources are needed.
 
 ### Software ###
-* Renesas Flexible Software Package (FSP): Version 6.6.0
-* e2 studio: Version 2026-07
-* SEGGER J-Link RTT Viewer: Version 9.64
+* Renesas Flexible Software Package (FSP): Version 6.7.0
+* e2 studio: Version 2026-10.1
+* SEGGER J-Link RTT Viewer: Version 9.96a
 * LLVM Embedded Toolchain for ARM: Version 22.1.0
 
 ### Hardware ###
@@ -138,8 +138,8 @@ For EK-RA4C1: The user must place jumper J6 on pins 2-3, J8 on pins 1-2, J9 on p
 | EK-RA8M2                 |        |    Pmod ACL   |
 |:------------------------:|:------:|:-------------:|
 | IRQ0 P806 <br> (J4:12)   | ---->  | INT1 ( J1 - Pin 8 )    |
-| SCL0 P602 <br> (J3:40)   | ---->  | SCL  ( J2 - Pin 1/5 )  |
-| SDA0 P603 <br> (J37:3)   | ---->  | SDA  ( J2 - Pin 2/6 )  |
+| SCL0 P610 <br> (J1:5)    | ---->  | SCL  ( J2 - Pin 1/5 )  |
+| SDA0 P603 <br> (J1:13)   | ---->  | SDA  ( J2 - Pin 2/6 )  |
 |  GND pin  <br> (J3:39)   | ---->  | GND  ( J2 - Pin 3/7 )  |
 |  VCC pin  <br> (J3:1)    | ---->  | VCC  ( J2 - Pin 4/8 )  |
 

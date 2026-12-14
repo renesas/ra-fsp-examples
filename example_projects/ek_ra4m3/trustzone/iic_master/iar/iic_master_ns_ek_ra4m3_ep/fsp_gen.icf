@@ -93,6 +93,7 @@ define block flash_BLOCK with fixed order {
         section .flash_code,
         ro code ,
         ro data ,
+        section .mcuboot_wrapped_key,
         section .mcuboot_sce9_key,
         section .version},
 
@@ -231,6 +232,7 @@ place in OPTION_SETTING_PBPS { block option_setting_pbps_BLOCK };
 keep{
   section .fixed_vectors,
   section .application_vectors,
+  section .mcuboot_wrapped_key,
   section .mcuboot_sce9_key,
   section .version,
   section .stack?*,

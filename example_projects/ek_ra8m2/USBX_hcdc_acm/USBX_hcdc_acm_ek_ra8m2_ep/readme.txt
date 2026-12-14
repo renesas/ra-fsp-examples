@@ -102,7 +102,8 @@ Note:
 1) Both USBX HCDC ACM and USBX PCDC ACM need to be running at High Speed or Full Speed for the EP functionality
    to work correctly.
 
-2) By default, the USBX HCDC ACM example project runs in Full-Speed mode.
+2) By default, the USBX HCDC ACM example project runs in Full-Speed mode (except on EK-RA8M2, example project runs
+   in High-Speed mode).
 
 3) Segger RTT block address may be needed to download and observe EP operation using a hex file with RTT Viewer.
    RTT Block address for hex file committed in repository are as follows:

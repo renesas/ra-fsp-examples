@@ -9,8 +9,8 @@
         Once programmed the user can control the board by button presses on device.
 
 2. Software Requirements:
-        Renesas Flexible Software Package (FSP): Version 6.6.0
-        e2 studio: Version 2026-07
+        Renesas Flexible Software Package (FSP): Version 6.7.0
+        e2 studio: Version 2026-10.1
         Windows® 11 operating system
 
 3. Hardware settings for the project:

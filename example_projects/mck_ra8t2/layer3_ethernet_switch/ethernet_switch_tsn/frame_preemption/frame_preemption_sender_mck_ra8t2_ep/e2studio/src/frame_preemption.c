@@ -178,7 +178,7 @@ bool g_tx_complete_flag = false;
 
 uint32_t g_tx_queue_index_port[FRAME_PREEMPTION_EXAMPLE_ETHERNET_PORT_NUM] = {0};
 
-BSP_ALIGN_VARIABLE(32) layer3_switch_descriptor_t gp_tx_descriptor_array[FRAME_PREEMPTION_EXAMPLE_DESCRIPTOR_QUEUE_LENGTH];
+BSP_ALIGN_VARIABLE(32) layer3_switch_tx_descriptor_t gp_tx_descriptor_array[FRAME_PREEMPTION_EXAMPLE_DESCRIPTOR_QUEUE_LENGTH];
 BSP_ALIGN_VARIABLE(32) uint8_t gpp_tx_buffer[(FRAME_PREEMPTION_EXAMPLE_DESCRIPTOR_QUEUE_LENGTH - 1) * 2][FRAME_PREEMPTION_EXAMPLE_ETHERNET_FRAME_SIZE];
 
 layer3_switch_descriptor_queue_cfg_t g_tx_queue_cfg = {0};
@@ -246,7 +246,7 @@ uint32_t frame_preemption_example_transmit_descriptor_initialize(uint8_t port_nu
     uint8_t tx_descriptor_index = 0;
     for(tx_descriptor_index = 0; tx_descriptor_index < FRAME_PREEMPTION_EXAMPLE_DESCRIPTOR_QUEUE_LENGTH - 1; tx_descriptor_index++)
     {
-        layer3_switch_descriptor_t tx_descriptor = {0};
+        layer3_switch_tx_descriptor_t tx_descriptor = {0};
 
         tx_descriptor.basic.ds_l  = FRAME_PREEMPTION_EXAMPLE_ETHERNET_FRAME_LENGTH_LOWER;
         tx_descriptor.basic.ds_h  = FRAME_PREEMPTION_EXAMPLE_ETHERNET_FRAME_LENGTH_UPPER;
@@ -283,7 +283,7 @@ uint32_t frame_preemption_example_transmit_descriptor_initialize(uint8_t port_nu
 void frame_preemption_example_transmit_update(uint8_t port, uint8_t ipv, uint8_t * p_trans_buffer, uint32_t trans_buffer_size)
 {
     fsp_err_t err                                                     = FSP_SUCCESS;
-    layer3_switch_descriptor_t tx_descriptor                          = {0};
+    layer3_switch_tx_descriptor_t tx_descriptor                          = {0};
     static uint8_t g_transmission_descriptor_index[FRAME_PREEMPTION_EXAMPLE_ETHERNET_PORT_NUM] = {0};
     uint32_t tx_queue_index = 0;
 

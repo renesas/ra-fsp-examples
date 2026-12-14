@@ -45,10 +45,10 @@ For EK-RA4L1 (Full-Speed):
    * Connect USB device to J11 connector with help of Type-C USB Host cable.
 
 ### Software ###
-* Renesas Flexible Software Package (FSP): Version 6.5.0
-* e2 studio: Version 2026-04.2
-* SEGGER J-Link RTT Viewer: Version 9.42
-* GCC ARM Embedded Toolchain: Version 13.2.1.arm-13-7
+* Renesas Flexible Software Package (FSP): Version 6.7.0
+* e2 studio: Version 2026-10.1
+* SEGGER J-Link RTT Viewer: Version 9.96a
+* GCC ARM Embedded Toolchain: Version 15.3.1.arm-15-149
 * Refer to the software required section in [Example Project Usage Guide](https://github.com/renesas/ra-fsp-examples/blob/master/example_projects/Example%20Project%20Usage%20Guide.pdf)
 
 ## Related Collateral References ##

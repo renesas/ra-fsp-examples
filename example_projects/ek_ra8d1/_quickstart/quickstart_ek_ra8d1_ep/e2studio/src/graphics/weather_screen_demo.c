@@ -781,7 +781,7 @@ static void reset_animation (void)
  */
     selected_icon = decide_icon(current_screen % NUM_ICONS_AVAILABLE,
                                 /* time */ str_cur_time,
-                                &str_condition,
+                                str_condition,
                                 snow,
                                 windy);
 

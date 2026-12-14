@@ -7,6 +7,14 @@ FSP Configuration
     data_flash_size_bytes: 0
     package_style: LFBGA
     package_pins: 289
+    ospi0_cs0_start_address: 2147483648
+    ospi0_cs0_size_bytes: 268435456
+    ospi0_cs1_start_address: 2415919104
+    ospi0_cs1_size_bytes: 268435456
+    ospi1_cs0_start_address: 1879048192
+    ospi1_cs0_size_bytes: 134217728
+    ospi1_cs1_start_address: 2013265920
+    ospi1_cs1_size_bytes: 134217728
     number of cores: 2
     
   R7KA8M2JFLCAC
@@ -30,6 +38,7 @@ FSP Configuration
     SDRAM: Endian Mode: Little Endian
     SDRAM: Continuous Access Mode: Enabled
     SDRAM: Bus Width: 32-bit
+    OSPI_B: Startup Support: Disabled
     Security: Exceptions: Exception Response: Non-Maskable Interrupt
     Security: Exceptions: BusFault, HardFault, and NMI Target: Secure State
     Security: System Reset Request Accessibility: Secure State
@@ -59,6 +68,8 @@ FSP Configuration
     Main Oscillator Wait Time: 8163 cycles
     Cache settings: Data cache: Disabled
     Cache settings: Data cache forced write-through: Disabled
+    I/O Ports: Voltage Mode: VCC: High (VCC >= 2.7 V)
+    I/O Ports: Voltage Mode: VCC2: High (VCC2 >= 2.7 V)
     
   RA8M2 Device Options
     OFS Registers: OFS0 (Option Function Select Register 0) Settings: Enabled
@@ -225,11 +236,11 @@ FSP Configuration
     OFS Registers: PBPS (Permanent Block Protect Setting Register) Settings: PBPS14: 
     OFS Registers: PBPS (Permanent Block Protect Setting Register) Settings: PBPS15: 
     OFS Registers: PBPS (Permanent Block Protect Setting Register) Settings: PBPS16: 
-    OFS Registers: First Stage Bootloader (FSBL) [CAUTION OTP!]: ZHUK (Zerorization HUK Register) Settings: Disabled
-    OFS Registers: First Stage Bootloader (FSBL) [CAUTION OTP!]: ZHUK (Zerorization HUK Register) Settings: Configuration setting for RTCIC0: W-HUK zeroization by RTCIC0 tamper event is disabled
-    OFS Registers: First Stage Bootloader (FSBL) [CAUTION OTP!]: ZHUK (Zerorization HUK Register) Settings: Configuration setting for RTCIC1: W-HUK zeroization by RTCIC1 tamper event is disabled
-    OFS Registers: First Stage Bootloader (FSBL) [CAUTION OTP!]: ZHUK (Zerorization HUK Register) Settings: Configuration setting for RTCIC2: W-HUK zeroization by RTCIC2 tamper event is disabled
-    OFS Registers: First Stage Bootloader (FSBL) [CAUTION OTP!]: ZHUK (Zerorization HUK Register) Settings: Configuration setting for RTCIC3: W-HUK zeroization by RTCIC3 tamper event is disabled
+    OFS Registers: ZHUK (Zerorization HUK Register) Settings [CAUTION OTP!]: Disabled
+    OFS Registers: ZHUK (Zerorization HUK Register) Settings [CAUTION OTP!]: Configuration setting for RTCIC0: W-HUK zeroization by RTCIC0 tamper event is disabled
+    OFS Registers: ZHUK (Zerorization HUK Register) Settings [CAUTION OTP!]: Configuration setting for RTCIC1: W-HUK zeroization by RTCIC1 tamper event is disabled
+    OFS Registers: ZHUK (Zerorization HUK Register) Settings [CAUTION OTP!]: Configuration setting for RTCIC2: W-HUK zeroization by RTCIC2 tamper event is disabled
+    OFS Registers: ZHUK (Zerorization HUK Register) Settings [CAUTION OTP!]: Configuration setting for RTCIC3: W-HUK zeroization by RTCIC3 tamper event is disabled
     
   RA8M2 Core 0 Options
   RA8M2 event data
@@ -281,7 +292,7 @@ FSP Configuration
     BCLKA Div /6
     SDCLK Enabled
     EBCLK Src: BCLK (Synchronous)
-    EBCLK Div /2
+    EBCLK Disabled
     CLKOUT Src: HOCO
     CLKOUT Div /1
     SCICLK Src: PLL2R
@@ -413,15 +424,15 @@ FSP Configuration
       P515 P15 - - - - Disabled - - "ESWM_GMII/MII: ET_TAS_STA0; ESWM_RGMII: ET_TAS_STA0; ESWM_RMII: ET_TAS_STA0; GPT13: GTIOC13A; IIC2: SCL2; IRQ: IRQ12; SCI4: CTS_RTS4; SCI4: DE4" - None - - 
       P600 P3 GPIO USER_LED1_BLUE L - "Output mode (Initial Low)" - - "CAC: CACREF; ESWM_GMII/MII: ET1_WOL; ESWM_RGMII1: ET1_WOL; ESWM_RMII1: ET1_WOL; GPT6: GTIOC6B; IRQ: IRQ30; OSPI0: OM_0_RSTO1; ULPT1: ULPTEVI1-DS" - IO - - 
       P601 P4 - PMOD2_4_SCK - - Disabled - - "GPT6: GTIOC6A; IRQ: IRQ29; OSPI0: OM_0_WP1; RTC: RTCOUT; SCI0: DE0; SCI0: SCK0; ULPT0: ULPTEVI0" - None - - 
-      P602 P2 SCI0_RXD0 PMOD2_3_MISO_RXD L None "Peripheral mode" - - "GPT7: GTIOC7B; IRQ: IRQ28; OSPI1: OM_1_SCLKN; SCI0: RXD0; ULPT0: ULPTEE0" - I - - 
-      P603 P1 SCI0_TXD0 PMOD2_2_MOSI_TXD L None "Peripheral mode" - - "GPT7: GTIOC7A; IRQ: IRQ27; OSPI1: OM_1_SCLK; SCI0: TXD0; ULPT0: ULPTO0" - O - - 
+      P602 P2 - PMOD2_3_MISO_RXD - - Disabled - - "GPT7: GTIOC7B; IRQ: IRQ28; OSPI1: OM_1_SCLKN; SCI0: RXD0; ULPT0: ULPTEE0" - None - - 
+      P603 P1 - PMOD2_2_MOSI_TXD - - Disabled - - "GPT7: GTIOC7A; IRQ: IRQ27; OSPI1: OM_1_SCLK; SCI0: TXD0; ULPT0: ULPTO0" - None - - 
       P604 N2 - PMOD2_1_CTS_RTS_SSL - - Disabled - - "GPT8: GTIOC8B; IRQ: IRQ26; OSPI1: OM_1_SIO7; SCI0: CTS_RTS0; SCI0: DE0" - None - - 
       P605 N1 - PMOD2_1_CTS - - Disabled - - "GPT8: GTIOC8A; IRQ: IRQ25; OSPI1: OM_1_SIO1; SCI0: CTS0" - None - - 
       P606 N3 - - - - Disabled - - "BUS: BC3; BUS: WR3; IRQ: IRQ24; OSPI1: OM_1_SIO6" - None - - 
       P607 M2 - - - - Disabled - - "BUS: D31; IRQ: IRQ23; OSPI1: OM_1_DQS; SDRAM: DQ31" - None - - 
       P608 K2 - - - - Disabled - - "BUS: A14; CAC: CACREF; CEU: VIO_FLD; GPT4: GTCPPO4; GPT_OPS: GTOWUP; IRQ: IRQ22; SCI5: TXD5; SDRAM: A14" - None - - 
-      P609 A1 - - - - Disabled - - "ADC1(Digital): AD1FLAG1; BUS: D7; CANFD1: CTX1; GPT5: GTIOC5B; GPT_OPS: GTIU; IRQ: IRQ29; SCI0: TXD0; SDRAM: DQ7; SPI0: MISO0; ULPT1: ULPTOA1-DS" - None - - 
-      P610 D3 - - - - Disabled - - "BUS: D12; CANFD1: CRX1; GPT4: GTIOC4A; GPT_OPS: GTOUUP; IRQ: IRQ16; SCI0: RXD0; SDRAM: DQ12; SPI0: RSPCK0; ULPT1: ULPTOB1-DS" - None - - 
+      P609 A1 SCI0_TXD0 - L None "Peripheral mode" - - "ADC1(Digital): AD1FLAG1; BUS: D7; CANFD1: CTX1; GPT5: GTIOC5B; GPT_OPS: GTIU; IRQ: IRQ29; SCI0: TXD0; SDRAM: DQ7; SPI0: MISO0; ULPT1: ULPTOA1-DS" - O - - 
+      P610 D3 SCI0_RXD0 - L None "Peripheral mode" - - "BUS: D12; CANFD1: CRX1; GPT4: GTIOC4A; GPT_OPS: GTOUUP; IRQ: IRQ16; SCI0: RXD0; SDRAM: DQ12; SPI0: RSPCK0; ULPT1: ULPTOB1-DS" - I - - 
       P611 D2 - - - - Disabled - - "BUS: D13; CAC: CACREF; CLKOUT: CLKOUT; GPT4: GTIOC4B; GPT_OPS: GTOULO; IRQ: IRQ17; SCI0: DE0; SCI0: SCK0; SDRAM: DQ13; SPI0: MOSI0; USB HS: USBHS_VBUSEN" - None - - 
       P612 E4 - - - - Disabled - - "BUS: D14; GPT9: GTIOC9A; IRQ: IRQ18; SCI0: CTS_RTS0; SCI0: DE0; SDRAM: DQ14; SPI0: SSLA0; USB HS: USBHS_OVRCURA" - None - - 
       P613 C2 - - - - Disabled - - "AGT1: AGTO1; BUS: D15; GPT9: GTIOC9B; GPT_POEGA: GTETRGA; IRQ: IRQ19; SCI0: CTS0; SDRAM: DQ15; USB HS: USBHS_OVRCURB" - None - - 
@@ -703,15 +714,15 @@ FSP Configuration
       P515 P15 - - - - Disabled - - "ESWM_GMII/MII: ET_TAS_STA0; ESWM_RGMII: ET_TAS_STA0; ESWM_RMII: ET_TAS_STA0; GPT13: GTIOC13A; IIC2: SCL2; IRQ: IRQ12; SCI4: CTS_RTS4; SCI4: DE4" - None - - 
       P600 P3 - USER_LED1_BLUE L - Disabled - - "CAC: CACREF; ESWM_GMII/MII: ET1_WOL; ESWM_RGMII1: ET1_WOL; ESWM_RMII1: ET1_WOL; GPT6: GTIOC6B; IRQ: IRQ30; OSPI0: OM_0_RSTO1; ULPT1: ULPTEVI1-DS" - IO - - 
       P601 P4 - PMOD2_4_SCK - - Disabled - - "GPT6: GTIOC6A; IRQ: IRQ29; OSPI0: OM_0_WP1; RTC: RTCOUT; SCI0: DE0; SCI0: SCK0; ULPT0: ULPTEVI0" - None - - 
-      P602 P2 - PMOD2_3_MISO_RXD L None Disabled - - "GPT7: GTIOC7B; IRQ: IRQ28; OSPI1: OM_1_SCLKN; SCI0: RXD0; ULPT0: ULPTEE0" - I - - 
-      P603 P1 - PMOD2_2_MOSI_TXD L None Disabled - - "GPT7: GTIOC7A; IRQ: IRQ27; OSPI1: OM_1_SCLK; SCI0: TXD0; ULPT0: ULPTO0" - O - - 
+      P602 P2 - PMOD2_3_MISO_RXD - - Disabled - - "GPT7: GTIOC7B; IRQ: IRQ28; OSPI1: OM_1_SCLKN; SCI0: RXD0; ULPT0: ULPTEE0" - None - - 
+      P603 P1 - PMOD2_2_MOSI_TXD - - Disabled - - "GPT7: GTIOC7A; IRQ: IRQ27; OSPI1: OM_1_SCLK; SCI0: TXD0; ULPT0: ULPTO0" - None - - 
       P604 N2 - PMOD2_1_CTS_RTS_SSL - - Disabled - - "GPT8: GTIOC8B; IRQ: IRQ26; OSPI1: OM_1_SIO7; SCI0: CTS_RTS0; SCI0: DE0" - None - - 
       P605 N1 - PMOD2_1_CTS - - Disabled - - "GPT8: GTIOC8A; IRQ: IRQ25; OSPI1: OM_1_SIO1; SCI0: CTS0" - None - - 
       P606 N3 - - - - Disabled - - "BUS: BC3; BUS: WR3; IRQ: IRQ24; OSPI1: OM_1_SIO6" - None - - 
       P607 M2 - - - - Disabled - - "BUS: D31; IRQ: IRQ23; OSPI1: OM_1_DQS; SDRAM: DQ31" - None - - 
       P608 K2 - - - - Disabled - - "BUS: A14; CAC: CACREF; CEU: VIO_FLD; GPT4: GTCPPO4; GPT_OPS: GTOWUP; IRQ: IRQ22; SCI5: TXD5; SDRAM: A14" - None - - 
-      P609 A1 - - - - Disabled - - "ADC1(Digital): AD1FLAG1; BUS: D7; CANFD1: CTX1; GPT5: GTIOC5B; GPT_OPS: GTIU; IRQ: IRQ29; SCI0: TXD0; SDRAM: DQ7; SPI0: MISO0; ULPT1: ULPTOA1-DS" - None - - 
-      P610 D3 - - - - Disabled - - "BUS: D12; CANFD1: CRX1; GPT4: GTIOC4A; GPT_OPS: GTOUUP; IRQ: IRQ16; SCI0: RXD0; SDRAM: DQ12; SPI0: RSPCK0; ULPT1: ULPTOB1-DS" - None - - 
+      P609 A1 - - L None Disabled - - "ADC1(Digital): AD1FLAG1; BUS: D7; CANFD1: CTX1; GPT5: GTIOC5B; GPT_OPS: GTIU; IRQ: IRQ29; SCI0: TXD0; SDRAM: DQ7; SPI0: MISO0; ULPT1: ULPTOA1-DS" - O - - 
+      P610 D3 - - L None Disabled - - "BUS: D12; CANFD1: CRX1; GPT4: GTIOC4A; GPT_OPS: GTOUUP; IRQ: IRQ16; SCI0: RXD0; SDRAM: DQ12; SPI0: RSPCK0; ULPT1: ULPTOB1-DS" - I - - 
       P611 D2 - - - - Disabled - - "BUS: D13; CAC: CACREF; CLKOUT: CLKOUT; GPT4: GTIOC4B; GPT_OPS: GTOULO; IRQ: IRQ17; SCI0: DE0; SCI0: SCK0; SDRAM: DQ13; SPI0: MOSI0; USB HS: USBHS_VBUSEN" - None - - 
       P612 E4 - - - - Disabled - - "BUS: D14; GPT9: GTIOC9A; IRQ: IRQ18; SCI0: CTS_RTS0; SCI0: DE0; SDRAM: DQ14; SPI0: SSLA0; USB HS: USBHS_OVRCURA" - None - - 
       P613 C2 - - - - Disabled - - "AGT1: AGTO1; BUS: D15; GPT9: GTIOC9B; GPT_POEGA: GTETRGA; IRQ: IRQ19; SCI0: CTS0; SDRAM: DQ15; USB HS: USBHS_OVRCURB" - None - - 
@@ -897,6 +908,7 @@ FSP Configuration
   User Event Links
     
   Linker Section Mappings
+    *(.bss.*_fsp_nocache): RAM Zeroed (Uncached)
     *(.bss.g_heap): RAM Uninitialized
     *(.bss.g_main_stack): RAM Uninitialized
     

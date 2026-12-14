@@ -14,3 +14,4 @@ elseif(DEFINED ENV{RASC_EXE_PATH})
 else ()
 	message(FATAL_ERROR "RASC_EXE_PATH variable is not set!")
 endif()
+

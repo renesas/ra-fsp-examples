@@ -3,10 +3,10 @@
  * Description  : Contains functions used in the EP.
  * ********************************************************************************************************************/
 /***********************************************************************************************************************
-* Copyright (c) 2020 - 2025 Renesas Electronics Corporation and/or its affiliates
-*
-* SPDX-License-Identifier: BSD-3-Clause
-***********************************************************************************************************************/
+ * Copyright (c) 2020 - 2026 Renesas Electronics Corporation and/or its affiliates
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ **********************************************************************************************************************/
 
 #include "guard.h"
 
@@ -93,7 +93,7 @@ BSP_CMSE_NONSECURE_ENTRY fsp_err_t g_rtc_calendar_alarm_get_guard(rtc_ctrl_t *co
 }
 
 BSP_CMSE_NONSECURE_ENTRY fsp_err_t g_rtc_periodic_irq_rate_set_guard(rtc_ctrl_t *const p_ctrl,
-        rtc_periodic_irq_select_t const rate)
+                                                                     rtc_periodic_irq_select_t const rate)
 {
     /* TODO: add your own security checks here */
 
@@ -103,12 +103,11 @@ BSP_CMSE_NONSECURE_ENTRY fsp_err_t g_rtc_periodic_irq_rate_set_guard(rtc_ctrl_t 
 }
 
 BSP_CMSE_NONSECURE_ENTRY fsp_err_t g_rtc_error_adjustment_set_guard(rtc_ctrl_t *const p_ctrl,
-        rtc_error_adjustment_cfg_t const *const err_adj_cfg)
+                                                                    rtc_error_adjustment_cfg_t const *const err_adj_cfg)
 {
     /* Verify all pointers are in non-secure memory. */
-    rtc_error_adjustment_cfg_t const *const err_adj_cfg_checked = cmse_check_pointed_object (
-                                                                  (rtc_error_adjustment_cfg_t*) err_adj_cfg,
-                                                                  CMSE_AU_NONSECURE);
+    rtc_error_adjustment_cfg_t const *const err_adj_cfg_checked =
+    cmse_check_pointed_object ((rtc_error_adjustment_cfg_t*) err_adj_cfg, CMSE_AU_NONSECURE);
     FSP_ASSERT (err_adj_cfg_checked != NULL);
 
     /* TODO: add your own security checks here */
@@ -141,8 +140,7 @@ BSP_CMSE_NONSECURE_ENTRY fsp_err_t g_rtc_callback_set_guard(rtc_ctrl_t *const p_
                                                        cmse_check_address_range((void *) p_callback, sizeof(void *),
                                                                                 CMSE_AU_NONSECURE);
     FSP_ASSERT(p_callback_checked != NULL);
-    rtc_callback_args_t *const p_callback_memory_checked = cmse_check_pointed_object(p_callback_memory,
-                                                                                     CMSE_AU_NONSECURE);
+    rtc_callback_args_t *const p_callback_memory_checked = cmse_check_pointed_object(p_callback_memory, CMSE_AU_NONSECURE);
     FSP_ASSERT(p_callback_memory_checked != NULL);
 
     /* TODO: add your own security checks here */

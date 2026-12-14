@@ -90,7 +90,7 @@ void usbx_paud_thread_entry(void)
     app_rtt_print_data(RTT_OUTPUT_MESSAGE_BANNER, RESET_VALUE, NULL);
 
     /* ux_system_initialization */
-    status = _ux_system_initialize((CHAR *) g_ux_pool_memory, MEMPOOL_SIZE, UX_NULL, VALUE_0);
+    status = ux_system_initialize((CHAR *) g_ux_pool_memory, MEMPOOL_SIZE, UX_NULL, VALUE_0);
     if (UX_SUCCESS != status)
     {
         PRINT_ERR_STR("_ux_system_initialize api failed..");

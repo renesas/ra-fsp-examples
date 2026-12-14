@@ -24,7 +24,7 @@
 
 /* @brief User configurable (ipv4) address. IP address should be provided from where the FTP Server is running
  * Note: Current IP address is provided according to our test environment */
-#define SERVER_ADDRESS  IP_ADDRESS(192,168,1,50)
+#define SERVER_ADDRESS  IP_ADDRESS(10,231,8,120)
 
 /* Macros for FTP file settings */
 #define FTP_TIMEOUT     (5)                 /* Define timeout in seconds for FTP operations */

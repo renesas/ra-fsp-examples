@@ -23,29 +23,25 @@
     8. [Troubleshooting Tips](#troubleshooting-tips)
     9. [Known Limitations](#known-limitations)
 5. [Special Topics](#special-topics)
-    1. [Alternate Topologies](#alternate-topologies)
 6. [Conclusion and Next Steps](#conclusion-and-next-steps)
 7. [References](#references)
 8. [Notice](#notice)
 
 ## Introduction
 
-This example project demonstrates IEEE 802.1AS (gPTP) time synchronization across a scalable
-multi-node Ethernet network built from Renesas RA MCUs. Every non-grandmaster node in the chain
-disciplines its hardware clock to the same grandmaster. The terminal alone is enough to confirm
-convergence: the Grand Master reports its role and link delay, the Bridge reports both port states
-and its time offset, and the TSN Device reports its role, time offset, link delay, and hop count.
-Comparing the boards' `GPTP1_PPS` pulse outputs on an oscilloscope is an **optional** cross-check,
-not a requirement.
+This example project demonstrates IEEE 802.1AS (gPTP) time synchronization across a multi-node
+Ethernet network built from Renesas RA MCUs. The shared RTT status reports each node's role,
+`priority1`, offset, grandmaster identity, and both port states. The 1 PPS output is used to cross-check synchronization on an oscilloscope.
 
-The example ships as **three e² studio projects — one per network role**. You flash each board
-with the project matching the role you want it to play:
+The example is a **single e² studio firmware image** for every board. BMCA selects each board's
+network role from its `priority1` value; the Configurator value is read at startup and can be
+changed from the RTT console with `gptp prio`.
 
-| Project | Role in the network | What it does |
-|---------|---------------------|--------------|
-| `tsn_controller_board_name_ep` | TSN Grand Master | Wins BMCA with `priority1 = 50`, originates Sync / Follow_Up / Announce |
-| `tsn_bridge_board_name_ep` | TSN Bridge | Relays gPTP between its two ports; port roles and relay behaviour are selected dynamically by BMCA, not fixed in software |
-| `tsn_slave_board_name_ep` | TSN Device (Slave) | Never becomes grandmaster (`priority1 = 255`), disciplines its clock to the received Sync |
+| Role | BMCA behavior |
+|------|---------------|
+| Grand Master | Lowest `priority1` wins and originates Sync / Follow_Up / Announce |
+| Bridge | BMCA-selected relay between the upstream and downstream nodes |
+| TSN Device | Uses a `priority1` that lets nother nodes win BMCA; synchronizes to the selected GM |
 
 The default use case uses **three boards, one bridge**:
 
@@ -53,30 +49,15 @@ The default use case uses **three boards, one bridge**:
 [TSN GM] ──> [Bridge] ──> [TSN Device]
 ```
 
-The chain is scalable beyond this by flashing another board with the Bridge project and inserting
-it into the chain — but every board on the network must have a **unique MAC address and a unique
-`priority1`**, not "no changes":
+Flash the same image to every board. Select the intended role by setting `priority1`; no separate
+role-specific project is required.
 
-* **MAC address** — in the new Bridge board's `configuration.xml`, set the MAC Address property to
-  the same new value on `g_ether0`, `g_ether1`, and `g_layer3_switch0` (both Port 0 and Port 1).
-* **`priority1`** — in the new Bridge board's `src/gptp_bridge_ep.h`, give
-  `GPTP_ESWM_EXAMPLE_MASTER_PRIORITY` a value higher than the Bridge immediately upstream of it (in
-  BMCA, lower wins, so each hop going away from the GM must rank lower):
 
-  ```
-  priority1 :   50   <  120  <  125  <  130  <  ...  <  255
-  BMCA rank :   GM   >  BR1  >  BR2  >  BR3  >  ...  >  Slave
-              (highest rank, wins)                  (lowest rank)
-  ```
+The chain can be extended by flashing the same image to additional boards and selecting each
+additional board's role through BMCA priority.
 
-  (GM = 50, Slave = 255 — leave those two as they are.)
-
-Rebuild and reflash the board after changing both values.
-
-There is no interactive menu. Each node prints a role-specific status block over **SEGGER RTT** at
-regular intervals: the Grand Master reports `MASTER` and per-port link delay, the Bridge reports
-per-port link delay and time offset, and the TSN Device reports `SLAVE`, time offset, per-port link
-delay, and hop count.
+Each node prints its current role, priority, clock offset, and both Ethernet-port states over
+SEGGER RTT. Use the RTT console's `gptp prio` command to change the local BMCA priority.
 
 ### Supported Boards
 
@@ -88,10 +69,8 @@ delay, and hop count.
 
 </div><br>
 
-**Note:**
-* A minimum of **three** boards is needed for the default use case. The chain scales beyond three
-  boards by adding more Bridge boards — each needs a unique MAC address and `priority1`, see
-  [Introduction](#introduction).
+* A minimum of **three** boards is used in the default use case. Add nodes by flashing the same
+  firmware image and selecting their BMCA priority.
 
 ## Required Resources
 
@@ -99,89 +78,44 @@ delay, and hop count.
 
 #### Required Boards
 
-* 3 × MCK-RA8T2 board (1 Grand Master + 1 Bridge + 1 TSN Device) for the default use case.
-* Each additional Bridge node in a longer chain needs one more MCK-RA8T2 board, plus a unique MAC
-  address and `priority1` on that board — see [Introduction](#introduction).
-
-Note: For a setup with no Bridge, see [Alternate Topologies](#alternate-topologies).
+* 3 × MCK-RA8T2 boards for the default use case (1 Grand Master + 1 Bridge + 1 TSN Device).
+* Additional MCK-RA8T2 boards can be added to the chain using the same firmware image.
 
 #### Additional Hardware
 
-* 3 × USB cable — one per board, for programming and for the terminal session.
-* 2 × Ethernet cable — GM ↔ Bridge, Bridge ↔ TSN Device.
-* *(Optional)* 1 × oscilloscope or logic analyzer with at least one channel per board, to compare
-  the `GPTP1_PPS` pulse rising edges.
-* Detailed **Additional Hardware** of each board is described in the
-  [Board-Specific Guide](#supported-boards).
+* 3 × USB cables for programming and SEGGER RTT access (one per board).
+* 2 × Ethernet cables for the GM ↔ Bridge and Bridge ↔ TSN Device links.
+* *(Optional)* 1 × oscilloscope to compare `GPTP1_PPS` edges.
 
 #### Hardware Connections
 
-Cable the boards into a linear chain. By convention the Bridge's **Port 0 faces upstream**
-(towards the grandmaster) and **Port 1 faces downstream** — port roles are actually selected
-dynamically by BMCA, not fixed in software, but this cabling convention keeps every Bridge
-consistent:
-
-```
-[GM]      Port 1 ──Eth──> Port 0 [Bridge]
-[Bridge]  Port 1 ──Eth──> Port 1 [TSN Device]
-```
-
-The Grand Master and TSN Device each use a single active port — **Port 1**
-(`GPTP_GM_ACTIVE_PORT` / `GPTP_SLAVE_ACTIVE_PORT`), not Port 0 — so connect their Ethernet cable to
-the board's Port 1 connector.
-
-To extend the chain beyond three boards, insert further Bridge boards between the Bridge and the
-TSN Device, keeping the same Port 0 upstream / Port 1 downstream convention on every Bridge.
+Cable the boards into a linear chain.
 
 ![gPTP Network Topology](images/gptp_network_topology.png "gPTP Network Topology")
 
-Assign the projects to boards as follows:
-
-<div style="margin-left:2em; max-height:200px; overflow-y:auto; border:1px solid #ccc; border-radius:4px;">
-
-| Board | Role | Project to flash |
-|-------|------|------------------|
-| Board 1 | Grand Master | `tsn_controller_board_name_ep` |
-| Board 2 | Bridge | `tsn_bridge_board_name_ep` |
-| Board 3 | TSN Device | `tsn_slave_board_name_ep` |
-
-</div><br>
-
-**Debug connections:** connect the USB debug port of every board to the PC. You need one terminal
-session per board to watch all three status streams at once.
-
-Detailed **Specific Connections** of each board is described in the
-[Board-Specific Guide](#supported-boards).
+* Connect each board's USB debug port to the PC and open a SEGGER RTT Viewer
+session for each board.
 
 ### Hardware Configuration
-Detailed **Hardware Configuration** of each board is described in the
-[Board-Specific Guide](#supported-boards).
+
+None.
 
 ### Software Requirements
 
-* Renesas Flexible Software Package (FSP): Version 6.6.0
-* e² studio: Version 2026-04.2
+* Renesas Flexible Software Package (FSP): Version 6.7.0
+* e² studio: Version 2026-10.1
 * LLVM Embedded Toolchain for ARM: Version 22.1.0
-* SEGGER J-Link RTT Viewer: Version 9.42
+* SEGGER J-Link RTT Viewer 9.96a
 
 ## Verifying Application
 
-1. Import all three projects into e² studio, run **Generate Project Content** on each, and build
-   them.
-2. Flash each board with the project for its role, following the board assignment table in
-   [Hardware Connections](#hardware-connections).
-3. Connect the Ethernet cables into the chain and the USB debug cable of every board to the PC.
-4. Power all boards and open one SEGGER J-Link RTT Viewer session per board (console output goes
-   over SEGGER RTT, not UART).
-5. Watch the RTT Viewer output for each board. After convergence, confirm the role-specific
-   results: the Grand Master reports `Role : MASTER`; the Bridge reports `Link Delay=<x> ns` on
-   both `Port 0` and `Port 1`, plus a `Time Offset`; and the TSN Device reports `Role : SLAVE`,
-   with a numeric `Time Offset` and `Link Delay=<x> ns` on its in-use port.
-6. *(Optional)* Cross-check the reported offset against the `GPTP1_PPS` pulse rising edges as
-   described in [PPS Measurement Setup](#pps-measurement-setup).
-
-**Note:** on each Bridge node both ports must show `Link Delay=<x> ns`. If a Bridge still shows
-`Link Down` on a port after the chain is fully cabled and powered, reset that board.
+1. Import the single project into e² studio, run **Generate Project Content**, and build it.
+2. Flash the same firmware image to every board.
+3. Connect the boards as described in [Hardware Connections](#hardware-connections).
+4. Connect each board's USB debug port to the PC, power the boards, and open a SEGGER RTT Viewer
+   session for each board.
+5. Observe each node's role, `priority1`, offset, and port states. Change a node's BMCA priority
+   from the RTT console with `gptp prio` when assigning its role.
 
 ### PPS Measurement Setup
 
@@ -212,34 +146,36 @@ Captured result — `GPTP1_PPS` edges across all three boards after convergence:
 
 ### Execution Output
 
-Each board prints a role-specific status block periodically over SEGGER RTT — the same field
-layout on all three projects, just with different values per role.
+Each board prints the same status block periodically over SEGGER RTT, with different values per
+role.
 
-**Startup banner** — printed once at boot (`print_banner()`):
+**Startup banner**:
 
 ![EP Info](images/gptp_ep_info.png "gPTP EP banner and info")
 
-**Periodic status** — printed every 5 seconds by `print_status()` (GM) / `print_gptp_status()`
-(Bridge, Device) — `STATUS_INTERVAL` loop ticks at the 1 ms GPT period; Grand Master, Bridge and
-TSN Device side by side after convergence:
+**Periodic status**:
 
 ![Sync Log](images/gptp_sync_log.png "gPTP sync status log — GM, Bridge, TSN Device")
 
-* **Grand Master** — role, timestamp, and the measured link delay on each of its ports.
-* **Bridge** — the measured link delay on each of its two ports, plus the Bridge's own time
-  offset.
-* **TSN Device** — its role, `GM Clock ID` (the actual grandmaster's clock identity, read via
-  `read_grandmaster_identity()` — tracked end-to-end through the chain, not just the immediate
-  upstream neighbour), the link delay on each port, its time offset, and `Network Hops`
-  (`steps_removed` — how many relay hops back to the grandmaster).
+Every node prints the same two-line status:
 
-Each `Port <n>` line reads `Link Delay=<x> ns` once that port is AS-capable and its mean link
-delay has been measured, or `Link Down` if the port isn't AS-capable (not connected, or not used
-by this board's role). Until the Device reaches `SYNC_SLAVE` its status block instead prints
-`Role : WAITING`, `--` for `Time Offset`/`Network Hops`, and `Link Down` on both ports — use that
-as the "not converged yet" indicator. The Bridge's `Time Offset` should likewise only be treated
-as valid once both of its ports show a measured `Link Delay`. These fields refresh every 5
-seconds, so use them as coarse convergence indicators rather than precise measurements.
+```
+[gPTP D0] <role> | prio=<priority1> | offset=<x> ns
+          GM=<grandmaster clock identity> | P0=<UP|DOWN> P1=<UP|DOWN>
+```
+
+* `<role>` — `MASTER` on the Grand Master, `SLAVE` on a node synchronized to it, `INIT` while the
+  node has not yet reached either state.
+* `prio` — the node's `priority1`; the lowest value becomes the Grand Master.
+* `offset` — time offset to the Grand Master in ns. The Grand Master always shows `0`; on a
+  Bridge or TSN Device it should settle to within about ±100 ns once `SLAVE`.
+* `GM` — clock identity of the actual Grand Master, the same on every node once the network has
+  converged.
+* `P0` / `P1` — `UP` when the port has link, `DOWN` when it is not connected.
+
+Until a Grand Master is found the node prints `[gPTP D0] WAIT_GM | prio=<x> | P0=<..> P1=<..>`
+instead — use that as the "not converged yet" indicator. A node is converged when its role is
+`SLAVE` (or `MASTER` on the Grand Master), `GM` is the same on all nodes, and `offset` is stable.
 
 For the actual edge alignment, compare the `GPTP1_PPS` outputs across the boards as described in
 [PPS Measurement Setup](#pps-measurement-setup).
@@ -250,18 +186,12 @@ For the actual edge alignment, compare the `GPTP1_PPS` outputs across the boards
 
 ![gPTP High-Level Block Diagram](images/gptp_block_diagram.png "gPTP High-Level Block Diagram")
 
-Every node has the same internal structure; only the number of Ethernet ports in use and the role
-initializer differ. The layers are:
+The same firmware image runs on every board. The layers are:
 
-* **Application layer** (`src/`) — `hal_entry.c` calls `gptp_example_app_run()`, which calls the
-  role initializer in `gptp_*_ep.c` and then runs the gPTP service loop and the status printer
-  (output goes over SEGGER RTT, bundled as vendor source in `src/SEGGER_RTT/`, not an FSP
-  Configurator module).
-* **gPTP ESWM middleware** — runs BMCA, exchanges Sync / Follow_Up / Announce / Pdelay frames, and
-  drives the clock servo.
-* **Hardware** — the ESWM Ethernet switch with one RMAC per port (two on the Bridge, one on the GM
-  and Device), and the gPTP hardware timer that timestamps frames at the SFD and generates the
-  1 ms `GPTP1_PPS` pulse output configured by the current middleware.
+* **Application layer** (`src/`) — generated FreeRTOS threads initialize gPTP, create service
+  tasks, and print status through SEGGER RTT.
+* **gPTP ESWM middleware** — runs BMCA and the gPTP protocol service.
+* **Hardware** — ESWM Ethernet switch, RMAC ports, PHYs, and gPTP timestamp/clock hardware.
 
 ### FSP Modules Used
 
@@ -269,135 +199,120 @@ initializer differ. The layers are:
 
 | Module Name | Usage | Searchable Keyword |
 |-------------|-------|--------------------|
-| gPTP ESWM (Ethernet Switch with gPTP) | Core IEEE 802.1AS middleware — runs BMCA, exchanges Sync / Follow_Up / Announce / Pdelay messages, drives the clock servo, and manages the local and synchronized hardware clock domains | `rm_gptp_eswm` |
-| Ethernet Switch (Layer3 Switch) | Controls the embedded switch: port bring-up, forwarding, and receive-side gPTP timestamp storage | `r_layer3_switch` |
-| Ethernet (RMAC) | Per-port Ethernet MAC used for frame transmission and reception and for hardware SFD timestamping | `r_ether` |
-| Ethernet PHY (RMAC PHY) | PHY management and link status for each Ethernet port | `r_rmac_phy` |
-
-</div><br>
-
-Instances generated per project:
-
-<div style="margin-left:2em; max-height:200px; overflow-y:auto; border:1px solid #ccc; border-radius:4px;">
-
-| Instance | GM | Bridge | Device |
-|----------|:--:|:------:|:------:|
-| `g_gptp_eswm0` (gPTP ESWM) | ☑ | ☑ | ☑ |
-| `g_gptp_sys_port0` (bare-metal gPTP system port) | ☑ | ☑ | ☑ |
-| `g_layer3_switch0` (2 ports, 10 L3 filters) | ☑ | ☑ | ☑ |
-| `g_ether0` (Ethernet port 0) | ☑ | ☑ | ☑ |
-| `g_ether1` (Ethernet port 1) | ☑ | ☑ | ☑ |
+| gPTP ESWM (Ethernet Switch with gPTP) | IEEE 802.1AS protocol and BMCA | `rm_gptp_eswm` |
+| Ethernet Switch (Layer3 Switch) | Embedded switch and gPTP frame timestamp storage | `r_layer3_switch` |
+| Ethernet (RMAC) | Ethernet frame transmission/reception and hardware SFD timestamping | `r_ether` |
+| Ethernet PHY (RMAC PHY) | PHY management and link status | `r_rmac_phy` |
 
 </div><br>
 
 ### Module Configuration Notes
 
-The Ethernet Switch, Ethernet (RMAC), Ethernet PHY (RMAC PHY) and gPTP middleware stacks each have
-non-default Configurator properties this example relies on, one table per stack below. Every other
-Configurator property on these stacks is left at default.
+The gPTP behaviour of the node is configured **at runtime from the application layer** (the same
+firmware image runs on every board), plus FSP Configurator properties for the `rm_gptp_eswm` stack.
+
+| Parameter | Value | Notes |
+|---|---|---|
+| `priority1` (default) | `255` (`GPTP_DEFAULT_PRIORITY`) | The node is not a Grandmaster candidate until its priority is lowered. |
+| `priority1` (runtime) | set with `gptp prio <n>` / `gptp gm` / `gptp auto` over the RTT console | Applied to every local gPTP instance through `gptp_set_local_priority()`; BMCA re-runs immediately. Lower wins. |
+| Status print period | 1000 ms | `print_gptp_status()` over SEGGER RTT. |
+| Mean link delay threshold, announce/sync receipt timeouts, Pdelay interval | **[UNVERIFIED for redesign]** | Old values: `10000000` ns, `10`, `10`, log₂ `-3`. Re-check against the redesign's generated configuration. |
+| Port roles | Selected dynamically by BMCA | No port role is fixed in code. |
 
 **Configuration Properties for "g_layer3_switch0 Ethernet Switch (r_layer3_switch)" instance**
-`configuration.xml > Stacks > g_layer3_switch0 Ethernet Switch (r_layer3_switch) > Properties > Settings > Property`
-
-<div style="margin-left:2em; max-height:250px; overflow-y:auto; border:1px solid #ccc; border-radius:4px;">
-
-| Project | Module Property Path and Identifier | Default Value | Used Value | Description |
-|---------|--------------------------------------|----------------|-------------|-------------|
-| All | Common > gPTP Support | Disable | Enable | Enables receive-side gPTP timestamp storage in the switch driver. Required for the peer-delay measurement. |
-| All | Module g_layer3_switch0 Ethernet Switch (r_layer3_switch) > Port 0/1 > Forwarding to CPU | Enable | Enable | Already the module default; called out here because gPTP requires received Sync / Follow_Up / Announce / peer-delay frames to reach the CPU, so it must not be turned off. |
-| Grand Master | Module g_layer3_switch0 Ethernet Switch (r_layer3_switch) > Port 0/1 > Port 0/1 > MAC Address | `00:11:22:33:44:55` | `00:11:22:33:44:55` | Same MAC on both ports (only Port 1 is actively used in the gPTP chain) — distinct per project so frames can be told apart on the wire/in a capture. |
-| Bridge | Module g_layer3_switch0 Ethernet Switch (r_layer3_switch) > Port 0/1 > Port 0/1 > MAC Address | `00:11:22:33:44:55` | `00:11:22:33:44:77` | Same MAC on both Bridge ports — distinct per project so frames can be told apart on the wire/in a capture. |
-| TSN Device | Module g_layer3_switch0 Ethernet Switch (r_layer3_switch) > Port 0/1 > Port 0/1 > MAC Address | `00:11:22:33:44:55` | `00:11:22:33:44:66` | Same MAC on both ports (only Port 1 is actively used in the gPTP chain) — distinct per project so frames can be told apart on the wire/in a capture. |
-
-</div><br>
-
-**Configuration Properties for "g_ether0/g_ether1 Ethernet (RMAC)" instance** 
-`configuration.xml > Stacks > g_ether0 Ethernet (RMAC) > Properties > Settings > Property > Module g_ether0/g_ether1 Ethernet (r_rmac)`
-
-<div style="margin-left:2em; max-height:250px; overflow-y:auto; border:1px solid #ccc; border-radius:4px;">
-
-| Project | Module Property Path and Identifier | Default Value | Used Value | Description |
-|---------|--------------------------------------|----------------|-------------|-------------|
-| Grand Master | General > MAC Address (`g_ether0`/`g_ether1`) | `00:11:22:33:44:55` | `00:11:22:33:44:55` | Same MAC on both ports (only Port 1 is actively used) — kept identical to the switch port's MAC above. |
-| Bridge | General > MAC Address (`g_ether0`/`g_ether1`) | `00:11:22:33:44:55` | `00:11:22:33:44:77` | Same MAC on both Bridge ports — kept identical to the switch port's MAC above. |
-| TSN Device | General > MAC Address (`g_ether0`/`g_ether1`) | `00:11:22:33:44:55` | `00:11:22:33:44:66` | Same MAC on both ports (only Port 1 is actively used) — kept identical to the switch port's MAC above. |
-| All | General > Zero Copy | Disable | Disable | Left at default. Zero Copy was found to desynchronize RX timestamps from frames in this driver, so it stays off on every port. |
-
-</div><br>
-
-**Configuration Properties for "g_rmac_phy0/g_rmac_phy1 Ethernet (r_rmac_phy)" instance**
-`configuration.xml > Stacks > g_rmac_phy0/g_rmac_phy1 Ethernet (r_rmac_phy) > Properties > Settings > Property > Module g_rmac_phy0/g_rmac_phy1 Ethernet (r_rmac_phy)`
-
-<div style="margin-left:2em; max-height:250px; overflow-y:auto; border:1px solid #ccc; border-radius:4px;">
-
-| Project | Module Property Path and Identifier | Default Value | Used Value | Description |
-|---------|--------------------------------------|----------------|-------------|-------------|
-| All | PHY LSI Address (`g_rmac_phy0`, Port 0) | `0` | `1` | On-board MDIO address of the port's PHY; wiring-dependent, not the same on every port. |
-| All | PHY LSI Address (`g_rmac_phy1`, Port 1) | `0` | `2` | On-board MDIO address of the port's PHY; wiring-dependent, not the same on every port. |
-| All | MDIO Hold Timing Adjustment | `0` | `7` | Adjusts the MDIO hold time. |
-
-</div><br>
-
-Everything else that defines this example's behaviour is applied **at run time from the application
-layer**, not through RA Configurator properties. The values are compile-time macros in each
-project's `gptp_*_ep.h`, and the role initializer pushes them into the middleware.
-
-The example deliberately configures only what it needs to fix each node's role. Every other gPTP
-parameter — announce and sync receipt timeouts, the peer-delay probe interval, the mean link delay
-threshold — is left at its middleware default on all three nodes.
+`configuration.xml > Stacks > g_layer3_switch0 Ethernet Switch (r_layer3_switch) > Properties`
 
 <div style="margin-left:2em; max-height:300px; overflow-y:auto; border:1px solid #ccc; border-radius:4px;">
 
-| Macro / setting | Grand Master | Bridge | TSN Device | Description |
-|-----------------|--------------|--------|------------|-------------|
-| `GPTP_ESWM_EXAMPLE_INSTANCE_NUMBER` | `1` | `1` | `1` | Only gPTP instance 1 is used. |
-| `priority1` via `set_priority_1()` | `50` | `120` | `255` | Lower wins BMCA. The GM becomes grandmaster; the Device never can; the Bridge sets its own `priority1` explicitly so a neighbour Bridge or the GM always outranks it. |
+| Module Property Path and Identifier | Used Value | Description |
+|---|---|---|
+| General > Channel | 0 | Layer 3 switch channel. |
+| Port 0 > MAC Address | `00:11:22:33:44:00` | Initial Port 0 MAC address; the application derives the final address at start-up. |
+| Port 1 > MAC Address | `00:11:22:33:44:00` | Initial Port 1 MAC address; the application derives the final address at start-up. |
+| Port 0 / Port 1 > Forwarding to CPU | Port 2 (CPU/GWCA) | Frames received on either port are also forwarded to the CPU port, so gPTP frames reach the stack. |
+| Forwarding target port masks | Port 0: CPU, Port 1: CPU, CPU: none | Static forwarding target of each port. |
+| L3 Filter List Length | 10 | Length of the layer-3 filter list. |
+| IPV Queue Depth List | 64 for each of 8 queues, on Port 0 and Port 1 | Queue depth of each IPV queue. |
+| IPV Queue Preemptable Bitmask | none, on Port 0 and Port 1 | No queue uses frame preemption. |
+| Frame Preemption Fragment Size | 64 bytes, on Port 0 and Port 1 | Minimum fragment size of preemptable frames. |
+| CBS Configuration | Bandwidth 0 and burst 0 for all 8 queues, on Port 0 and Port 1 | Credit-based shaper not used. |
+| Timestamp Descriptor Arrays | 8 TX-timestamp descriptors per port, write-back mode full | Store the transmit timestamp of each gPTP frame. |
+| RX Timestamp Storage | Disabled | Receive timestamps are not stored in the descriptor arrays. |
+| gPTP Instance | `g_gptp0` | gPTP stack linked to the switch for timestamp handling. |
+| gPTP Timer Numbers | `{0, 0}` | gPTP timer used by Port 0 and Port 1. |
+| Interrupt priority: switch (GWDI0) and ETHA error (Port 0 and Port 1) | 12 | Priority of the switch and port error interrupts. |
+| `LAYER3_SWITCH_CFG_GPTP_ENABLE` | 1 | gPTP support enabled in the driver. |
+| `LAYER3_SWITCH_CFG_TAS_ENABLE` | 0 | TAS support disabled in the driver. |
+| `LAYER3_SWITCH_CFG_AVAILABLE_QUEUE_NUM` | 60 | Number of queues available to the driver. |
+</div><br>
 
+**Configuration Properties for "g_rmac_phy0" and "g_rmac_phy1" Ethernet (`r_rmac_phy`) instances**
+`configuration.xml > Stacks > g_rmac_phy0 or g_rmac_phy1 Ethernet (r_rmac_phy) > Properties`
+
+<div style="margin-left:2em; max-height:300px; overflow-y:auto; border:1px solid #ccc; border-radius:4px;">
+
+| Module Property Path and Identifier | Used Value | Description |
+|---|---|---|
+| General > Channel | 0 | PHY channel, both instances. |
+| Select MII type | MII | External Ethernet interface mode, both instances. |
+| MDC Clock Rate | 2500000 Hz (2.5 MHz) | MDIO management clock, both instances. |
+| MDIO Hold Time | 7 | Both instances. |
+| MDIO Capture Time | 0 | Both instances. |
+| PHY Reset Wait Time | `0x00020000` | Wait time after PHY reset, both instances. |
+| Flow Control | Disabled | Both instances. |
+</div><br>
+
+**Configuration Properties for the gPTP stack** (`rm_gptp_eswm`, `rm_gptp_sys_freertos`)
+`configuration.xml > Stacks > g_gptp0 gPTP (r_gptp) and g_gptp_sys_port0 gPTP system port (FreeRTOS)`
+
+<div style="margin-left:2em; max-height:300px; overflow-y:auto; border:1px solid #ccc; border-radius:4px;">
+
+| Module Property Path and Identifier | Used Value | Description |
+|---|---|---|
+| Callback | None | No gPTP event callback is registered. |
+| ESW PHY clock period (`GPTP_MIDDLEWARE_CFG_ESWPHY_CLOCK_PERIOD`) | 4 ns | Clock period of the switch PHY interface. |
+| ETH PHY clock period (`GPTP_MIDDLEWARE_CFG_ETHPHY_CLOCK_PERIOD`) | 40 ns | Clock period of the Ethernet PHY interface. |
+| Middleware log (`GPTP_MIDDLEWARE_CFG_LOG_ENABLE`) | Disabled | Middleware logging is off. |
+| PTP task | Stack 10240 bytes, priority 5 | gPTP protocol task. |
+| Message task | Stack 10240 bytes, priority 6 | gPTP message generation task. |
+| Read task | Stack 10240 bytes, priority 7 | gPTP frame receive task. |
+| Event handler task | Stack 10240 bytes, priority 4 | gPTP event handling task. |
+</div><br>
+
+**Configuration Properties for the FreeRTOS threads**
+
+<div style="margin-left:2em; max-height:300px; overflow-y:auto; border:1px solid #ccc; border-radius:4px;">
+
+| Thread | Stack Size | Priority | Description |
+|---|---|---|---|
+| gPTP Thread | 20480 bytes | 1 | Initializes the gPTP stack and starts its service tasks. |
+| Terminal Thread | 8192 bytes | 1 | Console command handling and periodic gPTP status print. |
 </div><br>
 
 ### API Usage
 
-* [Ethernet Switch (r_layer3_switch) on FSP User Manual](https://renesas.github.io/fsp/)
-* [gPTP ESWM (rm_gptp_eswm) on FSP User Manual](https://renesas.github.io/fsp/)
-* [Ethernet (RMAC) on FSP User Manual](https://renesas.github.io/fsp/)
+`gptp_thread_entry()` waits for the terminal thread's start request, derives both port MAC addresses,
+then calls `rm_gptp_eswm_init()`. After successful initialization it reads the configured
+`priority1` and starts the gPTP FreeRTOS service tasks.
+
+`terminal_thread_entry()` requests gPTP startup, then checks readiness and calls
+`print_gptp_status()` every 1000 ms. The status routine uses middleware state and
+`read_offset_from_master()` for the displayed offset.
 
 ### Memory Usage
 
-Measured with `llvm-size` on the Debug build of each project.
-
-<div style="margin-left:2em; max-height:200px; overflow-y:auto; border:1px solid #ccc; border-radius:4px;">
-
-| Project | Compiler | Flash Usage | RAM Usage (Static) |
-|---------|:--------:|:-----------:|:------------------:|
-| `tsn_controller_board_name_ep` (GM) | LLVM 22.1.0 | ~53.7 KB | ~239.4 KB |
-| `tsn_bridge_board_name_ep` (Bridge) | LLVM 22.1.0 | ~53.9 KB | ~239.4 KB |
-| `tsn_slave_board_name_ep` (Device) | LLVM 22.1.0 | ~54.1 KB | ~239.4 KB |
-
-</div><br>
-
-**Note:**
-* Flash usage is `text + data`; static RAM usage is `data + bss`.
-* Additional memory is required at run time for the stack and the heap, which are not included
-  above.
-* These are Debug builds; a Release build is typically smaller.
-* For a full breakdown open the project's `.map` file in `Debug/`, or use the **Memory Usage** view in e² studio.
+Comparable image flash/RAM totals are **open**; no redesign build/map measurements are available.
+Generated task allocations include a 20,480-byte gPTP thread stack and a terminal task with an
+8,192-byte stack allocation (2,048 `StackType_t` words).
 
 ### Clock Configuration
 
-No special clock adjustments are necessary. The projects use the default MCK-RA8T2 clock
-configuration generated by the RA Configurator. The gPTP hardware timer is clocked from the
-Ethernet subsystem and is disciplined by the middleware's clock servo; no application code changes any clock setting.
+No special clock adjustments are necessary for this EP.
 
 ### Application Execution Flow
 
-All three projects have the same shape. `hal_entry()` makes one call into `gptp_example_app_run()`,
-which is the application's single entry point and never returns: it initializes gPTP for that
-node's role (`gptp_gm_init()`, `gptp_bridge_init()` or `gptp_init()` in the project's `gptp_*_ep.c`),
-then loops forever calling `gptp_read()` → `gptp_timer_check()` → `gptp_send()` →
-`gptp_detect_count()`, printing the role's status block on that pacing tick.
-
-The diagram below shows the same flow, with the three role initializers side by side and the
-middleware and hardware interactions the service loop drives:
+The generated gPTP thread initializes the middleware and creates its FreeRTOS service tasks. The
+terminal thread triggers startup and periodically prints status over RTT.
 
 ![gPTP Sequence Diagram](images/gptp_sequence_diagram.png "gPTP Sequence Diagram")
 
@@ -407,51 +322,28 @@ None.
 
 ### Known Limitations
 
-None currently identified.
+None.
 
 ## Special Topics
 
-### Alternate Topologies
+The firmware is shared by every board. MAC addresses are derived from the chip factory UID before
+ESWM initialization; the local Configurator `priority1` is read after initialization and can be
+changed at runtime.
 
-The three-project set below supports one smaller alternate setup with no source changes.
-
-#### 2-Board Setup (No Bridge)
-
-Skip the Bridge project and cable the Grand Master directly to the TSN Device:
-
-```
-[TSN GM] Port 1 ──Ethernet── Port 1 [TSN Device]
-```
-
-| Board | Role | Project to flash |
-|---|---|---|
-| Board 1 | Grand Master | `tsn_controller_board_name_ep` |
-| Board 2 | TSN Device | `tsn_slave_board_name_ep` |
-
-Both boards use their single active port — **Port 1** (`GPTP_GM_ACTIVE_PORT` /
-`GPTP_SLAVE_ACTIVE_PORT`), same as in the 3-board chain — so connect Port 1 on the Grand Master
-directly to Port 1 on the TSN Device. The role-specific terminal checks in
-[Verifying Application](#verifying-application) still apply; omit the Bridge checks.
+| Setting | Redesign behavior |
+|---------|-------------------|
+| MAC address | `board_mac_derive()` derives a distinct locally administered address for each RMAC port |
+| `priority1` | Read from the Configurator at startup; default macro is `255`; changed through `gptp prio` |
+| BMCA role | Selected dynamically from priority; no separate role image |
 
 ## Conclusion and Next Steps
 
-**Conclusion:**
-* IEEE 802.1AS time synchronization runs across a GM → Bridge → Device chain of RA boards
-  using the gPTP ESWM middleware and the embedded Ethernet switch.
-* For this EP, an edge-to-edge offset below 1 µs after convergence is the acceptance target for a
-  system with fewer than seven hops; it is not presented as a guaranteed IEEE 802.1AS limit. The
-  RTT status fields refresh every 5 seconds, so they are coarse
-  indicators. The current middleware configures the `GPTP1_PPS` pulse period to 1 ms; comparing
-  those pulse edges on an oscilloscope is the accurate way to measure the actual offset.
-* The topology scales beyond three boards by flashing more boards with the Bridge project, each
-  given its own unique MAC address and `priority1` — see [Introduction](#introduction).
+* One firmware image is used on all boards; BMCA selects each board's role from `priority1`.
+* Verify open configuration, topology, clock, and memory items before publication.
 
 **Next Steps:**
-* Review the application sources in each project's `src/` folder — `gptp_*_example_app.c` for the
-  demo flow and status printing, `gptp_*_ep.c` for the middleware calls.
-* Consult the FSP User Manual for the `rm_gptp_eswm` and `r_layer3_switch` module documentation.
-* Extend the chain with additional Bridge boards and re-measure the accumulated offset.
-* Visit [renesas.com](https://www.renesas.com/) for further RA MCU and TSN resources.
+* Confirm open items against the redesign's generated configuration and hardware.
+* Refer to the FSP User Manual for the `rm_gptp_eswm` and `r_layer3_switch` documentation.
 
 ## References
 

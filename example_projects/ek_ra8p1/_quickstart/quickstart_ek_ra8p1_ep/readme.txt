@@ -18,8 +18,8 @@
         r20qs0051eg Evaluation Kit for RA8P1 Microcontroller Group EK-RA8P1 v1 Quick Start Guide.
 
 2. Software Requirements:
-        Renesas Flexible Software Package (FSP): Version 6.6.0
-        e2 studio: Version 2026-07
+        Renesas Flexible Software Package (FSP): Version 6.7.0
+        e2 studio: Version 2026-10.1
         Terminal Console Application: Tera Term or a similar application
         USB Serial Drivers (included in Windows 10) 
         Windows® 10 operating system

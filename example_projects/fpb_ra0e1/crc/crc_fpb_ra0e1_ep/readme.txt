@@ -131,9 +131,9 @@ d. Please refer the latest FSP User Manual for comparison with popular online CR
 	
 	FPB-RA0E1
         -------
-        Channel 0 has been used by SAU_UART Loopback operation.
-	SAU0 P101 ----> RXD
-        SAU0 P100 ----> TXD 
+        Channel 2 has been used by SAU_UART Loopback operation.
+	SAU2 P110 ----> RXD
+        SAU2 P109 ----> TXD 
         	
 Note:		﻿
 1) Segger RTT block address may needed to download and observe EP operation using a hex file with RTT-Viewer.

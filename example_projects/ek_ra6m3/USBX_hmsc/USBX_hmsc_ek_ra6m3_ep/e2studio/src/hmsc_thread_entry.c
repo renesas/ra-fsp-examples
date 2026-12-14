@@ -109,7 +109,7 @@ void hmsc_thread_entry(void)
     fx_system_initialize();
 
     /* ux_system_initialization */
-    ux_return = _ux_system_initialize((CHAR *)g_ux_pool_memory, MEMPOOL_SIZE, UX_NULL, RESET_VALUE);
+    ux_return = ux_system_initialize((CHAR *)g_ux_pool_memory, MEMPOOL_SIZE, UX_NULL, RESET_VALUE);
     if (UX_SUCCESS != ux_return)
     {
         PRINT_ERR_STR("_UX_SYSTEM_INITIALIZE API FAILED..");

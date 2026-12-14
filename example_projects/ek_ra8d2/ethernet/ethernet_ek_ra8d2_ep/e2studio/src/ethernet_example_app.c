@@ -115,7 +115,7 @@ void ethernet_example_app_run(void)
                     inet_ntoa(ulIPAddress, buffer);
 
                     /* Print out the IP address obtained from the DNS lookup */
-                    printf("\r\nDNS lookup for \"www.freertos.org\" is: %s", buffer);
+                    printf("\r\nDNS Lookup for \"www.freertos.org\" is: %s", buffer);
                 }
                 else
                 {
@@ -126,7 +126,7 @@ void ethernet_example_app_run(void)
             if (!(PRINT_NWK_USR_MSG_DISABLE & s_usr_print_ability))
             {
                 /* Pinging IP */
-                printf("\r\nPinging %s:", gp_remote_ip_address);
+                printf("\r\nPinging %s:\r\n\r\n", gp_remote_ip_address);
             }
 
             while (s_usr_ping_count < USR_PING_COUNT)

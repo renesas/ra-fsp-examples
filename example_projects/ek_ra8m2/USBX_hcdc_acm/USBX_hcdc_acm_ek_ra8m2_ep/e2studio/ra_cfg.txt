@@ -236,11 +236,11 @@ FSP Configuration
     OFS Registers: PBPS (Permanent Block Protect Setting Register) Settings: PBPS14: 
     OFS Registers: PBPS (Permanent Block Protect Setting Register) Settings: PBPS15: 
     OFS Registers: PBPS (Permanent Block Protect Setting Register) Settings: PBPS16: 
-    OFS Registers: First Stage Bootloader (FSBL) [CAUTION OTP!]: ZHUK (Zerorization HUK Register) Settings: Disabled
-    OFS Registers: First Stage Bootloader (FSBL) [CAUTION OTP!]: ZHUK (Zerorization HUK Register) Settings: Configuration setting for RTCIC0: W-HUK zeroization by RTCIC0 tamper event is disabled
-    OFS Registers: First Stage Bootloader (FSBL) [CAUTION OTP!]: ZHUK (Zerorization HUK Register) Settings: Configuration setting for RTCIC1: W-HUK zeroization by RTCIC1 tamper event is disabled
-    OFS Registers: First Stage Bootloader (FSBL) [CAUTION OTP!]: ZHUK (Zerorization HUK Register) Settings: Configuration setting for RTCIC2: W-HUK zeroization by RTCIC2 tamper event is disabled
-    OFS Registers: First Stage Bootloader (FSBL) [CAUTION OTP!]: ZHUK (Zerorization HUK Register) Settings: Configuration setting for RTCIC3: W-HUK zeroization by RTCIC3 tamper event is disabled
+    OFS Registers: ZHUK (Zerorization HUK Register) Settings [CAUTION OTP!]: Disabled
+    OFS Registers: ZHUK (Zerorization HUK Register) Settings [CAUTION OTP!]: Configuration setting for RTCIC0: W-HUK zeroization by RTCIC0 tamper event is disabled
+    OFS Registers: ZHUK (Zerorization HUK Register) Settings [CAUTION OTP!]: Configuration setting for RTCIC1: W-HUK zeroization by RTCIC1 tamper event is disabled
+    OFS Registers: ZHUK (Zerorization HUK Register) Settings [CAUTION OTP!]: Configuration setting for RTCIC2: W-HUK zeroization by RTCIC2 tamper event is disabled
+    OFS Registers: ZHUK (Zerorization HUK Register) Settings [CAUTION OTP!]: Configuration setting for RTCIC3: W-HUK zeroization by RTCIC3 tamper event is disabled
     
   RA8M2 Core 0 Options
   RA8M2 event data
@@ -292,7 +292,7 @@ FSP Configuration
     BCLKA Div /6
     SDCLK Enabled
     EBCLK Src: BCLK (Synchronous)
-    EBCLK Div /2
+    EBCLK Disabled
     CLKOUT Src: HOCO
     CLKOUT Div /1
     SCICLK Src: PLL2R
@@ -908,6 +908,7 @@ FSP Configuration
   User Event Links
     
   Linker Section Mappings
+    *(.bss.*_fsp_nocache): RAM Zeroed (Uncached)
     *(.bss.g_heap): RAM Uninitialized
     *(.bss.g_main_stack): RAM Uninitialized
     
@@ -931,8 +932,7 @@ FSP Configuration
     Continuous Transfer Mode: Disabled
     LDO Regulator: Not Supported
     DMA/DTC Support: DMA Enabled
-    DMA/DTC Source Address: FS Address
-    DMA/DTC Destination Address: FS Address
+    USB Multiport Enable: Disabled
     USB Compliance Test mode: Disabled
     USB TPL table name: NULL
     
@@ -1004,9 +1004,8 @@ FSP Configuration
         Instance "g_basic0 USB (r_usb_basic)"
           Name: g_basic0
           USB Mode: Host mode
-          USB Speed: Full Speed
-          USB Module Number: USB_IP0 Port
-          USB Device Class: Host Communications Device Class
+          USB Speed: Hi Speed
+          USB Module Number: USB_IP1 Port
           USB Descriptor: NULL
           USB Compliance Callback: NULL
           USBFS Interrupt Priority: Priority 12
@@ -1019,34 +1018,34 @@ FSP Configuration
           USB Callback: NULL
           USB Callback Context: NULL
           
-          Instance "g_transfer0 Transfer (r_dmac) USBFS FIFO 1 (DMA/DTC transfer request 1)"
+          Instance "g_transfer0 Transfer (r_dmac) USBHS FIFO 1 (DMA transfer request 1)"
             Name: g_transfer0
             Channel: 0
             Mode: Block
-            Transfer Size: 2 Bytes
+            Transfer Size: 4 Bytes
             Destination Address Mode: Fixed
             Source Address Mode: Incremented
             Repeat Area (Unused in Normal Mode): Destination
             Number of Transfers: 0
             Number of Blocks (Valid only in Repeat,Block or Repeat-Block Mode): 0
-            Activation Source: USBFS FIFO 1 (DMA/DTC transfer request 1)
-            Callback: usb_ip0_d1fifo_callback
+            Activation Source: USBHS FIFO 1 (DMA transfer request 1)
+            Callback: usb_ip1_d1fifo_callback
             Transfer End Interrupt Priority: Priority 3
             Interrupt Frequency: Interrupt after all transfers have completed
             Offset value (Valid only when address mode is Offset addition): 0
             Source Buffer Size: 1
             
-          Instance "g_transfer1 Transfer (r_dmac) USBFS FIFO 0 (DMA/DTC transfer request 0)"
+          Instance "g_transfer1 Transfer (r_dmac) USBHS FIFO 0 (DMA transfer request 0)"
             Name: g_transfer1
             Channel: 1
             Mode: Block
-            Transfer Size: 2 Bytes
+            Transfer Size: 4 Bytes
             Destination Address Mode: Incremented
             Source Address Mode: Fixed
             Repeat Area (Unused in Normal Mode): Source
             Number of Transfers: 0
             Number of Blocks (Valid only in Repeat,Block or Repeat-Block Mode): 0
-            Activation Source: USBFS FIFO 0 (DMA/DTC transfer request 0)
+            Activation Source: USBHS FIFO 0 (DMA transfer request 0)
             Callback: NULL
             Transfer End Interrupt Priority: Priority 3
             Interrupt Frequency: Interrupt after all transfers have completed

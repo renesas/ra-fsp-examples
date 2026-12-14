@@ -10,7 +10,7 @@ SET(RASC_TOOLCHAIN_NAME GCC)
 SET(RASC_CMAKE_ASM_FLAGS "-mfloat-abi=hard;-mcpu=cortex-m4;-mfpu=fpv4-sp-d16;-Wunused;-Wuninitialized;-Wall;-Wextra;-Wmissing-declarations;-Wconversion;-Wpointer-arith;-Wshadow;-Wlogical-op;-Waggregate-return;-Wfloat-equal;-fmessage-length=0;-fsigned-char;-ffunction-sections;-fdata-sections;-mthumb;-x;assembler-with-cpp;-MMD;-MP")
 SET(RASC_CMAKE_C_FLAGS "-mfloat-abi=hard;-mcpu=cortex-m4;-mfpu=fpv4-sp-d16;-Wunused;-Wuninitialized;-Wall;-Wextra;-Wmissing-declarations;-Wconversion;-Wpointer-arith;-Wshadow;-Wlogical-op;-Waggregate-return;-Wfloat-equal;-fmessage-length=0;-fsigned-char;-ffunction-sections;-fdata-sections;-mthumb;-std=c99;-MMD;-MP")
 SET(RASC_CMAKE_CXX_FLAGS "-mfloat-abi=hard;-mcpu=cortex-m4;-mfpu=fpv4-sp-d16;-Wunused;-Wuninitialized;-Wall;-Wextra;-Wmissing-declarations;-Wconversion;-Wpointer-arith;-Wshadow;-Wlogical-op;-Waggregate-return;-Wfloat-equal;-fmessage-length=0;-fsigned-char;-ffunction-sections;-fdata-sections;-mthumb;-std=c++11;-MMD;-MP")
-SET(RASC_CMAKE_EXE_LINKER_FLAGS "-mfloat-abi=hard;-mcpu=cortex-m4;-mfpu=fpv4-sp-d16;-Wunused;-Wuninitialized;-Wall;-Wextra;-Wmissing-declarations;-Wconversion;-Wpointer-arith;-Wshadow;-Wlogical-op;-Waggregate-return;-Wfloat-equal;-fmessage-length=0;-fsigned-char;-ffunction-sections;-fdata-sections;-mthumb;-T;fsp.ld;-Wl,--gc-sections;-Wl,-Map,${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.map;--specs=nano.specs;-o;${PROJECT_NAME}.elf")
+SET(RASC_CMAKE_EXE_LINKER_FLAGS "-mfloat-abi=hard;-mcpu=cortex-m4;-mfpu=fpv4-sp-d16;-Wunused;-Wuninitialized;-Wall;-Wextra;-Wmissing-declarations;-Wconversion;-Wpointer-arith;-Wshadow;-Wlogical-op;-Waggregate-return;-Wfloat-equal;-fmessage-length=0;-fsigned-char;-ffunction-sections;-fdata-sections;-mthumb;-T;fsp.ld;-Wl,--gc-sections;-Wl,-Map,${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.map;-Wl,--print-memory-usage;--specs=nano.specs;-o;${PROJECT_NAME}.elf")
 SET(RASC_CMAKE_DEFINITIONS "_RENESAS_RA_;_RA_CORE=CM4;_RA_ORDINAL=1")
 SET(RASC_ASM_FILES "${CMAKE_CURRENT_SOURCE_DIR}/ra_gen/*.asm")
 
@@ -38,10 +38,19 @@ if (CMAKE_C_COMPILER_ID STREQUAL "GNU" AND CMAKE_C_COMPILER_VERSION VERSION_GREA
     list(INSERT RASC_CMAKE_CXX_FLAGS 0 "--param=min-pagesize=0;-Wno-format-truncation;-Wno-stringop-overflow")
 endif()
 
-SET(RASC_DEBUG_FLAGS "-g;-O2")
-SET(RASC_RELEASE_FLAGS "-O2")
-SET(RASC_MIN_SIZE_RELEASE_FLAGS "-Os")
-SET(RASC_RELEASE_WITH_DEBUG_INFO "-g;-O2")
+
+SET(RASC_C_DEBUG_FLAGS "-g -O2")
+SET(RASC_CXX_DEBUG_FLAGS "-g -O2")
+SET(RASC_ASM_DEBUG_FLAGS "-g")
+SET(RASC_C_RELEASE_FLAGS "-O2")
+SET(RASC_CXX_RELEASE_FLAGS "-O2")
+SET(RASC_ASM_RELEASE_FLAGS "")
+SET(RASC_C_MIN_SIZE_RELEASE_FLAGS "-Os")
+SET(RASC_CXX_MIN_SIZE_RELEASE_FLAGS "-Os")
+SET(RASC_ASM_MIN_SIZE_RELEASE_FLAGS "")
+SET(RASC_C_RELEASE_WITH_DEBUG_INFO "-g -O2")
+SET(RASC_CXX_RELEASE_WITH_DEBUG_INFO "-g -O2")
+SET(RASC_ASM_RELEASE_WITH_DEBUG_INFO "-g")
 
 # For legacy e2 studio projects where IDE_SUPPORTS_PRE_POST_BUILD_ACTIONS is not defined
 if (NOT DEFINED IDE_SUPPORTS_PRE_POST_BUILD_ACTIONS AND RENESAS_IDE AND RENESAS_IDE STREQUAL "e2studio")

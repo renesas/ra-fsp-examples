@@ -26,11 +26,11 @@
                           "\r\nFSP User's Manual for more information about "MODULE_NAME"\r\n"
 
 #define ETH_PREINIT       "\r\n--------------------------------------------------------------------------------"\
-                          "\r\nEthernet adapter configuration for Renesas "KIT_NAME": Pre IP Init       "\
+                          "\r\nEthernet adapter Configuration for Renesas "KIT_NAME": Pre IP Init       "\
                           "\r\n--------------------------------------------------------------------------------"
 
 #define ETH_POSTINIT      "\r\n--------------------------------------------------------------------------------"\
-                          "\r\nEthernet adapter configuration for Renesas "KIT_NAME": Post IP Init       "\
+                          "\r\nEthernet adapter Configuration for Renesas "KIT_NAME": Post IP Init       "\
                           "\r\n--------------------------------------------------------------------------------"
 
 void ethernet_example_app_run(void);

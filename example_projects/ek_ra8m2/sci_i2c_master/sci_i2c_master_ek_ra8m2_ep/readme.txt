@@ -135,8 +135,8 @@
 		The user must place jumper J6 on pins 2-3, J8 on pins 1-2, J9 on pins 2-3, and J29 on pins 1-2,
 		3-4, 5-6, 7-8 to use the on-board debug functionality.
 		IRQ0  P806 (J4:12)  ----> INT1 (on Pmod ACL J1 - Pin 8)
-		SCL0  P602 (J3:40)  ----> SCL  (on Pmod ACL J2 - Pin 1/5)
-		SDA0  P603 (J37:3)  ----> SDA  (on Pmod ACL J2 - Pin 2/6)
+		SCL0  P610 (J1:5)   ----> SCL  (on Pmod ACL J2 - Pin 1/5)
+		SDA0  P609 (J1:13)  ----> SDA  (on Pmod ACL J2 - Pin 2/6)
 		GND pin    (J3:39)  ----> GND  (on Pmod ACL J2 - Pin 3/7)
 		VCC pin    (J3:1)   ----> VCC  (on Pmod ACL J2 - Pin 4/8)
 

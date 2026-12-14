@@ -33,10 +33,10 @@
 	Please carefully align pin 1 on the Temperature sensor with pin 1 on the PMOD1.
 		
 4. Software Requirements
-	Renesas Flexible Software Package (FSP): Version 6.6.0
-	e2 studio: Version 2026-07
-	SEGGER J-Link RTT Viewer: Version 9.64
-	GCC ARM Embedded Toolchain: Version 13.2.1.arm-13-7
+	Renesas Flexible Software Package (FSP): Version 6.7.0
+	e2 studio: Version 2026-10.1
+	SEGGER J-Link RTT Viewer: Version 9.96a
+	GCC ARM Embedded Toolchain: Version 15.3.1.arm-15-149
 	Terminal Console Application: Tera Term or a similar application
 	
 Note:

@@ -12,10 +12,10 @@
 	rendering in the memory viewer of e2studio.
 
 2. Software Requirements:
-	Renesas Flexible Software Package (FSP): Version 6.6.0
-	e2 studio: Version 2026-07
-	SEGGER J-Link RTT Viewer: Version 9.64
-	GCC ARM Embedded Toolchain: Version 13.2.1.arm-13-7
+	Renesas Flexible Software Package (FSP): Version 6.7.0
+	e2 studio: Version 2026-10.1
+	SEGGER J-Link RTT Viewer: Version 9.96a
+	GCC ARM Embedded Toolchain: Version 15.3.1.arm-15-149
 
 3. Hardware Requirements:
 	Supported RA boards: EK-RA4E2, EK-RA4L1, EK-RA4M1, EK-RA4M2, EK-RA4M3, EK-RA6E2, EK-RA6M1, EK-RA6M2, EK-RA6M3,

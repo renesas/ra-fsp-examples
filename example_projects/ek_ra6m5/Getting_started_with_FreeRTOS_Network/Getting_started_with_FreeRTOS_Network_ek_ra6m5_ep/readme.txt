@@ -28,10 +28,10 @@
 	  the 'Special Topic' section of Getting_started_with_FreeRTOS_Network_notes.md.
 
 2. Software Requirements:
-	Renesas Flexible Software Package (FSP): Version 6.6.0
-	e2 studio: Version 2026-07
-	SEGGER J-Link RTT Viewer: Version 9.64
-	GCC ARM Embedded Toolchain: Version 13.2.1.arm-13-7
+	Renesas Flexible Software Package (FSP): Version 6.7.0
+	e2 studio: Version 2026-10.1
+	SEGGER J-Link RTT Viewer: Version 9.96a
+	GCC ARM Embedded Toolchain: Version 15.3.1.arm-15-149
 	Terminal Console Application: Tera Term or a similar application
 	Socket Application: sokit version 1.3, etc.
 	Browser Application: Microsoft Edge, Google Chrome, etc.
@@ -79,7 +79,7 @@ Note:
 2. For the SEGGER RTT Viewer application: The macro USE_VIRTUAL_COM is set to 0.
    The Segger RTT block address may need to be updated to observe the EP operation using a hex file with SEGGER RTT Viewer.
    RTT Block addresses for hex file committed in the repository are as follows:
-   a. e2studio: 0x20001d3c
+   a. e2studio: 0x20001d5c
    b. Keil: Not Available
    c. IAR: Not Available
 

@@ -16,7 +16,7 @@
         <TargetCommonOption>
           <Device>R7FA4C1BD</Device>
           <Vendor>Renesas</Vendor>
-          <PackID>Renesas.RA_DFP.6.6.0</PackID>
+          <PackID>Renesas.RA_DFP.6.7.0</PackID>
           <PackURL>https://www2.renesas.eu/Keil_MDK_Packs/</PackURL>
           <Cpu>CPUTYPE("Cortex-M33") DSP TZ  FPU3(SFPU)  CLOCK(12000000) ELITTLE</Cpu>
           <FlashUtilSpec></FlashUtilSpec>
@@ -84,13 +84,12 @@
             <RunUserProg2>0</RunUserProg2>
             <UserProg1Name>cmd /c ""$Prasc_launcher.bat" "$Prasc_version.txt" -nosplash --launcher.suppressErrors --gensmartbundle --compiler ARMv6 --devicefamily ra "$Pconfiguration.xml" "$L%L" "$PUserNscApiFiles.txt" 2&gt; "%%TEMP%%\rasc_stderr.out""</UserProg1Name>
             <UserProg2Name></UserProg2Name>
-            <UserProg2Name></UserProg2Name>
             <UserProg1Dos16Mode>0</UserProg1Dos16Mode>
             <UserProg2Dos16Mode>0</UserProg2Dos16Mode>
             <nStopA1X>2</nStopA1X>
             <nStopA2X>0</nStopA2X>
           </AfterMake>
-          <SelectedForBatchBuild>0</SelectedForBatchBuild>
+          <SelectedForBatchBuild>1</SelectedForBatchBuild>
           <SVCSIdString></SVCSIdString>
         </TargetCommonOption>
         <CommonProperty>
@@ -338,7 +337,7 @@
             <v6WtE>0</v6WtE>
             <v6Rtti>0</v6Rtti>
             <VariousControls>
-              <MiscControls>@via/rasc_armclang.via</MiscControls>
+              <MiscControls>@./via/rasc_armclang.via</MiscControls>
               <Define>_RA_TZ_SECURE</Define>
               <Undefine></Undefine>
               <IncludePath></IncludePath>
@@ -356,7 +355,7 @@
             <useXO>0</useXO>
             <ClangAsOpt>4</ClangAsOpt>
             <VariousControls>
-              <MiscControls>--via=via/rasc_armasm.via</MiscControls>
+              <MiscControls>--via=./via/rasc_armasm.via</MiscControls>
               <Define></Define>
               <Undefine></Undefine>
               <IncludePath></IncludePath>
@@ -375,7 +374,7 @@
             <ScatterFile>.\script\fsp.scat</ScatterFile>
             <IncludeLibs></IncludeLibs>
             <IncludeLibsPath></IncludeLibsPath>
-            <Misc>--via=via/rasc_armlink.via --import_cmse_lib_out="$Lsecure.o"</Misc>
+            <Misc>--via=./via/rasc_armlink.via --import_cmse_lib_out="$Lsecure.o"</Misc>
             <LinkerInputFile></LinkerInputFile>
             <DisabledWarnings></DisabledWarnings>
           </LDads>
@@ -388,6 +387,11 @@
         <Group>
           <GroupName>:Renesas RA Smart Configurator:Common Sources</GroupName>
           <Files>
+            <File>
+              <FileName>custom_guard.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\src\custom_guard.h</FilePath>
+            </File>
             <File>
               <FileName>g_timer_one_shot_guard.c</FileName>
               <FileType>1</FileType>
@@ -404,9 +408,9 @@
               <FilePath>.\src\hal_entry.c</FilePath>
             </File>
             <File>
-              <FileName>custom_guard.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>.\src\custom_guard.h</FilePath>
+              <FileName>hal_warmstart.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\src\hal_warmstart.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -427,8 +431,8 @@
     </gpdscs>
     <apis/>
     <components>
-      <component Cclass="Flex Software" Cgroup="RA Configuration" Cvendor="Renesas" Cversion="1.0.0" condition="RA Device" generator="Renesas RA Smart Configurator">
-        <package name="RA_DFP" schemaVersion="1.6.0" url="www.renesas.com/RA/MDK_pack/" vendor="Renesas" version="6.0.0"/>
+      <component Cclass="Flex Software" Cgroup="RA Configuration" Cvendor="Renesas" Cversion="1.0.0" condition="RA Device, no global RA Configuration selected" generator="Renesas RA Smart Configurator" ymlID="Flex Software:RA Configuration">
+        <package name="RA_DFP" schemaVersion="1.7.2" url="https://www2.renesas.eu/Keil_MDK_Packs/" vendor="Renesas" version="6.7.0"/>
         <targetInfos>
           <targetInfo name="Target_1"/>
         </targetInfos>

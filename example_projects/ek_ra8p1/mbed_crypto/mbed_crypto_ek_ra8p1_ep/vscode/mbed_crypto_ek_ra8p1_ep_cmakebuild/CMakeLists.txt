@@ -1,6 +1,6 @@
 # Please see README.md for build instructions
 
-cmake_minimum_required(VERSION 3.16.4)
+cmake_minimum_required(VERSION 3.16.4...4.4.3)
 
 set(CMAKE_SYSTEM_NAME Generic)
 
@@ -37,7 +37,7 @@ else()
 	message(NOTICE "CMAKE_RUNTIME_OUTPUT_DIRECTORY is defined as ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
 endif()
 
-cmake_minimum_required(VERSION 3.16.4)
+cmake_minimum_required(VERSION 3.16.4...4.4.3)
 
 # Project configuration
 project(mbed_crypto_ek_ra8p1_ep_cmakebuild
@@ -210,6 +210,7 @@ set_property(TARGET ${PROJECT_NAME}.elf PROPERTY SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/rm_psa_crypto/sha3_alt_process.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/rm_psa_crypto/sha512_alt.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/rm_psa_crypto/sha512_alt_process.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/rm_psa_crypto/shake_alt.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/rm_psa_crypto/trng_entropy.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/rm_psa_crypto/vendor.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/rm_littlefs_spi_flash/rm_littlefs_spi_flash.c
@@ -232,6 +233,7 @@ set_property(TARGET ${PROJECT_NAME}.elf PROPERTY SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_func053.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_func054.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_func055.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_func056.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_func057.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_func058.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_func059.c
@@ -251,6 +253,7 @@ set_property(TARGET ${PROJECT_NAME}.elf PROPERTY SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_func079.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_func081.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_func082.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_func083.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_func086.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_func087.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_func088.c
@@ -295,9 +298,14 @@ set_property(TARGET ${PROJECT_NAME}.elf PROPERTY SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_func404.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_func405.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_func406.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_func501.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_func502.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_func503.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p00.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p07.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p08.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p0a.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p0b.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p11.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p12.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p13.c
@@ -338,6 +346,10 @@ set_property(TARGET ${PROJECT_NAME}.elf PROPERTY SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p36u.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p3a.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p3b.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p3c.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p3d.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p3e.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p3f.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p40.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p41f.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p41i.c
@@ -348,13 +360,26 @@ set_property(TARGET ${PROJECT_NAME}.elf PROPERTY SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p47f.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p47i.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p47u.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p49f.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p49i.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p49o.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p49r.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p49s.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p49t.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p49u.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p50f.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p50i.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p50u.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p53.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p54.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p55.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p56.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p57.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p58f.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p58i.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p58r.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p58s.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p58u.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p6e.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p70.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p72.c
@@ -365,6 +390,11 @@ set_property(TARGET ${PROJECT_NAME}.elf PROPERTY SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p73u.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p74.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p75.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p75f.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p75i.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p75r.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p75s.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p75u.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p76f.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p76i.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_sce/crypto_procedures/src/rsip_e50d/plainkey/primitive/hw_sce_p_p76u.c

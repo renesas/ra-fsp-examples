@@ -4,13 +4,13 @@
 set(RASC_TARGET_DEVICE R7KA8P1KF)
 set(RASC_MULTICORE_DEVICE_NAME R7KA8P1KF_CPU0)
 set(RASC_TARGET_ARCH cortex-m85)
-set(RASC_PROJECT_NAME post_quantum_cryptography_ek_ra8p1_ep_cmakebuild)
+set(RASC_PROJECT_NAME eb365751)
 SET(RASC_TOOLCHAIN_NAME LLVMARM)
 
 SET(RASC_CMAKE_ASM_FLAGS "-mfloat-abi=hard;--target=arm-none-eabi;-mcpu=cortex-m85;-Wunused;-Wuninitialized;-Wall;-Wextra;-Wmissing-declarations;-Wconversion;-Wpointer-arith;-Wshadow;-Waggregate-return;-Wno-parentheses-equality;-Wfloat-equal;-fshort-enums;-fno-unroll-loops;-fmessage-length=0;-fsigned-char;-ffunction-sections;-fdata-sections;-mthumb;-mlittle-endian;-x;assembler-with-cpp;-MP")
 SET(RASC_CMAKE_C_FLAGS "-mfloat-abi=hard;--target=arm-none-eabi;-mcpu=cortex-m85;-Wunused;-Wuninitialized;-Wall;-Wextra;-Wmissing-declarations;-Wconversion;-Wpointer-arith;-Wshadow;-Waggregate-return;-Wno-parentheses-equality;-Wfloat-equal;-fshort-enums;-fno-unroll-loops;-fmessage-length=0;-fsigned-char;-ffunction-sections;-fdata-sections;-mthumb;-mlittle-endian;-std=c99;-MP;-Os")
 SET(RASC_CMAKE_CXX_FLAGS "-mfloat-abi=hard;--target=arm-none-eabi;-mcpu=cortex-m85;-Wunused;-Wuninitialized;-Wall;-Wextra;-Wmissing-declarations;-Wconversion;-Wpointer-arith;-Wshadow;-Waggregate-return;-Wno-parentheses-equality;-Wfloat-equal;-fshort-enums;-fno-unroll-loops;-fmessage-length=0;-fsigned-char;-ffunction-sections;-fdata-sections;-mthumb;-mlittle-endian;-std=c++11;-MP;-Os")
-SET(RASC_CMAKE_EXE_LINKER_FLAGS "-mfloat-abi=hard;--target=arm-none-eabi;-mcpu=cortex-m85;-Wunused;-Wuninitialized;-Wall;-Wextra;-Wmissing-declarations;-Wconversion;-Wpointer-arith;-Wshadow;-Waggregate-return;-Wno-parentheses-equality;-Wfloat-equal;-fshort-enums;-fno-unroll-loops;-fmessage-length=0;-fsigned-char;-ffunction-sections;-fdata-sections;--target=arm-none-eabi;-mthumb;-mlittle-endian;-T;script/fsp.lld;-Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.map;-Wl,--gc-sections;-Wl,--cref;-Wl,--icf=none;-o;${PROJECT_NAME}.elf;-Wl,-z,norelro")
+SET(RASC_CMAKE_EXE_LINKER_FLAGS "-mfloat-abi=hard;--target=arm-none-eabi;-mcpu=cortex-m85;-Wunused;-Wuninitialized;-Wall;-Wextra;-Wmissing-declarations;-Wconversion;-Wpointer-arith;-Wshadow;-Waggregate-return;-Wno-parentheses-equality;-Wfloat-equal;-fshort-enums;-fno-unroll-loops;-fmessage-length=0;-fsigned-char;-ffunction-sections;-fdata-sections;--target=arm-none-eabi;-mthumb;-mlittle-endian;-T;script/fsp.lld;-Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.map;-Wl,--gc-sections;-Wl,--cref;-Wl,--icf=none;-Wl,--print-memory-usage;-o;${PROJECT_NAME}.elf;-Wl,-z,norelro")
 SET(RASC_CMAKE_DEFINITIONS "_RENESAS_RA_;_RA_CORE=CPU0;_RA_ORDINAL=1")
 SET(RASC_ASM_FILES "${CMAKE_CURRENT_SOURCE_DIR}/ra_gen/*.asm")
 
@@ -40,10 +40,19 @@ if (CMAKE_C_COMPILER_ID STREQUAL "GNU" AND CMAKE_C_COMPILER_VERSION VERSION_GREA
     list(INSERT RASC_CMAKE_CXX_FLAGS 0 "--param=min-pagesize=0;-Wno-format-truncation;-Wno-stringop-overflow")
 endif()
 
-SET(RASC_DEBUG_FLAGS "-g;-O2")
-SET(RASC_RELEASE_FLAGS "-O2")
-SET(RASC_MIN_SIZE_RELEASE_FLAGS "-Os")
-SET(RASC_RELEASE_WITH_DEBUG_INFO "-g;-O2")
+
+SET(RASC_C_DEBUG_FLAGS "-g")
+SET(RASC_CXX_DEBUG_FLAGS "-g")
+SET(RASC_ASM_DEBUG_FLAGS "-g")
+SET(RASC_C_RELEASE_FLAGS "")
+SET(RASC_CXX_RELEASE_FLAGS "")
+SET(RASC_ASM_RELEASE_FLAGS "")
+SET(RASC_C_MIN_SIZE_RELEASE_FLAGS "")
+SET(RASC_CXX_MIN_SIZE_RELEASE_FLAGS "")
+SET(RASC_ASM_MIN_SIZE_RELEASE_FLAGS "")
+SET(RASC_C_RELEASE_WITH_DEBUG_INFO "-g")
+SET(RASC_CXX_RELEASE_WITH_DEBUG_INFO "-g")
+SET(RASC_ASM_RELEASE_WITH_DEBUG_INFO "-g")
 
 # For legacy e2 studio projects where IDE_SUPPORTS_PRE_POST_BUILD_ACTIONS is not defined
 if (NOT DEFINED IDE_SUPPORTS_PRE_POST_BUILD_ACTIONS AND RENESAS_IDE AND RENESAS_IDE STREQUAL "e2studio")

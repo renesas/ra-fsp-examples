@@ -67,8 +67,8 @@ Please refer to the [Example Project Usage Guide](https://github.com/renesas/ra-
     * Connect the USB debug port of each board to the host PC using a USB cable.
 
 ### Software Requirements
-* Renesas Flexible Software Package (FSP): Version 6.6.0
-* e2 studio: Version 2026-07 (26.7.0)
+* Renesas Flexible Software Package (FSP): Version 6.7.0
+* e2 studio: Version 2026-10.1
 * LLVM Embedded Toolchain for ARM: Version 22.1.0
 * Terminal Console Application: Tera Term or a similar application
 

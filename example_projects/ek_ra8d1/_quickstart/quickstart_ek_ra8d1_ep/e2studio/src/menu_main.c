@@ -36,8 +36,14 @@ typedef struct menu_fn_tbl
 } st_menu_fn_tbl_t;
 
 extern bool_t  is_ethernet_mode(void);
+extern bool_t  is_camera_mode(void);
+extern void    eth_escape(void);
+extern bool_t  did_data_abort_from_eth(void);
 extern bool_t  erase_stored_keys(void);
 extern test_fn camview_display_menu(bool_t first_call);
+
+/* The table calls its functions without argument: the menu of the camera demos is not the first call here (see s_bool_screen_test) */
+static test_fn camview_display_menu_entry(void);
 
 /* Table of menu functions */
 static st_menu_fn_tbl_t s_menu_items[] =
@@ -45,7 +51,7 @@ static st_menu_fn_tbl_t s_menu_items[] =
     {"Kit Information",
      kis_display_menu},
     {"Interactive AI, Connectivity & HMI Demos",
-     camview_display_menu},
+     camview_display_menu_entry},
     {"Next Steps",
      ns_display_menu},
     {"",
@@ -58,6 +64,11 @@ int8_t g_selected_menu = 0;
 
 static char_t   s_print_buffer[BUFFER_LINE_LENGTH] = {};
 static bool_t   s_bool_screen_test                 = true;
+
+static test_fn camview_display_menu_entry (void)
+{
+    return camview_display_menu(s_bool_screen_test);
+}
 static uint32_t timeout = ETH_TIMEOUT;
 
 /**********************************************************************************************************************

@@ -42,10 +42,10 @@ Supported RA boards: EK-RA8D1
 
 
 ### Software ###
-* Renesas Flexible Software Package (FSP): Version 6.6.0
-* E2 studio: Version 2026-07
-* SEGGER J-Link RTT Viewer: Version 9.64
-* GCC ARM Embedded Toolchain: Version 13.2.1.arm-13-7
+* Renesas Flexible Software Package (FSP): Version 6.7.0
+* E2 studio: Version 2026-10.1
+* SEGGER J-Link RTT Viewer: Version 9.96a
+* GCC ARM Embedded Toolchain: Version 15.3.1.arm-15-149
 * Terminal Console Application: Tera Term or a similar application (for boards that support J-Link OB VCOM)
 
 Refer to the software required section in [Example Project Usage Guide](https://github.com/renesas/ra-fsp-examples/blob/master/example_projects/Example%20Project%20Usage%20Guide.pdf)

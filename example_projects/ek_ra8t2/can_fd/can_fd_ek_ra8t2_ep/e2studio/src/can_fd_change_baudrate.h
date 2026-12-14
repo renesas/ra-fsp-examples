@@ -1,17 +1,28 @@
 /***********************************************************************************************************************
  * File Name    : can_fd_change_baudrate.h
- * Description  : Contains declarations of data structures and functions used in can_fd_change_baudrate.c.
+ * Description  : Contains macros, variables, data structures, and functions used in can_fd_change_baudrate.c.
  **********************************************************************************************************************/
 /***********************************************************************************************************************
-* Copyright (c) 2020 - 2026 Renesas Electronics Corporation and/or its affiliates
-*
-* SPDX-License-Identifier: BSD-3-Clause
-***********************************************************************************************************************/
+ * Copyright (c) 2020 - 2026 Renesas Electronics Corporation and/or its affiliates
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ **********************************************************************************************************************/
 
 #ifndef CAN_FD_CHANGE_BAUDRATE_H_
 #define CAN_FD_CHANGE_BAUDRATE_H_
 
 #include "can_fd_ep.h"
+
+/* Macros for baudrate values */
+#define KBPS_250_VAL                        (250000U)
+#define KBPS_500_VAL                        (500000U)
+#define MBPS_1_VAL                          (1000000U)
+#define MBPS_2_VAL                          (2000000U)
+#if defined (SUPPORT_MAX_DATA_RATE_5MBPS)
+#define MBPS_5_VAL                          (5000000U)
+#elif defined (SUPPORT_MAX_DATA_RATE_8MBPS)
+#define MBPS_8_VAL                          (8000000U)
+#endif /* SUPPORT_MAX_DATA_RATE */
 
 /* Macro for CANFD clock */
 #define CANFD_CLOCK                         (40000000U)
@@ -54,7 +65,21 @@
 #define DATA_BAUDRATE_DEFAULT               (MBPS_1_VAL)
 #define SAMPLE_POINT_DEFAULT                (75U)
 
-/* User defined function */
-void canfd_baudrate_set(void);
+/* Structure representing a CAN timing */
+typedef struct st_can_timing
+{
+    uint16_t sjw;
+    uint16_t phase_seg1;
+    uint16_t phase_seg2;
+    uint16_t prescaler;
+    uint32_t baudrate;
+} can_timing_t;
+
+/* External variable */
+extern canfd_extended_cfg_t g_canfd0_extended_cfg;
+
+/* Function declaration */
+fsp_err_t canfd_change_baudrate(uint32_t nominal_rate_req, uint32_t data_rate_req, uint16_t sample_pnt_req,
+                                can_timing_t * p_nominal_actual, can_timing_t * p_data_actual);
 
 #endif /* CAN_FD_CHANGE_BAUDRATE_H_ */

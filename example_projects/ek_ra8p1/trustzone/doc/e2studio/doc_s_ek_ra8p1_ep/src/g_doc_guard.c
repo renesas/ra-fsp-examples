@@ -3,10 +3,10 @@
  * Description  : Contains functions used in the EP.
  * ********************************************************************************************************************/
 /***********************************************************************************************************************
-* Copyright (c) 2020 - 2025 Renesas Electronics Corporation and/or its affiliates
-*
-* SPDX-License-Identifier: BSD-3-Clause
-***********************************************************************************************************************/
+ * Copyright (c) 2020 - 2026 Renesas Electronics Corporation and/or its affiliates
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ **********************************************************************************************************************/
 
 #include "guard.h"
 
@@ -33,7 +33,7 @@ BSP_CMSE_NONSECURE_ENTRY fsp_err_t g_doc_read_guard(doc_ctrl_t *const p_api_ctrl
 {
     /* Verify all pointers are in non-secure memory */
     uint32_t *p_result_checked = cmse_check_address_range((void*) p_result, sizeof(uint32_t), CMSE_AU_NONSECURE);
-    FSP_ASSERT (p_result_checked != NULL);
+    FSP_ASSERT(p_result_checked != NULL);
 
     /* TODO: add your own security checks here */
 
@@ -52,14 +52,16 @@ BSP_CMSE_NONSECURE_ENTRY fsp_err_t g_doc_write_guard(doc_ctrl_t *const p_api_ctr
 }
 
 BSP_CMSE_NONSECURE_ENTRY fsp_err_t g_doc_callback_set_guard(doc_ctrl_t *const p_api_ctrl,
-        void(*p_callback)(doc_callback_args_t*), void *const p_context, doc_callback_args_t *const p_callback_memory)
+                                                            void (*p_callback)(doc_callback_args_t*),
+                                                            void *const p_context,
+                                                            doc_callback_args_t *const p_callback_memory)
 {
     /* Verify all pointers are in non-secure memory */
-    void(*p_callback_checked)(
-            doc_callback_args_t*) = (void(*)(doc_callback_args_t *)) cmse_check_address_range((void *) p_callback,\
-                                    sizeof(void *), CMSE_AU_NONSECURE);
+    void (*p_callback_checked)(doc_callback_args_t *) = (void(*)(doc_callback_args_t *))
+                                                        cmse_check_address_range((void *) p_callback, sizeof(void *),
+                                                                                 CMSE_AU_NONSECURE);
     FSP_ASSERT(p_callback_checked != NULL);
-    doc_callback_args_t *const p_callback_memory_checked = cmse_check_pointed_object(p_callback_memory,\
+    doc_callback_args_t *const p_callback_memory_checked = cmse_check_pointed_object(p_callback_memory,
                                                                                      CMSE_AU_NONSECURE);
     FSP_ASSERT(p_callback_memory_checked != NULL);
 

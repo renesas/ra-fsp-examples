@@ -2,25 +2,49 @@
 # Use CMakeLists.txt to override the settings in this file 
 
 if (NOT IDE_SUPPORTS_PRE_POST_BUILD_ACTIONS)
-
 # Pre-build step: run RASC to generate project content if configuration.xml is changed
-	message("Running RASC for generating project ${PROJECT_NAME} content since modification is detected in configuration.xml:")
-	string(TIMESTAMP START_TIME "%s")
-	execute_process(
-		COMMAND_ECHO STDOUT
-		COMMAND
-			${RASC_EXE_PATH} -nosplash --launcher.suppressErrors --generate --devicefamily ra --compiler LLVMARM --toolchainversion ${CMAKE_C_COMPILER_VERSION} --buildconfiguration ${CMAKE_BUILD_TYPE} ${CMAKE_CURRENT_SOURCE_DIR}/configuration.xml
-		ERROR_FILE  ${CMAKE_CURRENT_BINARY_DIR}/rasc_conf_cmd_err.txt
-		RESULT_VARIABLE resultVar
-		TIMEOUT 600
+
+	set_property(DIRECTORY APPEND PROPERTY
+		ADDITIONAL_CLEAN_FILES
+		"${CMAKE_CURRENT_BINARY_DIR}/rasc_timestamp.txt"
 	)
-	string(TIMESTAMP END_TIME "%s")
-	math(EXPR ELAPSED "${END_TIME} -  ${START_TIME}")
-	message("RASC content generation took:  ${ELAPSED} seconds")
-	if(resultVar AND NOT resultVar EQUAL 0)
-		message(FATAL_ERROR "RASC Execution is failed: ${resultVar}, check rasc_conf_cmd_err.txt")
+    if (EXISTS "${CMAKE_CURRENT_BINARY_DIR}/rasc_timestamp.txt" )
+		file(TIMESTAMP "${CMAKE_CURRENT_BINARY_DIR}/rasc_timestamp.txt" TS_LAST_CG "%s" UTC)
+		file(TIMESTAMP "${CMAKE_CURRENT_SOURCE_DIR}/configuration.xml" TS_CONFIG "%s" UTC)
+		message(STATUS "Configuration.xml timestamp  : ${TS_CONFIG}")
+    	message(STATUS "Content generation timestamp : ${TS_LAST_CG}")
+	else()
+		SET(TS_LAST_CG "0")
+		SET(TS_CONFIG "1")
 	endif()
 
+    if (TS_CONFIG LESS TS_LAST_CG)
+        message(STATUS "Skipping content generation since configuration.xml is not updated since the last content generation")
+	else()
+		message("Running RASC for generating project ${PROJECT_NAME} content since modification is detected in configuration.xml:")
+
+        if (EXISTS "${CMAKE_CURRENT_BINARY_DIR}/rasc_timestamp.txt")
+           file(REMOVE "${CMAKE_CURRENT_BINARY_DIR}/rasc_timestamp.txt")
+        endif()
+
+		string(TIMESTAMP START_TIME "%s")
+		execute_process(
+			COMMAND_ECHO STDOUT
+			COMMAND
+				${RASC_EXE_PATH} -nosplash --launcher.suppressErrors --generate --devicefamily ra --compiler LLVMARM --toolchainversion ${CMAKE_C_COMPILER_VERSION} --buildconfiguration ${CMAKE_BUILD_TYPE} ${CMAKE_CURRENT_SOURCE_DIR}/configuration.xml
+			ERROR_FILE  ${CMAKE_CURRENT_BINARY_DIR}/rasc_conf_cmd_err.txt
+			RESULT_VARIABLE resultVar
+			TIMEOUT 600
+		)
+		string(TIMESTAMP END_TIME "%s")
+		math(EXPR ELAPSED "${END_TIME} -  ${START_TIME}")
+		message("RASC content generation took:  ${ELAPSED} seconds")
+		if (resultVar AND NOT resultVar EQUAL 0)
+			message(FATAL_ERROR "RASC Execution is failed: ${resultVar}, check rasc_conf_cmd_err.txt")
+		else()
+			file(TOUCH "${CMAKE_CURRENT_BINARY_DIR}/rasc_timestamp.txt")
+		endif()
+	endif()
 endif()
 
 #source directories
@@ -55,14 +79,6 @@ list(REMOVE_ITEM Source_Files ${EXCLUDED_SOURCE_FILES})
 
 
 file(GLOB_RECURSE Companion_Source_Files
-    ${CMAKE_CURRENT_SOURCE_DIR}/ra/aws/*.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/ra/aws/*.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/ra/aws/*.cc
-    ${CMAKE_CURRENT_SOURCE_DIR}/ra/aws/*.cxx
-    ${CMAKE_CURRENT_SOURCE_DIR}/ra/aws/*.S
-    ${CMAKE_CURRENT_SOURCE_DIR}/ra/aws/*.asm
-    ${CMAKE_CURRENT_SOURCE_DIR}/ra/aws/*.sx
-    ${CMAKE_CURRENT_SOURCE_DIR}/ra/aws/*.msa
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/arm/*.c
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/arm/*.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/arm/*.cc
@@ -70,7 +86,15 @@ file(GLOB_RECURSE Companion_Source_Files
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/arm/*.S
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/arm/*.asm
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/arm/*.sx
-    ${CMAKE_CURRENT_SOURCE_DIR}/ra/arm/*.msa)
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/arm/*.msa
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/aws/*.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/aws/*.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/aws/*.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/aws/*.cxx
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/aws/*.S
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/aws/*.asm
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/aws/*.sx
+    ${CMAKE_CURRENT_SOURCE_DIR}/ra/aws/*.msa)
 # Exclude files from source build
 list(REMOVE_ITEM Source_Files ${EXCLUDED_SOURCE_FILES})
 
@@ -82,12 +106,21 @@ add_executable(${PROJECT_NAME}.elf ${ALL_FILES})
 
 
 
-target_compile_options(${PROJECT_NAME}.elf
-                       PRIVATE
-                       $<$<CONFIG:Debug>:${RASC_DEBUG_FLAGS}>
-                       $<$<CONFIG:Release>:${RASC_RELEASE_FLAGS}>
-                       $<$<CONFIG:MinSizeRel>:${RASC_MIN_SIZE_RELEASE_FLAGS}>
-                       $<$<CONFIG:RelWithDebInfo>:${RASC_RELEASE_WITH_DEBUG_INFO}>)
+
+set(CMAKE_ASM_FLAGS_DEBUG "${RASC_ASM_DEBUG_FLAGS}")
+set(CMAKE_ASM_FLAGS_MINSIZEREL "${RASC_ASM_MIN_SIZE_RELEASE_FLAGS}")
+set(CMAKE_ASM_FLAGS_RELEASE "${RASC_ASM_RELEASE_FLAGS}")
+set(CMAKE_ASM_FLAGS_RELWITHDEBINFO "${RASC_ASM_RELEASE_WITH_DEBUG_INFO}")
+
+set(CMAKE_C_FLAGS_DEBUG "${RASC_C_DEBUG_FLAGS}")
+set(CMAKE_C_FLAGS_MINSIZEREL "${RASC_C_MIN_SIZE_RELEASE_FLAGS}")
+set(CMAKE_C_FLAGS_RELEASE "${RASC_C_RELEASE_FLAGS}")
+set(CMAKE_C_FLAGS_RELWITHDEBINFO "${RASC_C_RELEASE_WITH_DEBUG_INFO}")
+
+set(CMAKE_CXX_FLAGS_DEBUG "${RASC_CXX_DEBUG_FLAGS}")
+set(CMAKE_CXX_FLAGS_MINSIZEREL "${RASC_CXX_MIN_SIZE_RELEASE_FLAGS}")
+set(CMAKE_CXX_FLAGS_RELEASE "${RASC_CXX_RELEASE_FLAGS}")
+set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "${RASC_CXX_RELEASE_WITH_DEBUG_INFO}")
 
 target_compile_options(${PROJECT_NAME}.elf PRIVATE $<$<COMPILE_LANGUAGE:ASM>:${RASC_CMAKE_ASM_FLAGS}>)
 target_compile_options(${PROJECT_NAME}.elf PRIVATE $<$<COMPILE_LANGUAGE:C>:${RASC_CMAKE_C_FLAGS}>)
@@ -112,12 +145,12 @@ target_include_directories(${PROJECT_NAME}.elf
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/rm_freertos_port
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/aws/FreeRTOS/FreeRTOS/Source/include
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/arm/CMSIS_6/CMSIS/Core/Include
-    ${CMAKE_CURRENT_SOURCE_DIR}/.
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_usb_basic/src/driver/inc
     ${CMAKE_CURRENT_SOURCE_DIR}/ra/fsp/src/r_usb_hcdc/src/inc
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_BINARY_DIR}/
 )
+
 
 #target_link_directories is for gcc/llvm toolchain, is not suitalbe for ccrh toolchain
 target_link_directories(${PROJECT_NAME}.elf
@@ -149,10 +182,10 @@ add_custom_command(
     COMMENT "Creating Intel Hex file in ${PROJECT_BINARY_DIR}"
 )
 
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/configuration.xml)
+
 if (NOT IDE_SUPPORTS_PRE_POST_BUILD_ACTIONS)
 
-
-	set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/configuration.xml)
 
 	if (NOT RASC_GEN_BUNDLE_CMD)
 		set(RASC_GEN_BUNDLE_CMD --gensmartbundle)

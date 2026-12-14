@@ -86,11 +86,11 @@ for general information on example projects.
     * After completing board-specific hardware connections, connect the RA board's USB debug ports to the host PC using the appropriate USB cables.
 
 ### Software Requirements
-* Renesas Flexible Software Package (FSP): Version 6.6.0
-* e2 studio: Version 2026-07
-* SEGGER J-Link RTT Viewer: Version 9.64
+* Renesas Flexible Software Package (FSP): Version 6.7.0
+* e2 studio: Version 2026-10.1
+* SEGGER J-Link RTT Viewer: Version 9.96a
 * LLVM Embedded Toolchain for ARM: Version 22.1.0
-* GCC ARM Embedded Toolchain: Version 13.2.1.arm-13-7
+* GCC ARM Embedded Toolchain: Version 15.3.1.arm-15-149
 * Terminal Console Application: Tera Term or a similar application
 
 **Note:** Refer to the [FSP version requirements](https://github.com/renesas/ra-fsp-examples/blob/master/example_projects/version_info_table.md) table per IDE to correctly download the needed [FSP release](https://github.com/renesas/fsp/releases).

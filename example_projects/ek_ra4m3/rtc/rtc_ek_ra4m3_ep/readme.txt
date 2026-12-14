@@ -16,7 +16,7 @@ NOTE:
    3. Operation is not guaranteed for any user input value other than integer,char(i.e. float, special char) through RTT.﻿
 1) Segger RTT block address may be needed to download and observe EP operation using a hex file with RTT-Viewer.
    RTT Block address for hex file committed in repository are as follows:
-   a. e2studio: 0x200008b8
+   a. e2studio: 0x200008bc
    b. Keil:	0x20000840
    c. IAR: 0x2000092c
  

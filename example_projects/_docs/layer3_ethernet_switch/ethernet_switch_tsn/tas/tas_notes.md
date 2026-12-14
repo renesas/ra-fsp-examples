@@ -105,8 +105,8 @@ Detailed **Hardware Configuration** of each board is described in the
 [Board-Specific Guide](#supported-boards).
 
 ### Software Requirements
-* Renesas Flexible Software Package (FSP): Version 6.6.0
-* e2 studio: Version 2026-07
+* Renesas Flexible Software Package (FSP): Version 6.7.0
+* e2 studio: Version 2026-10.1
 * LLVM Embedded Toolchain for ARM: Version 22.1.0
 * Terminal Console Application: Tera Term or a similar application
 * When Use Case 1 is selected: Python 3.x, [Scapy](https://scapy.net/), and [Npcap](https://npcap.com/)
@@ -123,6 +123,7 @@ table per IDE to correctly download the needed [FSP release](https://github.com/
 4. Open a serial terminal application (e.g. Tera Term) on the host PC and connect to the COM port
    provided by the board's UART console. The configuration parameters of the serial port are as
    follows:
+    * Baud rate: 115200 bit/s
     * Data: 8 bit
     * Parity: none
     * Stop bits: 1 bit
