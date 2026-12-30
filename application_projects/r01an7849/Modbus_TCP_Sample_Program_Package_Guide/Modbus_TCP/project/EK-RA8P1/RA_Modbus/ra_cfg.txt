@@ -959,7 +959,7 @@ FSP Configuration
     ARP Request Retransmissions: 5
     Maximum time before ARP table entry becomes stale: 150
     Use string for IP Address: Enable 
-    Total number of available network buffers: 30
+    Total number of available network buffers: 32
     Set the maximum number of events: ipconfigNUM_NETWORK_BUFFER_DESCRIPTORS + 5
     Enable FreeRTOS_sendto() without calling Bind: Disable
     TTL values for UDP packets: 128
@@ -994,6 +994,7 @@ FSP Configuration
   Module "Ethernet MAC (r_rmac)"
     Parameter Checking: Default (BSP)
     Read Buffer Size Checking: Disabled
+    TAS Based Frame Transmission: Disabled
     
   Module "Switch (r_layer3_switch)"
     Parameter Checking: Default (BSP)
@@ -1139,17 +1140,17 @@ FSP Configuration
               Buffers: Padding offset: 0
               Filters: Broadcast filter: 0
               General: MAC address: 00:11:22:33:44:55
-              Buffers: TX queue length: 3
-              Buffers: RX queue length: 3
-              Buffers: TX queue num: 2
-              Buffers: RX queue num: 2
-              Buffers: Number of TX buffer: 12
-              Buffers: Number of RX buffer: 12
+              Buffers: TX queue length: 5
+              Buffers: RX queue length: 5
+              Buffers: TX queue num: 1
+              Buffers: RX queue num: 1
+              Buffers: Number of TX buffer: 5
+              Buffers: Number of RX buffer: 10
               Buffers: Buffer size: 1514
               Interrupts: Magic packet interrupt priority: Disabled
               Interrupts: Callback: vEtherISRCallback
               Buffers: Allocate RX buffer: Enable
-              Buffers: Number of node num: 24
+              Buffers: Number of node num: 15
               Timestamp: TS queue length: 8
               Forwarding: Transmission descriptor format: Transmission direct descriptor
               Forwarding: Port based forwarding for reception: Disabled
@@ -1241,7 +1242,7 @@ FSP Configuration
                   Flow Control: Disable
                   Management frame format: Clause 22 frame format
                   MDC clock rate (Hz): 2500000
-                  MDIO hold timing adjustment: 0
+                  MDIO hold timing adjustment: 7
                   MDIO capture timing adjustment: 0
                   Frame preemption: Disable
                   Verify frame interval: 10
