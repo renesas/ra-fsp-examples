@@ -82,16 +82,16 @@
                 <option>
                     <name>GRuntimeLibSelect</name>
                     <version>0</version>
-                    <state>1</state>
+                    <state>2</state>
                 </option>
                 <option>
                     <name>GRuntimeLibSelectSlave</name>
                     <version>0</version>
-                    <state>1</state>
+                    <state>2</state>
                 </option>
                 <option>
                     <name>RTDescription</name>
-                    <state>A compact configuration of the C/C++14 runtime library. No locale interface, C locale, no file descriptor support, no multibytes in printf and scanf, and no hex floats in strtod.</state>
+                    <state>A complete configuration of the C/C++14 runtime library. Full locale interface, C locale, file descriptor support, multibytes in printf and scanf, and hex floats in strtod.</state>
                 </option>
                 <option>
                     <name>OGProductVersion</name>
@@ -99,7 +99,7 @@
                 </option>
                 <option>
                     <name>OGLastSavedByProductVersion</name>
-                    <state>9.70.2.18199</state>
+                    <state>9.70.4.21192</state>
                 </option>
                 <option>
                     <name>OGChipSelectEditMenu</name>
@@ -123,7 +123,7 @@
                 </option>
                 <option>
                     <name>RTConfigPath2</name>
-                    <state>$TOOLKIT_DIR$\inc\c\DLib_Config_Normal.h</state>
+                    <state>$TOOLKIT_DIR$\inc\c\DLib_Config_Full.h</state>
                 </option>
                 <option>
                     <name>GBECoreSlave</name>
@@ -1057,7 +1057,7 @@
                 </option>
                 <option>
                     <name>IlinkTrustzoneImportLibraryOut</name>
-                    <state>###Unitialized###</state>
+                    <state>spi_ek_ra8m2_ep_import_lib.o</state>
                 </option>
                 <option>
                     <name>OILinkExtraOption</name>
@@ -2329,6 +2329,9 @@
                 <name>$PROJ_DIR$\ra_cfg\fsp_cfg\r_ioport_cfg.h</name>
             </file>
             <file>
+                <name>$PROJ_DIR$\ra_cfg\fsp_cfg\r_sci_b_uart_cfg.h</name>
+            </file>
+            <file>
                 <name>$PROJ_DIR$\ra_cfg\fsp_cfg\r_spi_b_cfg.h</name>
             </file>
         </group>
@@ -2643,6 +2646,12 @@
                     <name>$PROJ_DIR$\ra\fsp\src\bsp\mcu\ra8m2\r_lpm_device_types.h</name>
                 </file>
                 <file>
+                    <name>$PROJ_DIR$\ra\fsp\src\r_sci_b_uart\r_sci_b_uart.c</name>
+                </file>
+                <file>
+                    <name>$PROJ_DIR$\ra\fsp\inc\instances\r_sci_b_uart.h</name>
+                </file>
+                <file>
                     <name>$PROJ_DIR$\ra\fsp\inc\api\r_spi_api.h</name>
                 </file>
                 <file>
@@ -2653,6 +2662,9 @@
                 </file>
                 <file>
                     <name>$PROJ_DIR$\ra\fsp\inc\api\r_transfer_api.h</name>
+                </file>
+                <file>
+                    <name>$PROJ_DIR$\ra\fsp\inc\api\r_uart_api.h</name>
                 </file>
                 <file>
                     <name>$PROJ_DIR$\ra\fsp\src\bsp\cmsis\Device\RENESAS\Include\renesas.h</name>
@@ -2701,31 +2713,31 @@
         <group>
             <name>Program Entry</name>
             <file>
-                <name>$PROJ_DIR$\src\common_utils.h</name>
-            </file>
-            <file>
                 <name>$PROJ_DIR$\src\hal_entry.c</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\src\hal_warmstart.c</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\src\SEGGER_RTT\SEGGER_RTT.c</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\src\SEGGER_RTT\SEGGER_RTT.h</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\src\SEGGER_RTT\SEGGER_RTT_Conf.h</name>
-            </file>
-            <file>
-                <name>$PROJ_DIR$\src\SEGGER_RTT\SEGGER_RTT_printf.c</name>
-            </file>
-            <file>
                 <name>$PROJ_DIR$\src\spi_ep.c</name>
             </file>
             <file>
                 <name>$PROJ_DIR$\src\spi_ep.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\src\spi_example_app.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\src\spi_example_app.h</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\src\console\syscalls_iar.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\src\console\uart_console.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\src\console\uart_console.h</name>
             </file>
         </group>
     </group>

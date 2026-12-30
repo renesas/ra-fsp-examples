@@ -234,6 +234,22 @@ static void usbx_pcdc_acm_operations(void)
         return;
     }
 
+    /* USB writes the display message on serial terminal */
+    status = ux_device_class_cdc_acm_write(p_cdc, (UCHAR *)WRITE_DATA, WRITE_DATA_LEN, &s_actual_length);
+    if (UX_SUCCESS != status)
+    {
+        if (!usbx_pcdc_transfer_interrupted(status))
+        {
+            PRINT_ERR_STR("ux_device_class_cdc_acm_write API failed");
+            ERROR_TRAP(status);
+        }
+        else
+        {
+            /* The USB device was detached */
+        }
+        return;
+    }
+
     /* Clear the buffer */
     memset(s_buf, RESET_VALUE, sizeof(s_buf));
 
@@ -259,23 +275,6 @@ static void usbx_pcdc_acm_operations(void)
 
     /* Write back the read data on to the serial terminal */
     status = ux_device_class_cdc_acm_write(p_cdc, s_buf, data_size, &s_actual_length);
-    if (UX_SUCCESS != status)
-    {
-        if (!usbx_pcdc_transfer_interrupted(status))
-        {
-            PRINT_ERR_STR("ux_device_class_cdc_acm_write API failed");
-            ERROR_TRAP(status);
-        }
-        else
-        {
-            /* The USB device was detached */
-        }
-
-        return;
-    }
-
-    /* USB writes the display message on serial terminal */
-    status = ux_device_class_cdc_acm_write(p_cdc, (UCHAR *)WRITE_DATA, WRITE_DATA_LEN, &s_actual_length);
     if (UX_SUCCESS != status)
     {
         if (!usbx_pcdc_transfer_interrupted(status))

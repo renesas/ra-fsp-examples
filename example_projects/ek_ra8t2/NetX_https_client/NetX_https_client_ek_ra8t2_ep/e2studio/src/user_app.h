@@ -30,7 +30,7 @@
 /* Adafruit IO user specific key. Needs to be changed by the user.*
  * Find it by logging into adafruit.io, under the section 'My Key'
  * Copy the key from 'Active Key', and paste here. */
-#define IO_KEY              "aio_fChB83n58AfEvGaog5X2uHLl84Dt"
+#define IO_KEY              "aio_rwaO509XSN0zTgLaAYModghmV5Vp"
 
 /* Adafruit IO Username. Needs to be changed by the user */
 /* Adafruit Server details to create and update, data as per GET, PUT, POST functions.

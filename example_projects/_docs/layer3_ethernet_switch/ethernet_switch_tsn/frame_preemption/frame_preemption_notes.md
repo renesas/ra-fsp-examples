@@ -41,6 +41,7 @@ Please refer to the [Example Project Usage Guide](https://github.com/renesas/ra-
 | #  | Board | MCU | J-Link OB VCOM | SEGGER_RTT Address | Board-Specific Guide |
 |----|-------|-----|----------------|--------------------|----------------------|
 | 1  | RA8T2-MCK | R7KA8T2LFECAC | ✅ | N/A | [RA8T2-MCK Guide](frame_preemption_board_specific_notes.md#ra8t2-mck) |
+| 2  | EK-RA8T2 | R7KA8T2LFECAC | ✅ | N/A | [EK-RA8T2 Guide](frame_preemption_board_specific_notes.md#ek-ra8t2) |
 
 </div><br>
 

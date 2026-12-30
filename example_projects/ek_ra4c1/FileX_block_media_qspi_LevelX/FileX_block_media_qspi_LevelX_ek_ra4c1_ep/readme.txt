@@ -4,46 +4,51 @@
 **********************************************************************************************************************/
 
 1. Project Overview:
-	The example project demonstrates the functionality of FileX middleware on blockmedia QSPI with LevelX using
-	onboard QSPI flash Macronix MX25L25645G. In this sample code, the project will perform various file operations
-	(Open, Close, Read, Write, Format, Erase), and add time stamp to the file, while creating or modifying it on
-	the QSPI flash. In summary, it showcases the FileX functionality using BlockMedia QSPI with LevelX driver on FSP.
-
-     	J-Link RTT Viewer is used as user Interface. System messages (Error and info messages) will be printed on
-	J-Link RTT Viewer during the execution of the project.
+	The example project demonstrates how to use FileX Block Media QSPI with LevelX on Renesas RA MCUs.
+	The project performs various file operations (open, close, read, write, format, and erase) and adds
+	timestamps to files on the QSPI flash, based on user input from the terminal. Status information and
+	error messages are displayed on the terminal.
 
 2. Hardware Requirements:
-	Supported RA boards: EK-RA4M2, EK-RA4M3, EK-RA6E2, EK-RA6M3, EK-RA6M4, EK-RA6M5, EK-RA4L1, EK-RA4C1
+	Supported RA boards: EK-RA4M2, EK-RA4M3, EK-RA6E2, EK-RA6M3, EK-RA6M4, EK-RA6M5, EK-RA4L1, EK-RA4C1.
 	1 x Renesas RA board.
-	1 x Type C USB cable for programming and debugging.
-	1 x Host Machine.
+	1 x USB cable for programming and debugging (USB cable type varies by board model).
+	1 x Host PC.
 
 3. Hardware Connections:
+	Connect the RA board USB debug port to the host PC using the appropriate USB cable for EP programming and
+	debugging.
+
      	For EK-RA6E2:
 		Connect jumper J35 pins.
+
 	For EK-RA4L1:
 		Connect jumper J15 pins.
 		E1 must be closed.
+
 	For EK-RA4C1:
 		The user must place jumper J6 on pins 2-3, J8 on pins 1-2, J9 on pins 2-3 and turn OFF SW4-4 to use
 		the on-board debug functionality.
 
 Note:
-1) EK-RA6E2 board uses onboard QSPI flash Adesto® AT25SF128A.
+1) EK-RA6E2 board uses the onboard Adesto AT25SF128A QSPI flash.
 
-2) Format the QSPI Flash before performing any operation.
+2) Format the QSPI flash before performing any operation.
 
-3) The EP writes 10k pre-defined data. The user can modify the size of data to be written through macro WRITE_ITEM_SIZE in application code.
+3) The example project writes 10 KB of predefined data. The user can modify the amount of data written
+   by changing the WRITE_ITEM_SIZE macro in the application code.
 
-4) Operation is not guaranteed for any user input value other than an integer, char (i.e. float, special char) through
-   J-Link RTT Viewer input.
+4) To view output logs on a serial terminal application (e.g., Tera Term), configure the settings as shown below:
+	a. To make sure the received data shows properly, the user needs to set:
+		[Setup] -> [Terminal...] -> [New-line] -> Select [Receive: CR] & [Transmit: CR].
 
-5) Segger RTT block address may be needed to download and observe EP operation using a hex file with RTT-Viewer.
-   RTT Block address for hex file committed in repository are as follows:
-   a. e2studio: 0x20000d24
-   b. Keil: 	Not Available 
-   c. IAR: 	Not Available
- 
-6) If an EP is modified, compiled, and downloaded please find the block address (for the variable in RAM called _SEGGER_RTT)
-   in .map file generated in the project folder (e2studio\Debug or e2studio\Release).
+	b. To echo back characters typed in Tera Term, the user needs to enable it through:
+		[Setup] -> [Terminal...] -> Check [Local echo].
 
+	c. The configuration parameters of the serial port on the serial terminal application:
+		Port: The port is provided by the J-Link On-Board.
+		Speed: 115200
+		Data: 8 bit
+		Parity: none
+		Stop bits: 1 bit
+		Flow control: none

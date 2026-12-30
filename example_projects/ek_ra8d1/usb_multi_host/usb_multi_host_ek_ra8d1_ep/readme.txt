@@ -20,10 +20,10 @@
    the serial terminal (UART) with J-Link OB VCOM for the terminal application. Note that the EP supports the serial terminal by default.
 
 2. Software Requirements:
-	Renesas Flexible Software Package (FSP): Version 6.6.0
-	e2 studio: Version 2026-07
-	SEGGER J-Link RTT Viewer: Version 9.64
-	GCC ARM Embedded Toolchain: Version 13.2.1.arm-13-7
+	Renesas Flexible Software Package (FSP): Version 6.7.0
+	e2 studio: Version 2026-10.1
+	SEGGER J-Link RTT Viewer: Version 9.96a
+	GCC ARM Embedded Toolchain: Version 15.3.1.arm-15-149
 	Terminal Console Application: Tera Term or a similar application 
    
 3. Hardware Requirements:

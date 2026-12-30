@@ -42,7 +42,8 @@ The UART menu selects a traffic source and PSFP option. In **Use Case 1 — port
 
 | # | Board | MCU | Board-Specific Guide |
 |---|-------|-----|----------------------|
-| 1 | MCK-RA8T2 | R7KA8T2LFECAC | [MCK-RA8T2 Guide](psfp_board_specific_notes.md#mck-ra8t2--board-specific-guide) |
+| 1 | MCK-RA8T2 | R7KA8T2LFECAC | [MCK-RA8T2 Guide](psfp_board_specific_notes.md#ra8t2-mck) |
+| 2 | EK-RA8T2 | R7KA8T2LFECAC | [EK-RA8T2 Guide](psfp_board_specific_notes.md#ek-ra8t2) |
 
 </div><br>
 
@@ -66,7 +67,7 @@ The UART menu selects a traffic source and PSFP option. In **Use Case 1 — port
 * For Use Case 1, connect Port 0 to the PC Ethernet interface that runs `psfp_example_win.py`. Keep the Port 0 sender interface separate from the Port 1 capture interface.
 
 ### Hardware Configuration
-* See [Hardware Configuration](psfp_board_specific_notes.md#hardware-configuration) in the board guide.
+* See [Switch Settings](psfp_board_specific_notes.md) in the board guide.
 
 ### Software Requirements
 * Renesas Flexible Software Package (FSP): Version 6.7.0

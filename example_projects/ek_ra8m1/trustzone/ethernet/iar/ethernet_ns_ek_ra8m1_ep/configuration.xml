@@ -192,7 +192,7 @@
       <property id="config.bsp.common.heap" value="0x2000"/>
       <property id="config.bsp.common.bootloader.xip_enable" value="config.bsp.common.bootloader.xip_enable.disabled"/>
       <property id="config.bsp.common.vcc" value="3300"/>
-      <property id="config.bsp.common.checking" value="config.bsp.common.checking.enabled"/>
+      <property id="config.bsp.common.checking" value="config.bsp.common.checking.disabled"/>
       <property id="config.bsp.common.assert" value="config.bsp.common.assert.none"/>
       <property id="config.bsp.common.soft_reset" value="config.bsp.common.soft_reset.disabled"/>
       <property id="config.bsp.common.main_osc_populated" value="config.bsp.common.main_osc_populated.enabled"/>
@@ -278,6 +278,10 @@
       <description>FreeRTOS - Memory Management - Heap 4</description>
       <originalPack>Amazon.FreeRTOS-Kernel.11.3.1+fsp.6.7.0.pack</originalPack>
     </component>
+    <component apiversion="" class="HAL Drivers" condition="" group="all" subgroup="r_sci_b_uart" variant="" vendor="Renesas" version="6.7.0">
+      <description>SCI UART</description>
+      <originalPack>Renesas.RA.6.7.0.pack</originalPack>
+    </component>
   </raComponentSelection>
   <raElcConfiguration/>
   <raIcuConfiguration/>
@@ -341,9 +345,37 @@
       <property id="module.driver.ether_phy_lsi.phy_lsi_address" value="5"/>
       <property id="module.driver.ether_phy_lsi.phy_lsi_type" value="module.driver.ether_phy_lsi.phy_lsi_type.kit_component"/>
     </module>
+    <module id="module.driver.uart_on_sci_b_uart.669548127">
+      <property id="module.driver.uart.name" value="g_uart_console"/>
+      <property id="module.driver.uart.channel" value="9"/>
+      <property id="module.driver.uart.data_bits" value="module.driver.uart.data_bits.data_bits_8"/>
+      <property id="module.driver.uart.parity" value="module.driver.uart.parity.parity_off"/>
+      <property id="module.driver.uart.stop_bits" value="module.driver.uart.stop_bits.stop_bits_1"/>
+      <property id="module.driver.uart.baud" value="115200"/>
+      <property id="module.driver.uart.baudrate_modulation" value="module.driver.uart.baudrate_modulation.disabled"/>
+      <property id="module.driver.uart.baudrate_max_err" value="5"/>
+      <property id="module.driver.uart.flow_control" value="module.driver.uart.flow_control.rts"/>
+      <property id="module.driver.uart.pin_control_port" value="module.driver.uart.pin_control_port.PORT_DISABLE"/>
+      <property id="module.driver.uart.pin_control_pin" value="module.driver.uart.pin_control_pin.PIN_DISABLE"/>
+      <property id="module.driver.uart.clk_src" value="module.driver.uart.clk_src.int_clk"/>
+      <property id="module.driver.uart.rx_edge_start" value="module.driver.uart.rx_edge_start.falling_edge"/>
+      <property id="module.driver.uart.noisecancel_en" value="module.driver.uart.noisecancel_en.disabled"/>
+      <property id="module.driver.uart.rx_fifo_trigger" value="module.driver.uart.rx_fifo_trigger.max"/>
+      <property id="module.driver.uart.rs485.de_enable" value="module.driver.uart.rs485.de_enable.disabled"/>
+      <property id="module.driver.uart.rs485.de_polarity" value="module.driver.uart.rs485.de_polarity.high"/>
+      <property id="module.driver.uart.rs485.de_assertion_time" value="1"/>
+      <property id="module.driver.uart.rs485.de_negation_time" value="1"/>
+      <property id="module.driver.uart.tei_synchronization_delay_cycles" value="0"/>
+      <property id="module.driver.uart.callback" value="uart_console_callback"/>
+      <property id="module.driver.uart.rxi_ipl" value="board.icu.common.irq.priority15"/>
+      <property id="module.driver.uart.txi_ipl" value="board.icu.common.irq.priority15"/>
+      <property id="module.driver.uart.tei_ipl" value="board.icu.common.irq.priority15"/>
+      <property id="module.driver.uart.eri_ipl" value="board.icu.common.irq.priority15"/>
+    </module>
     <context id="_hal.0">
       <stack module="module.driver.ioport_on_ioport.0"/>
       <stack module="module.middleware.rm_freertos_port.0"/>
+      <stack module="module.driver.uart_on_sci_b_uart.669548127"/>
     </context>
     <context id="rtos.awsfreertos.thread.0">
       <property id="_symbol" value="net_thread"/>
@@ -365,6 +397,12 @@
         </stack>
       </stack>
     </context>
+    <config id="config.driver.sci_b_uart">
+      <property id="config.driver.sci_b_uart.param_checking_enable" value="config.driver.sci_b_uart.param_checking_enable.bsp"/>
+      <property id="config.driver.sci_b_uart.fifo_support" value="config.driver.sci_b_uart.fifo_support.disabled"/>
+      <property id="config.driver.sci_b_uart.dtc_support" value="config.driver.sci_b_uart.dtc_support.disabled"/>
+      <property id="config.driver.sci_b_uart.flow_control" value="config.driver.sci_b_uart.flow_control.disabled"/>
+    </config>
     <config id="config.driver.ether">
       <property id="config.driver.ether.param_checking_enable" value="config.driver.ether.param_checking_enable.bsp"/>
       <property id="config.driver.ether.link_present" value="config.driver.ether.link_present.0"/>
@@ -504,6 +542,9 @@
       <property id="config.aws.freertosplus.freertosplus_tcp.ipconfigZERO_COPY_RX_DRIVER" value="config.aws.freertosplus.freertosplus_tcp.ipconfigZERO_COPY_RX_DRIVER.0"/>
       <property id="config.aws.freertosplus.freertosplus_tcp.ipconfigUSE_LINKED_RX_MESSAGES" value="config.aws.freertosplus.freertosplus_tcp.ipconfigUSE_LINKED_RX_MESSAGES.0"/>
     </config>
+    <config id="config.middleware.rm_freertos_plus_tcp">
+      <property id="config.middleware.rm_freertos_plus_tcp.zerocopy" value="config.middleware.rm_freertos_plus_tcp.zerocopy.disable"/>
+    </config>
   </raModuleConfiguration>
   <raPinConfiguration>
     <symbolicName propertyId="p000.symbolic_name" value="ENET_RMII_INT"/>
@@ -619,16 +660,6 @@
     <symbolicName propertyId="pb00.symbolic_name" value="I3C_SCL0_PULLUP"/>
     <symbolicName propertyId="pb01.symbolic_name" value="USBHS_VBUS"/>
     <pincfg active="true" name="RA8M1 EK" selected="true" symbol="g_bsp_pin_cfg">
-      <configSetting altId="adc0.an000.p004" configurationId="adc0.an000"/>
-      <configSetting altId="adc0.an001.p005" configurationId="adc0.an001"/>
-      <configSetting altId="adc0.an004.p007" configurationId="adc0.an004"/>
-      <configSetting altId="adc0.an007.p014" configurationId="adc0.an007"/>
-      <configSetting altId="adc0.mode.custom.free" configurationId="adc0.mode"/>
-      <configSetting altId="adc1.an102.p002" configurationId="adc1.an102"/>
-      <configSetting altId="adc1.an104.p003" configurationId="adc1.an104"/>
-      <configSetting altId="adc1.an105.p015" configurationId="adc1.an105"/>
-      <configSetting altId="adc1.an106.p011" configurationId="adc1.an106"/>
-      <configSetting altId="adc1.mode.custom.free" configurationId="adc1.mode"/>
       <configSetting altId="ether_rmii.et0_linksta.p403" configurationId="ether_rmii.et0_linksta"/>
       <configSetting altId="ether_rmii.et0_mdc.p401" configurationId="ether_rmii.et0_mdc"/>
       <configSetting altId="ether_rmii.et0_mdio.p402" configurationId="ether_rmii.et0_mdio"/>
@@ -642,79 +673,13 @@
       <configSetting altId="ether_rmii.rmii0_txd0.p700" configurationId="ether_rmii.rmii0_txd0"/>
       <configSetting altId="ether_rmii.rmii0_txd1.p406" configurationId="ether_rmii.rmii0_txd1"/>
       <configSetting altId="ether_rmii.rmii0_txd_en.p405" configurationId="ether_rmii.rmii0_txd_en"/>
-      <configSetting altId="iic1.mode.enabled.a" configurationId="iic1.mode"/>
-      <configSetting altId="iic1.scl1.p512" configurationId="iic1.scl1"/>
-      <configSetting altId="iic1.sda1.p511" configurationId="iic1.sda1"/>
-      <configSetting altId="irq12.irq12_dash_ds.p008" configurationId="irq12.irq12_dash_ds"/>
-      <configSetting altId="irq12.mode.custom.free" configurationId="irq12.mode"/>
-      <configSetting altId="irq13.irq13_dash_ds.p009" configurationId="irq13.irq13_dash_ds"/>
-      <configSetting altId="irq13.mode.custom.free" configurationId="irq13.mode"/>
       <configSetting altId="irq9.mode.custom.free" configurationId="irq9.mode"/>
       <configSetting altId="jtag_fslash_swd.mode.jtag.free" configurationId="jtag_fslash_swd.mode"/>
-      <configSetting altId="ospi.mode.custom.free" configurationId="ospi.mode"/>
-      <configSetting altId="ospi.om_cs1.p104" configurationId="ospi.om_cs1"/>
-      <configSetting altId="ospi.om_dqs.p801" configurationId="ospi.om_dqs"/>
-      <configSetting altId="ospi.om_ecsint1.p105" configurationId="ospi.om_ecsint1"/>
-      <configSetting altId="ospi.om_reset.p106" configurationId="ospi.om_reset"/>
-      <configSetting altId="ospi.om_sclk.p808" configurationId="ospi.om_sclk"/>
-      <configSetting altId="ospi.om_sio0.p100" configurationId="ospi.om_sio0"/>
-      <configSetting altId="ospi.om_sio1.p803" configurationId="ospi.om_sio1"/>
-      <configSetting altId="ospi.om_sio2.p103" configurationId="ospi.om_sio2"/>
-      <configSetting altId="ospi.om_sio3.p101" configurationId="ospi.om_sio3"/>
-      <configSetting altId="ospi.om_sio4.p102" configurationId="ospi.om_sio4"/>
-      <configSetting altId="ospi.om_sio5.p800" configurationId="ospi.om_sio5"/>
-      <configSetting altId="ospi.om_sio6.p802" configurationId="ospi.om_sio6"/>
-      <configSetting altId="ospi.om_sio7.p804" configurationId="ospi.om_sio7"/>
-      <configSetting altId="p000.input" configurationId="p000"/>
-      <configSetting altId="p000.gpio_mode.gpio_mode_in" configurationId="p000.gpio_mode"/>
-      <configSetting altId="p002.adc1.an102" configurationId="p002"/>
-      <configSetting altId="p002.gpio_mode.gpio_mode_an" configurationId="p002.gpio_mode"/>
-      <configSetting altId="p003.adc1.an104" configurationId="p003"/>
-      <configSetting altId="p003.gpio_mode.gpio_mode_an" configurationId="p003.gpio_mode"/>
-      <configSetting altId="p004.adc0.an000" configurationId="p004"/>
-      <configSetting altId="p004.gpio_mode.gpio_mode_an" configurationId="p004.gpio_mode"/>
-      <configSetting altId="p005.adc0.an001" configurationId="p005"/>
-      <configSetting altId="p005.gpio_mode.gpio_mode_an" configurationId="p005.gpio_mode"/>
-      <configSetting altId="p007.adc0.an004" configurationId="p007"/>
-      <configSetting altId="p007.gpio_mode.gpio_mode_an" configurationId="p007.gpio_mode"/>
-      <configSetting altId="p008.irq12.irq12_dash_ds" configurationId="p008"/>
-      <configSetting altId="p008.gpio_irq.gpio_irq_enabled" configurationId="p008.gpio_irq"/>
-      <configSetting altId="p008.gpio_mode.gpio_mode_irq" configurationId="p008.gpio_mode"/>
-      <configSetting altId="p009.irq13.irq13_dash_ds" configurationId="p009"/>
-      <configSetting altId="p009.gpio_irq.gpio_irq_enabled" configurationId="p009.gpio_irq"/>
-      <configSetting altId="p009.gpio_mode.gpio_mode_irq" configurationId="p009.gpio_mode"/>
-      <configSetting altId="p011.adc1.an106" configurationId="p011"/>
-      <configSetting altId="p011.gpio_mode.gpio_mode_an" configurationId="p011.gpio_mode"/>
-      <configSetting altId="p014.adc0.an007" configurationId="p014"/>
-      <configSetting altId="p014.gpio_mode.gpio_mode_an" configurationId="p014.gpio_mode"/>
-      <configSetting altId="p015.adc1.an105" configurationId="p015"/>
-      <configSetting altId="p015.gpio_mode.gpio_mode_an" configurationId="p015.gpio_mode"/>
-      <configSetting altId="p100.ospi.om_sio0" configurationId="p100"/>
-      <configSetting altId="p100.gpio_speed.gpio_speed_hh" configurationId="p100.gpio_drivecapacity"/>
-      <configSetting altId="p100.gpio_mode.gpio_mode_peripheral" configurationId="p100.gpio_mode"/>
-      <configSetting altId="p101.ospi.om_sio3" configurationId="p101"/>
-      <configSetting altId="p101.gpio_speed.gpio_speed_hh" configurationId="p101.gpio_drivecapacity"/>
-      <configSetting altId="p101.gpio_mode.gpio_mode_peripheral" configurationId="p101.gpio_mode"/>
-      <configSetting altId="p102.ospi.om_sio4" configurationId="p102"/>
-      <configSetting altId="p102.gpio_speed.gpio_speed_hh" configurationId="p102.gpio_drivecapacity"/>
-      <configSetting altId="p102.gpio_mode.gpio_mode_peripheral" configurationId="p102.gpio_mode"/>
-      <configSetting altId="p103.ospi.om_sio2" configurationId="p103"/>
-      <configSetting altId="p103.gpio_speed.gpio_speed_hh" configurationId="p103.gpio_drivecapacity"/>
-      <configSetting altId="p103.gpio_mode.gpio_mode_peripheral" configurationId="p103.gpio_mode"/>
-      <configSetting altId="p104.ospi.om_cs1" configurationId="p104"/>
-      <configSetting altId="p104.gpio_speed.gpio_speed_h" configurationId="p104.gpio_drivecapacity"/>
-      <configSetting altId="p104.gpio_mode.gpio_mode_peripheral" configurationId="p104.gpio_mode"/>
-      <configSetting altId="p105.ospi.om_ecsint1" configurationId="p105"/>
-      <configSetting altId="p105.gpio_mode.gpio_mode_peripheral" configurationId="p105.gpio_mode"/>
-      <configSetting altId="p106.ospi.om_reset" configurationId="p106"/>
-      <configSetting altId="p106.gpio_mode.gpio_mode_peripheral" configurationId="p106.gpio_mode"/>
-      <configSetting altId="p107.output.low" configurationId="p107"/>
-      <configSetting altId="p107.gpio_mode.gpio_mode_out.low" configurationId="p107.gpio_mode"/>
       <configSetting altId="p401.ether_rmii.et0_mdc" configurationId="p401"/>
-      <configSetting altId="p401.gpio_speed.gpio_speed_h" configurationId="p401.gpio_drivecapacity"/>
+      <configSetting altId="p401.gpio_speed.gpio_speed_m" configurationId="p401.gpio_drivecapacity"/>
       <configSetting altId="p401.gpio_mode.gpio_mode_peripheral" configurationId="p401.gpio_mode"/>
       <configSetting altId="p402.ether_rmii.et0_mdio" configurationId="p402"/>
-      <configSetting altId="p402.gpio_speed.gpio_speed_h" configurationId="p402.gpio_drivecapacity"/>
+      <configSetting altId="p402.gpio_speed.gpio_speed_m" configurationId="p402.gpio_drivecapacity"/>
       <configSetting altId="p402.gpio_mode.gpio_mode_peripheral" configurationId="p402.gpio_mode"/>
       <configSetting altId="p403.ether_rmii.et0_linksta" configurationId="p403"/>
       <configSetting altId="p403.gpio_speed.gpio_speed_h" configurationId="p403.gpio_drivecapacity"/>
@@ -728,38 +693,6 @@
       <configSetting altId="p406.ether_rmii.rmii0_txd1" configurationId="p406"/>
       <configSetting altId="p406.gpio_speed.gpio_speed_h" configurationId="p406.gpio_drivecapacity"/>
       <configSetting altId="p406.gpio_mode.gpio_mode_peripheral" configurationId="p406.gpio_mode"/>
-      <configSetting altId="p407.usbfs.usb_vbus" configurationId="p407"/>
-      <configSetting altId="p407.gpio_mode.gpio_mode_peripheral" configurationId="p407.gpio_mode"/>
-      <configSetting altId="p408.usbhs.usbhs_vbusen" configurationId="p408"/>
-      <configSetting altId="p408.gpio_mode.gpio_mode_peripheral" configurationId="p408.gpio_mode"/>
-      <configSetting altId="p409.usbhs.usbhs_ovrcura" configurationId="p409"/>
-      <configSetting altId="p409.gpio_mode.gpio_mode_peripheral" configurationId="p409.gpio_mode"/>
-      <configSetting altId="p410.spi1.miso1" configurationId="p410"/>
-      <configSetting altId="p410.gpio_speed.gpio_speed_h" configurationId="p410.gpio_drivecapacity"/>
-      <configSetting altId="p410.gpio_mode.gpio_mode_peripheral" configurationId="p410.gpio_mode"/>
-      <configSetting altId="p411.spi1.mosi1" configurationId="p411"/>
-      <configSetting altId="p411.gpio_speed.gpio_speed_h" configurationId="p411.gpio_drivecapacity"/>
-      <configSetting altId="p411.gpio_mode.gpio_mode_peripheral" configurationId="p411.gpio_mode"/>
-      <configSetting altId="p412.spi1.rspck1" configurationId="p412"/>
-      <configSetting altId="p412.gpio_speed.gpio_speed_h" configurationId="p412.gpio_drivecapacity"/>
-      <configSetting altId="p412.gpio_mode.gpio_mode_peripheral" configurationId="p412.gpio_mode"/>
-      <configSetting altId="p413.spi1.sslb0" configurationId="p413"/>
-      <configSetting altId="p413.gpio_speed.gpio_speed_h" configurationId="p413.gpio_drivecapacity"/>
-      <configSetting altId="p413.gpio_mode.gpio_mode_peripheral" configurationId="p413.gpio_mode"/>
-      <configSetting altId="p414.output.low" configurationId="p414"/>
-      <configSetting altId="p414.gpio_mode.gpio_mode_out.low" configurationId="p414.gpio_mode"/>
-      <configSetting altId="p500.usbfs.usb_vbusen" configurationId="p500"/>
-      <configSetting altId="p500.gpio_mode.gpio_mode_peripheral" configurationId="p500.gpio_mode"/>
-      <configSetting altId="p501.usbfs.usb_ovrcura" configurationId="p501"/>
-      <configSetting altId="p501.gpio_mode.gpio_mode_peripheral" configurationId="p501.gpio_mode"/>
-      <configSetting altId="p511.iic1.sda1" configurationId="p511"/>
-      <configSetting altId="p511.gpio_speed.gpio_speed_m" configurationId="p511.gpio_drivecapacity"/>
-      <configSetting altId="p511.gpio_mode.gpio_mode_peripheral" configurationId="p511.gpio_mode"/>
-      <configSetting altId="p512.iic1.scl1" configurationId="p512"/>
-      <configSetting altId="p512.gpio_speed.gpio_speed_m" configurationId="p512.gpio_drivecapacity"/>
-      <configSetting altId="p512.gpio_mode.gpio_mode_peripheral" configurationId="p512.gpio_mode"/>
-      <configSetting altId="p600.output.low" configurationId="p600"/>
-      <configSetting altId="p600.gpio_mode.gpio_mode_out.low" configurationId="p600.gpio_mode"/>
       <configSetting altId="p700.ether_rmii.rmii0_txd0" configurationId="p700"/>
       <configSetting altId="p700.gpio_speed.gpio_speed_h" configurationId="p700.gpio_drivecapacity"/>
       <configSetting altId="p700.gpio_mode.gpio_mode_peripheral" configurationId="p700.gpio_mode"/>
@@ -778,80 +711,19 @@
       <configSetting altId="p705.ether_rmii.rmii0_crs_dv" configurationId="p705"/>
       <configSetting altId="p705.gpio_speed.gpio_speed_h" configurationId="p705.gpio_drivecapacity"/>
       <configSetting altId="p705.gpio_mode.gpio_mode_peripheral" configurationId="p705.gpio_mode"/>
-      <configSetting altId="p800.ospi.om_sio5" configurationId="p800"/>
-      <configSetting altId="p800.gpio_speed.gpio_speed_hh" configurationId="p800.gpio_drivecapacity"/>
-      <configSetting altId="p800.gpio_mode.gpio_mode_peripheral" configurationId="p800.gpio_mode"/>
-      <configSetting altId="p801.ospi.om_dqs" configurationId="p801"/>
-      <configSetting altId="p801.gpio_speed.gpio_speed_hh" configurationId="p801.gpio_drivecapacity"/>
-      <configSetting altId="p801.gpio_mode.gpio_mode_peripheral" configurationId="p801.gpio_mode"/>
-      <configSetting altId="p802.ospi.om_sio6" configurationId="p802"/>
-      <configSetting altId="p802.gpio_speed.gpio_speed_hh" configurationId="p802.gpio_drivecapacity"/>
-      <configSetting altId="p802.gpio_mode.gpio_mode_peripheral" configurationId="p802.gpio_mode"/>
-      <configSetting altId="p803.ospi.om_sio1" configurationId="p803"/>
-      <configSetting altId="p803.gpio_speed.gpio_speed_hh" configurationId="p803.gpio_drivecapacity"/>
-      <configSetting altId="p803.gpio_mode.gpio_mode_peripheral" configurationId="p803.gpio_mode"/>
-      <configSetting altId="p804.ospi.om_sio7" configurationId="p804"/>
-      <configSetting altId="p804.gpio_speed.gpio_speed_hh" configurationId="p804.gpio_drivecapacity"/>
-      <configSetting altId="p804.gpio_mode.gpio_mode_peripheral" configurationId="p804.gpio_mode"/>
-      <configSetting altId="p808.ospi.om_sclk" configurationId="p808"/>
-      <configSetting altId="p808.gpio_speed.gpio_speed_hh" configurationId="p808.gpio_drivecapacity"/>
-      <configSetting altId="p808.gpio_mode.gpio_mode_peripheral" configurationId="p808.gpio_mode"/>
-      <configSetting altId="p809.output.low" configurationId="p809"/>
-      <configSetting altId="p809.gpio_mode.gpio_mode_out.low" configurationId="p809.gpio_mode"/>
-      <configSetting altId="p814.usbfs.usb_dp" configurationId="p814"/>
-      <configSetting altId="p814.gpio_mode.gpio_mode_peripheral" configurationId="p814.gpio_mode"/>
-      <configSetting altId="p815.usbfs.usb_dm" configurationId="p815"/>
-      <configSetting altId="p815.gpio_mode.gpio_mode_peripheral" configurationId="p815.gpio_mode"/>
-      <configSetting altId="pa02.sci2.rxd2" configurationId="pa02"/>
-      <configSetting altId="pa02.gpio_speed.gpio_speed_h" configurationId="pa02.gpio_drivecapacity"/>
-      <configSetting altId="pa02.gpio_mode.gpio_mode_peripheral" configurationId="pa02.gpio_mode"/>
-      <configSetting altId="pa03.sci2.txd2" configurationId="pa03"/>
-      <configSetting altId="pa03.gpio_speed.gpio_speed_h" configurationId="pa03.gpio_drivecapacity"/>
-      <configSetting altId="pa03.gpio_mode.gpio_mode_peripheral" configurationId="pa03.gpio_mode"/>
-      <configSetting altId="pa04.sci2.sck2" configurationId="pa04"/>
-      <configSetting altId="pa04.gpio_speed.gpio_speed_h" configurationId="pa04.gpio_drivecapacity"/>
-      <configSetting altId="pa04.gpio_mode.gpio_mode_peripheral" configurationId="pa04.gpio_mode"/>
-      <configSetting altId="pa05.sci2.cts_rts2" configurationId="pa05"/>
-      <configSetting altId="pa05.gpio_speed.gpio_speed_h" configurationId="pa05.gpio_drivecapacity"/>
-      <configSetting altId="pa05.gpio_mode.gpio_mode_peripheral" configurationId="pa05.gpio_mode"/>
-      <configSetting altId="pa06.input" configurationId="pa06"/>
-      <configSetting altId="pa06.gpio_mode.gpio_mode_in" configurationId="pa06.gpio_mode"/>
       <configSetting altId="pa14.sci9.txd9" configurationId="pa14"/>
       <configSetting altId="pa14.gpio_speed.gpio_speed_h" configurationId="pa14.gpio_drivecapacity"/>
       <configSetting altId="pa14.gpio_mode.gpio_mode_peripheral" configurationId="pa14.gpio_mode"/>
       <configSetting altId="pa15.sci9.rxd9" configurationId="pa15"/>
       <configSetting altId="pa15.gpio_speed.gpio_speed_h" configurationId="pa15.gpio_drivecapacity"/>
       <configSetting altId="pa15.gpio_mode.gpio_mode_peripheral" configurationId="pa15.gpio_mode"/>
-      <configSetting altId="pb01.usbhs.usbhs_vbus" configurationId="pb01"/>
-      <configSetting altId="pb01.gpio_speed.gpio_speed_h" configurationId="pb01.gpio_drivecapacity"/>
-      <configSetting altId="pb01.gpio_mode.gpio_mode_peripheral" configurationId="pb01.gpio_mode"/>
       <configSetting altId="sci0.mode.custom.free" configurationId="sci0.mode"/>
       <configSetting altId="sci1.mode.custom.free" configurationId="sci1.mode"/>
-      <configSetting altId="sci2.cts_rts2.pa05" configurationId="sci2.cts_rts2"/>
-      <configSetting altId="sci2.mode.custom.free" configurationId="sci2.mode"/>
-      <configSetting altId="sci2.rxd2.pa02" configurationId="sci2.rxd2"/>
-      <configSetting altId="sci2.sck2.pa04" configurationId="sci2.sck2"/>
-      <configSetting altId="sci2.txd2.pa03" configurationId="sci2.txd2"/>
       <configSetting altId="sci4.mode.custom.free" configurationId="sci4.mode"/>
       <configSetting altId="sci9.mode.custom.free" configurationId="sci9.mode"/>
       <configSetting altId="sci9.rxd9.pa15" configurationId="sci9.rxd9"/>
       <configSetting altId="sci9.txd9.pa14" configurationId="sci9.txd9"/>
-      <configSetting altId="spi1.miso1.p410" configurationId="spi1.miso1"/>
-      <configSetting altId="spi1.mode.custom.free" configurationId="spi1.mode"/>
-      <configSetting altId="spi1.mosi1.p411" configurationId="spi1.mosi1"/>
-      <configSetting altId="spi1.rspck1.p412" configurationId="spi1.rspck1"/>
-      <configSetting altId="spi1.sslb0.p413" configurationId="spi1.sslb0"/>
       <configSetting altId="system.mode.custom.free" configurationId="system.mode"/>
-      <configSetting altId="usbfs.mode.custom.free" configurationId="usbfs.mode"/>
-      <configSetting altId="usbfs.usb_dm.p815" configurationId="usbfs.usb_dm"/>
-      <configSetting altId="usbfs.usb_dp.p814" configurationId="usbfs.usb_dp"/>
-      <configSetting altId="usbfs.usb_ovrcura.p501" configurationId="usbfs.usb_ovrcura"/>
-      <configSetting altId="usbfs.usb_vbus.p407" configurationId="usbfs.usb_vbus"/>
-      <configSetting altId="usbfs.usb_vbusen.p500" configurationId="usbfs.usb_vbusen"/>
-      <configSetting altId="usbhs.mode.custom.free" configurationId="usbhs.mode"/>
-      <configSetting altId="usbhs.usbhs_ovrcura.p409" configurationId="usbhs.usbhs_ovrcura"/>
-      <configSetting altId="usbhs.usbhs_vbus.pb01" configurationId="usbhs.usbhs_vbus"/>
-      <configSetting altId="usbhs.usbhs_vbusen.p408" configurationId="usbhs.usbhs_vbusen"/>
     </pincfg>
     <pincfg active="false" name="R7FA8M1AHECBD.pincfg" selected="false" symbol="">
       <configSetting altId="jtag_fslash_swd.mode.jtag.free" configurationId="jtag_fslash_swd.mode"/>

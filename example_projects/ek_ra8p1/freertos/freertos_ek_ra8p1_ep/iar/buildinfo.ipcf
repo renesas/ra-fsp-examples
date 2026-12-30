@@ -20,7 +20,7 @@
         <group name="RA Smart Configurator">
             <argVar>
                 <name>RASC_EXE_PATH</name>
-                <value>C:\Users\nabui\AppData\Local\Programs\Renesas\RA\sc_v2026-10_fsp_v6.7.0\eclipse\rascc.exe</value>
+                <value>C:\Users\a5138885\AppData\Local\Programs\Renesas\RA\sc_v2026-10_fsp_v6.7.0\eclipse\rascc.exe</value>
             </argVar>
             <argVar>
                 <name>RASC_DEVICE_FAMILY</name>
@@ -119,10 +119,13 @@
                 <path>ra/fsp/inc/api/fsp_common_api.h</path>
                 <path>ra/fsp/inc/api/r_ioport_api.h</path>
                 <path>ra/fsp/inc/api/r_timer_api.h</path>
+                <path>ra/fsp/inc/api/r_transfer_api.h</path>
+                <path>ra/fsp/inc/api/r_uart_api.h</path>
                 <path>ra/fsp/inc/fsp_features.h</path>
                 <path>ra/fsp/inc/fsp_version.h</path>
                 <path>ra/fsp/inc/instances/r_gpt.h</path>
                 <path>ra/fsp/inc/instances/r_ioport.h</path>
+                <path>ra/fsp/inc/instances/r_sci_b_uart.h</path>
                 <path>ra/fsp/src/bsp/cmsis/Device/RENESAS/Include/R7KA8P1KF_core0.h</path>
                 <path>ra/fsp/src/bsp/cmsis/Device/RENESAS/Include/R7KA8P1KF_core1.h</path>
                 <path>ra/fsp/src/bsp/cmsis/Device/RENESAS/Include/renesas.h</path>
@@ -174,6 +177,7 @@
                 <path>ra/fsp/src/rm_freertos_port/portmacro.h</path>
                 <path>ra/fsp/src/r_gpt/r_gpt.c</path>
                 <path>ra/fsp/src/r_ioport/r_ioport.c</path>
+                <path>ra/fsp/src/r_sci_b_uart/r_sci_b_uart.c</path>
             </group>
         </group>
         <group name="Build Configuration">
@@ -187,6 +191,7 @@
             <path>ra_cfg/fsp_cfg/bsp/bsp_pin_cfg.h</path>
             <path>ra_cfg/fsp_cfg/r_gpt_cfg.h</path>
             <path>ra_cfg/fsp_cfg/r_ioport_cfg.h</path>
+            <path>ra_cfg/fsp_cfg/r_sci_b_uart_cfg.h</path>
         </group>
         <group name="Generated Data">
             <path>ra_gen/bsp_clock_cfg.h</path>
@@ -196,28 +201,31 @@
             <path>ra_gen/hal_data.h</path>
             <path>ra_gen/main.c</path>
             <path>ra_gen/pin_data.c</path>
-            <path>ra_gen/receiver_task.c</path>
-            <path>ra_gen/receiver_task.h</path>
-            <path>ra_gen/semaphore_task.c</path>
-            <path>ra_gen/semaphore_task.h</path>
-            <path>ra_gen/sender_task.c</path>
-            <path>ra_gen/sender_task.h</path>
+            <path>ra_gen/receiver_task_thread.c</path>
+            <path>ra_gen/receiver_task_thread.h</path>
+            <path>ra_gen/semaphore_task_thread.c</path>
+            <path>ra_gen/semaphore_task_thread.h</path>
+            <path>ra_gen/sender_task_thread.c</path>
+            <path>ra_gen/sender_task_thread.h</path>
             <path>ra_gen/vector_data.c</path>
             <path>ra_gen/vector_data.h</path>
         </group>
         <group name="Program Entry">
-            <path>src/common_utils.h</path>
+            <path>src/console/syscalls_gcc.c</path>
+            <path>src/console/syscalls_iar.c</path>
+            <path>src/console/syscalls_llvm.c</path>
+            <path>src/console/uart_console.c</path>
+            <path>src/console/uart_console.h</path>
+            <path>src/freertos_ep.c</path>
             <path>src/freertos_ep.h</path>
-            <path>src/gpt_timer_initialize.c</path>
-            <path>src/gpt_timer_initialize.h</path>
-            <path>src/hal_entry.c</path>
-            <path>src/receiver_task_entry.c</path>
-            <path>src/SEGGER_RTT/SEGGER_RTT.c</path>
-            <path>src/SEGGER_RTT/SEGGER_RTT.h</path>
-            <path>src/SEGGER_RTT/SEGGER_RTT_Conf.h</path>
-            <path>src/SEGGER_RTT/SEGGER_RTT_printf.c</path>
-            <path>src/semaphore_task_entry.c</path>
-            <path>src/sender_task_entry.c</path>
+            <path>src/freertos_example_app.c</path>
+            <path>src/freertos_example_app.h</path>
+            <path>src/hal_warmstart.c</path>
+            <path>src/receiver_task_thread_entry.c</path>
+            <path>src/semaphore_task_thread_entry.c</path>
+            <path>src/sender_task_thread_entry.c</path>
+            <path>src/timer_initialize.c</path>
+            <path>src/timer_initialize.h</path>
         </group>
     </files>
 </iarProjectConnection>

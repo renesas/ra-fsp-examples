@@ -20,7 +20,7 @@
         <group name="RA Smart Configurator">
             <argVar>
                 <name>RASC_EXE_PATH</name>
-                <value>C:\Users\nabui\AppData\Local\Programs\Renesas\RA\sc_v2026-10_fsp_v6.7.0\eclipse\rasc.exe</value>
+                <value>C:\Users\a5138885\AppData\Local\Programs\Renesas\RA\sc_v2026-10_fsp_v6.7.0\eclipse\rasc.exe</value>
             </argVar>
             <argVar>
                 <name>RASC_DEVICE_FAMILY</name>
@@ -118,11 +118,13 @@
                 <path>ra/fsp/inc/api/fsp_common_api.h</path>
                 <path>ra/fsp/inc/api/r_ioport_api.h</path>
                 <path>ra/fsp/inc/api/r_transfer_api.h</path>
+                <path>ra/fsp/inc/api/r_uart_api.h</path>
                 <path>ra/fsp/inc/api/r_usb_basic_api.h</path>
                 <path>ra/fsp/inc/api/r_usb_phid_api.h</path>
                 <path>ra/fsp/inc/fsp_features.h</path>
                 <path>ra/fsp/inc/fsp_version.h</path>
                 <path>ra/fsp/inc/instances/r_ioport.h</path>
+                <path>ra/fsp/inc/instances/r_sci_b_uart.h</path>
                 <path>ra/fsp/inc/instances/r_usb_basic.h</path>
                 <path>ra/fsp/src/bsp/cmsis/Device/RENESAS/Include/R7FA8E2AF.h</path>
                 <path>ra/fsp/src/bsp/cmsis/Device/RENESAS/Include/renesas.h</path>
@@ -172,6 +174,7 @@
                 <path>ra/fsp/src/rm_freertos_port/port.c</path>
                 <path>ra/fsp/src/rm_freertos_port/portmacro.h</path>
                 <path>ra/fsp/src/r_ioport/r_ioport.c</path>
+                <path>ra/fsp/src/r_sci_b_uart/r_sci_b_uart.c</path>
                 <path>ra/fsp/src/r_usb_basic/r_usb_basic.c</path>
                 <path>ra/fsp/src/r_usb_basic/src/driver/inc/r_usb_basic_define.h</path>
                 <path>ra/fsp/src/r_usb_basic/src/driver/inc/r_usb_cstd_rtos.h</path>
@@ -228,6 +231,7 @@
             <path>ra_cfg/fsp_cfg/bsp/bsp_mcu_ofs_cfg.h</path>
             <path>ra_cfg/fsp_cfg/bsp/bsp_pin_cfg.h</path>
             <path>ra_cfg/fsp_cfg/r_ioport_cfg.h</path>
+            <path>ra_cfg/fsp_cfg/r_sci_b_uart_cfg.h</path>
             <path>ra_cfg/fsp_cfg/r_usb_basic_cfg.h</path>
             <path>ra_cfg/fsp_cfg/r_usb_class_cfg.h</path>
             <path>ra_cfg/fsp_cfg/r_usb_phid_cfg.h</path>
@@ -242,22 +246,25 @@
             <path>ra_gen/phid_main_thread.c</path>
             <path>ra_gen/phid_main_thread.h</path>
             <path>ra_gen/pin_data.c</path>
-            <path>ra_gen/rtt_input_thread.c</path>
-            <path>ra_gen/rtt_input_thread.h</path>
+            <path>ra_gen/terminal_thread.c</path>
+            <path>ra_gen/terminal_thread.h</path>
             <path>ra_gen/vector_data.c</path>
             <path>ra_gen/vector_data.h</path>
         </group>
         <group name="Program Entry">
-            <path>src/common_utils.h</path>
-            <path>src/hal_entry.c</path>
+            <path>src/console/syscalls_iar.c</path>
+            <path>src/console/uart_console.c</path>
+            <path>src/console/uart_console.h</path>
+            <path>src/hal_warmstart.c</path>
             <path>src/phid_main_thread_entry.c</path>
-            <path>src/rtt_input_thread_entry.c</path>
             <path>src/r_usb_phid_descriptor.c</path>
-            <path>src/SEGGER_RTT/SEGGER_RTT.c</path>
-            <path>src/SEGGER_RTT/SEGGER_RTT.h</path>
-            <path>src/SEGGER_RTT/SEGGER_RTT_Conf.h</path>
-            <path>src/SEGGER_RTT/SEGGER_RTT_printf.c</path>
+            <path>src/terminal.c</path>
+            <path>src/terminal.h</path>
+            <path>src/terminal_thread_entry.c</path>
+            <path>src/usb_phid_ep.c</path>
             <path>src/usb_phid_ep.h</path>
+            <path>src/usb_phid_example_app.c</path>
+            <path>src/usb_phid_example_app.h</path>
         </group>
         <group name="Objects">
             <path>secure.o</path>

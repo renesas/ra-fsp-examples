@@ -151,6 +151,21 @@ static fsp_err_t ptp_init(void)
     }
     PRINT_INFO_STR("Network Initialization completed successfully.");
 
+    /* The PTP messages are sent to the multicast group 224.0.1.129. Join it: a switch with IGMP snooping sends a group only to
+     * the ports that asked for it, and without this the board never hears the master clock. */
+    status = nx_igmp_enable(&g_ip0);
+    if ((NX_SUCCESS != status) && (NX_ALREADY_ENABLED != status))
+    {
+        PRINT_ERR_STR("nx_igmp_enable API Failed.");
+        return status;
+    }
+    status = nx_igmp_multicast_join(&g_ip0, IP_ADDRESS(224, 0, 1, 129));
+    if (NX_SUCCESS != status)
+    {
+        PRINT_ERR_STR("nx_igmp_multicast_join API Failed.");
+        return status;
+    }
+
     /* Initialize ptp driver.*/
     err = R_PTP_Open(&g_ptp0_ctrl, &g_ptp0_cfg);
     if(FSP_SUCCESS != err)

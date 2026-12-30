@@ -1,14 +1,14 @@
 /***********************************************************************************************************************
  * File Name    : hal_entry.c
- * Description  : Entry point and system initialization for the LIN Slave example project.
+ * Description  : Contains data structures and functions used in hal_entry.c.
  **********************************************************************************************************************/
 /***********************************************************************************************************************
- * Copyright (c) 2025 - 2026 Renesas Electronics Corporation and/or its affiliates
+ * Copyright (c) 2020 - 2026 Renesas Electronics Corporation and/or its affiliates
  *
  * SPDX-License-Identifier: BSD-3-Clause
  **********************************************************************************************************************/
 
-#include "lin_slave_ep.h"
+#include "lin_slave_example_app.h"
 
 #if (1 == BSP_MULTICORE_PROJECT) && BSP_TZ_SECURE_BUILD
 bsp_ipc_semaphore_handle_t g_core_start_semaphore =
@@ -23,17 +23,22 @@ bsp_ipc_semaphore_handle_t g_core_start_semaphore =
  **********************************************************************************************************************/
 void hal_entry(void)
 {
-    lin_slave_operation();
+    lin_slave_example_app_run();
 
-    /* Wake up 2nd core if this is first core and we are inside a multicore project. */
-#if (0 == _RA_CORE) && (1 == BSP_MULTICORE_PROJECT) && !BSP_TZ_NONSECURE_BUILD
+    /* Wake up 2nd core if this is primary core and we are inside a multicore project. */
+#if (0 == BSP_SECONDARY_CORE_BUILD) && (1 == BSP_MULTICORE_PROJECT) && !BSP_TZ_NONSECURE_BUILD
 
 #if BSP_TZ_SECURE_BUILD
     /* Take semaphore so 2nd core can clear it */
     R_BSP_IpcSemaphoreTake(&g_core_start_semaphore);
 #endif
 
-    R_BSP_SecondaryCoreStart();
+  #if (_RA_CORE != CPU0)
+    R_BSP_CPU0_Start();
+  #endif
+  #if (_RA_CORE != CPU1)
+    R_BSP_CPU1_Start();
+  #endif
 
 #if BSP_TZ_SECURE_BUILD
     /* Wait for 2nd core to start and clear semaphore */
@@ -44,8 +49,8 @@ void hal_entry(void)
 #endif
 #endif
 
-#if (1 == _RA_CORE) && (1 == BSP_MULTICORE_PROJECT) && BSP_TZ_SECURE_BUILD
-    /* Signal to 1st core that 2nd core has started */
+#if (1 == BSP_SECONDARY_CORE_BUILD) && (1 == BSP_MULTICORE_PROJECT) && BSP_TZ_SECURE_BUILD
+    /* Signal to primary core that 2nd core has started */
     R_BSP_IpcSemaphoreGive(&g_core_start_semaphore);
 #endif
 
@@ -58,11 +63,11 @@ void hal_entry(void)
 #if BSP_TZ_SECURE_BUILD
 
 FSP_CPP_HEADER
-BSP_CMSE_NONSECURE_ENTRY void template_nonsecure_callable();
+BSP_CMSE_NONSECURE_ENTRY void template_nonsecure_callable ();
 
-/* Trustzone Secure Projects require at least one nonsecure callable function in order to build.
+/* Trustzone Secure Projects require at least one nonsecure callable function in order to build
  * (Remove this if it is not required to build). */
-BSP_CMSE_NONSECURE_ENTRY void template_nonsecure_callable()
+BSP_CMSE_NONSECURE_ENTRY void template_nonsecure_callable ()
 {
 
 }

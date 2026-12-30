@@ -1,32 +1,31 @@
 # Introduction #
+The example project demonstrates basic functionalities of LittleFS for external flash (e.g., SPI, OSPI, QSPI) on the RA MCU. The project performs various file system operations based on the user's selection from the menu options, such as erase entire flash, erase 32 KB flash, format file system, directory management (create, get properties, delete), and file management (create, write, read, delete). The terminal application is used as the user interface. The menu options and system messages (errors and information messages) are displayed on the terminal application during the execution of the project.
 
-This example project demonstrates basic functionalities of LittleFS for external flash (e.g., SPI, OSPI, QSPI) on RA MCU based on FSP. The project will perform various file system operations based on the user's selection from menu options, such as erase entire flash, erase 32 KB flash, format file system, directory management (create, get properties, delete), and file management (create, write, read, delete). The terminal application is used as the user interface. The menu options and system messages (errors and information messages) will be printed on the terminal application during the execution of the project.
+In the main menu, the user selects a sub menu such as flash operations menu, directory operations menu, file operations menu.
+1. Flash operations.
+2. Directory operations.
+3. File operations.
 
-In the Main Menu, the user selects a sub menu such as Flash Operations Menu, Directory Operations Menu, File Operations Menu.
-1. Flash Operations.
-2. Directory Operations.
-3. File Operations.
+In the flash operations menu, the user selects operation to perform.
+1. Erase the entire flash.
+2. Erase the first 32 KB of the flash.
+3. Format the file system.
+4. Go back to the main menu.
 
-In the Flash Operations Menu, the user selects operation to perform.
-1. Erase the entire Flash.
-2. Erase the first 32 KB of the Flash.
-3. Format the File System.
-4. Go back to the Main Menu.
+In the directory operations menu, the user selects operation to perform.
+1. Create the directory.
+2. Get the directory properties.
+3. Delete the directory.
+4. Go back to the main menu.
 
-In the Directory Operations Menu, the user selects operation to perform.
-1. Create the Directory.
-2. Get the Directory Properties.
-3. Delete the Directory.
-4. Go back to the Main Menu.
+In the file operations menu, the user selects operation to perform.
+1. Open the file.
+2. Write to the file.
+3. Read from the file.
+4. Delete the file.
+5. Go back to the main menu.
 
-In the File Operations Menu, the user selects operation to perform.
-1. Open the File.
-2. Write to the File.
-3. Read from the File.
-4. Delete the File.
-5. Go back to the Main Menu.
-
-Please refer to the [Example Project Usage Guide](https://github.com/renesas/ra-fsp-examples/blob/master/example_projects/Example%20Project%20Usage%20Guide.pdf) for general information on example projects and [readme.txt](./readme.txt) for specifics of operation.
+Please refer to the [Example Project Usage Guide](https://github.com/renesas/ra-fsp-examples/blob/master/example_projects/Example%20Project%20Usage%20Guide.pdf) for general information on example projects.
 
 ## Required Resources ## 
 The following resources are needed to build and run the littlefs_qspi example project.
@@ -34,36 +33,36 @@ The following resources are needed to build and run the littlefs_qspi example pr
 ### Software ###
 * Renesas Flexible Software Package (FSP): Version 6.7.0
 * e2 studio: Version 2026-10.1
-* SEGGER J-Link RTT Viewer: Version 9.96a
-* GCC ARM Embedded Toolchain: Version 15.3.1.arm-15-149
+* LLVM Embedded Toolchain for ARM: Version 22.1.0
 * Terminal Console Application: Tera Term or a similar application
 
 Refer to the software required section in [Example Project Usage Guide](https://github.com/renesas/ra-fsp-examples/blob/master/example_projects/Example%20Project%20Usage%20Guide.pdf)
 
 ### Hardware Requirements ###
-Supported RA boards: EK-RA6M5, EK-RA4C1
-* 1 x Renesas RA board.
-* 1 x Type-C USB cable for programming and debugging.
+* Supported RA boards: EK-RA4C1, EK-RA4M2, EK-RA4M3, EK-RA6E2, EK-RA6M3, EK-RA6M3G, EK-RA6M4, EK-RA6M5.
+    * 1 x Renesas RA board.
+    * 1 x USB cable for programming and debugging (USB cable type varies by board model).
 
-### Hardware Connections  ###
-For EK-RA6M5:  
-* Connect the USB Debug port on the RA board to the host PC via a micro USB cable.
+### Hardware Connections ###
+* Connect the RA board USB debug port to the host PC using the appropriate USB cable for EP programming and debugging.
 
-For EK-RA4C1:
-* The user must place jumper J6 on pins 2-3, J8 on pins 1-2, J9 on pins 2-3 and turn OFF SW4-4 to use the on-board debug functionality.
-* Connect the USB Debug port on the RA board to the host PC via a Type-C USB cable.
+* For EK-RA4C1:
+	* The user must place jumper J6 on pins 2-3, J8 on pins 1-2, J9 on pins 2-3 and turn OFF SW4-4 to use the on-board debug functionality.
+
+* For EK-RA6E2:
+	* Close jumper J35 to enable the QSPI Flash.
 
 ## Related Collateral References ##
 The following documents can be referred to for enhancing your understanding of the operation of this example project:
-- [FSP User Manual on GitHub](https://renesas.github.io/fsp/)
-- [FSP Known Issues](https://github.com/renesas/fsp/issues)
+* [FSP User Manual on GitHub](https://renesas.github.io/fsp/)
+* [FSP Known Issues](https://github.com/renesas/fsp/issues)
 
 # Project Notes #
 
 ## System Level Block Diagram ##
  High level block diagram of the system is as shown below:
  
-![littlefs_qspi](images/littlefs_external_flash_hld.png "High Level Block Diagram")
+![littlefs_external_flash_hld](images/littlefs_external_flash_hld.png "High Level Block Diagram")
 
 ## FSP Modules Used ##
 List all the various modules that are used in this example project. Refer to the FSP User Manual for further details on each module listed below.
@@ -83,20 +82,23 @@ List all the various modules that are used in this example project. Refer to the
 ## Module Configuration Notes ##
 This section describes FSP configuration properties that are important or different from those selected by default.
 
+**Note: The configuration shown in this document is based on the original target board (e.g., EK-RA4C1). Some settings may differ on other supported boards due to hardware differences.**
+
 **Configuration Properties for using LittleFS**
 
 |   Module Property Path and Identifier   |   Default Value   |   Used Value   |   Reason   |
 |-----------------------------------------|-------------------|----------------|------------|
 | configuration.xml > Stacks > LittleFS > Properties > Settings > Property > Common > Use Malloc | Enabled | Enabled | Enable to use malloc with LittleFS. |
 | configuration.xml > BSP > Properties > Settings > Property > RA Common > Heap size (bytes) | 0 | 0x400 | A heap size is required to use malloc with LittleFS. |
-| configuration.xml > BSP > Properties > Settings > Property > RA Common > Main stack size (bytes) | 0x400 | 0x800 | Set the size of the main program stack. |
+| configuration.xml > BSP > Properties > Settings > Property > RA Common > Main stack size (bytes) | 0x400 | 0x1000 | Set the size of the main program stack. |
 
 **Configuration without using malloc**
+
 |   Module Property Path and Identifier   |   Default Value   |   Used Value   |   Reason   |
 |-----------------------------------------|-------------------|----------------|------------|
 | configuration.xml > Stacks > LittleFS > Properties > Settings > Property > Common > Use Malloc | Enabled | Disabled | Disable to not use malloc with LittleFS. |
 | configuration.xml > BSP > Properties > Settings > Property > RA Common > Heap size (bytes) | 0 | 0 | The main heap size is disabled by default. |
-| configuration.xml > BSP > Properties > Settings > Property > RA Common > Main stack size (bytes) | 0x400 | 0x800 | Set the size of the main program stack. |
+| configuration.xml > BSP > Properties > Settings > Property > RA Common > Main stack size (bytes) | 0x400 | 0x1000 | Set the size of the main program stack. |
 
 **Configuration Properties for using LittleFS on SPI Flash**
 
@@ -113,10 +115,19 @@ This section describes FSP configuration properties that are important or differ
 
 **Configuration Properties for using QSPI Flash**
 
+**For all supported boards (except for EK-RA6E2):**
+
 |   Module Property Path and Identifier   |   Default Value   |   Used Value   |   Reason   |
 |-----------------------------------------|-------------------|----------------|------------|
 | configuration.xml > Stacks > g_qspi QSPI Flash (r_qspi) > Properties > Settings > Property > Module g_qspi QSPI (r_qspi) > General > SPI Protocol | Extended SPI | QPI | Select QPI mode. |
 | configuration.xml > Stacks > g_qspi QSPI Flash (r_qspi) > Properties > Settings > Property > Module g_qspi QSPI (r_qspi) > General > Address Bytes | 3 | 4 | Select 4 bytes address. |
+
+**For EK-RA6E2: This board does not support QPI mode.**
+
+|   Module Property Path and Identifier   |   Default Value   |   Used Value   |   Reason   |
+|-----------------------------------------|-------------------|----------------|------------|
+| configuration.xml > Stacks > g_qspi QSPI Flash (r_qspi) > Properties > Settings > Property > Module g_qspi QSPI (r_qspi) > General > SPI Protocol | Extended SPI | Extended SPI | Select Extended SPI mode. |
+| configuration.xml > Stacks > g_qspi QSPI Flash (r_qspi) > Properties > Settings > Property > Module g_qspi QSPI (r_qspi) > General > Address Bytes | 3 | 3 | Select 3 bytes address. |
 
 ## API Usage ##
 The table below lists the FSP provided API used at the application layer in this example project.
@@ -145,131 +156,122 @@ The table below lists the FSP provided API used at the application layer in this
 | R_QSPI_StatusGet | This API is used to get the write or erase status of the flash. |
 
 ## Verifying Operation ##
-1. Import the example project.
-	* By default, the EP supports Serial terminal for RA boards that support J-link OB VCOM
-
-			Define USE_VIRTUAL_COM=1 macro in Project Properties -> C/C++ Build -> Settings -> Tool Settings -> GNU ARM Cross C Compiler -> Preprocessor
-
-	* To use SEGGER J-Link RTT Viewer, please follow the instructions below:
-
-			Define USE_VIRTUAL_COM=0 macro in Project Properties -> C/C++ Build -> Settings -> Tool Settings -> GNU ARM Cross C Compiler -> Preprocessor
-
-2. Generate, build the example project.
-3. Connect the RA MCU debug port to the host PC via a Type-C cable.
+1. Import, generate, and build the example project.
+2. Connect the RA board USB debug port to the host PC using the appropriate USB cable for EP programming and debugging.
+3. Open a serial terminal application (e.g., Tera Term) to view output logs and configure the settings as shown below:
+    * To make sure the received data shows properly, the user needs to set:
+        * [Setup] -> [Terminal...] -> [New-line] -> Select [Receive: CR] & [Transmit: CR].
+    * To echo back characters typed in Tera Term, the user needs to enable it through:
+        * [Setup] -> [Terminal...] -> Check [Local echo].
+    * The configuration parameters of the serial port on the serial terminal application:
+        * Port: The port is provided by the J-Link On-Board.
+        * Speed: 115200
+        * Data: 8 bit
+        * Parity: none
+        * Stop bits: 1 bit
+        * Flow control: none
 4. Debug or flash the example project to the RA board.
-5. Open the J-Link RTT Viewer on the host PC.
-6. After the main menu is displayed on the J-Link RTT Viewer, the user selects options to perform file system management as desired.
-    * Type '1' and enter to select Flash Operations Menu.
-	    * Type '1' and enter to erase the entire flash.
-		* Type '2' and enter to erase the first 32 KB of the flash.
-		* Type '3' and enter to format the file system.
-		* Type '4' and enter to go back to the Main Menu.  
-		**Note: After erasing the entire flash or 32 KB flash, the user must format the file system.**
+5. After the main menu is displayed on the terminal application, the user selects options to perform file system management as desired.
+    * Type '1' and enter to select flash operations menu.
+        * Type '1' and enter to erase the entire flash.
+        * Type '2' and enter to erase the first 32 KB of the flash.
+        * Type '3' and enter to format the file system.
+        * Type '4' and enter to go back to the main menu.  
+        **Note: After erasing the entire flash or 32 KB flash, the user must format the file system.**
 
-	* Type '2' and enter to select Directory Operations Menu.
-		* Type '1' and enter to create a new directory.
-		* Type '2' and enter to get the root directory properties.
-		* Type '3' and enter to delete a directory.
-		* Type '4' and enter to go back to the Main Menu.
+    * Type '2' and enter to select directory operations menu.
+        * Type '1' and enter to create a new directory.
+        * Type '2' and enter to get the root directory properties.
+        * Type '3' and enter to delete a directory.
+        * Type '4' and enter to go back to the main menu.
 
-	* Type '3' and enter to select File Operations Menu.
-		* Type '1' and enter to create an empty file or open an existed file.
-		* Type '2' and enter to write a fixed content into a file.
-		* Type '3' and enter to read the entire file and display the first 1 KB of its content.
-		* Type '4' and enter to delete a file.
-		* Type '5' and enter to go back to the Main Menu.
+    * Type '3' and enter to select file operations menu.
+        * Type '1' and enter to create an empty file or open an existed file.
+        * Type '2' and enter to write a fixed content into a file.
+        * Type '3' and enter to read the entire file and display the first 1 KB of its content.
+        * Type '4' and enter to delete a file.
+        * Type '5' and enter to go back to the main menu.
 
-* Note:
-	* For Serial Terminal Application:
-		* To echo back characters typed in Tera Term, the user needs to enable it through [Setup] -> [Terminal...] -> Check [Local echo].	
-		* The configuration parameters of the serial port on the Terminal Application are as follows:
-			* COM port is port provided by the J-Link on-board.  
-			* Baud rate: 115200 bps  
-			* Data length: 8-bits    
-			* Parity: none   
-			* Stop bit: 1-bit  
-			* Flow control: none
-			  
-The images below showcase the output on the J-Link RTT Viewer:
+**The images below showcase the output**
+
+**Note: Execution results may vary depending on the supported features and hardware capabilities of each board. The following example shows the execution output on the EK-RA4C1 board:**
 
 The EP information:
 
-![ep_info](images/RTT_EP_Information.png "EP Information")
+![littlefs_qspi_ep_info](images/littlefs_qspi_ep_info.png "EP Information")
 
-The EP Menu
+The EP menu
 
-* The Main Menu:
+* The main menu:
 
-![main_menu](images/RTT_Memu_main.png "Main Menu")
+![main_menu](images/main_menu.png "Main Menu")
 
-* The Flash Operations Menu:
+* The flash operations menu:
 
-![flash_menu](images/RTT_Menu_Flash_Operations.png "The Flash Operations Menu")
+![flash_menu](images/flash_menu.png "The Flash Operations Menu")
 
-* The Directory Operations Menu:
+* The directory operations menu:
 
-![dir_menu](images/RTT_Menu_Dir_Operations.png "The Directory Operations Menu")
+![dir_menu](images/dir_menu.png "The Directory Operations Menu")
 
-* The File Operations Menu:
+* The file operations menu:
 
-![file_menu](images/RTT_Menu_File_Operations.png "The File Operations Menu")
+![file_menu](images/file_menu.png "The File Operations Menu")
 
-Flash Operations
+Flash operations
 
-* Erase the entire Flash:
+* Erase the entire flash:
 
-![erase_entire_flash](images/RTT_Flash_erase_entire.png "Erase the entire Flash")
+![flash_erase_entire](images/flash_erase_entire.png "Erase the entire Flash")
 
 * Erase the first 32 KB of the flash:
 
-![erase_32kb_flash](images/RTT_Flash_erase_32KB.png "Erase the first 32 KB of the flash")
+![flash_erase_32kb](images/flash_erase_32kb.png "Erase the first 32 KB of the flash")
 
-* Format the File System:
+* Format the file system:
 
-![format_file_system](images/RTT_Format_file_system.png "Format the File System")
+![flash_format_file_system](images/flash_format_file_system.png "Format the File System")
 
-* Go back to the Main Menu:
+* Go back to the main menu:
 
-![flash_go_back](images/RTT_Flash_back_to_main_menu.png "Go back to the Main Menu")
+![flash_back_to_main_menu](images/flash_back_to_main_menu.png "Go back to the Main Menu")
 
+Directory operations
 
-Directory Operations
+* Create directory:
 
-* Create Directory:
+![dir_create](images/dir_create.png "Directory Create")
 
-![directory_create](images/RTT_Dir_create.png "Directory Create")
+* Get directory properties:
 
-* Get Directory Properties:
+![dir_get_properties](images/dir_get_properties.png "Directory Get Properties")
 
-![directory_get_properties](images/RTT_Dir_get_properties.png "Directory Get Properties")
+* Delete directory:
 
-* Delete Directory:
+![dir_delete](images/dir_delete.png "Directory Delete")
 
-![directory_delete](images/RTT_Dir_delete.png "Directory Delete")
+* Go back to the main menu:
 
-* Go back to the Main Menu:
+![dir_back_to_main_menu](images/dir_back_to_main_menu.png "Go back to the Main Menu")
 
-![directory_go_back](images/RTT_Dir_back_to_main_menu.png "Go back to the Main Menu")
-
-
-File Operations
+File operations
 
 * Create an empty file or open an existed file:
 
-![file_create](images/RTT_File_open.png "Create an empty file or open an existed file")
+![file_open](images/file_open.png "Create an empty file or open an existed file")
 
-* Write to the File:
+* Write to the file:
 
-![file_write](images/RTT_File_write.png "Write to the File")
+![file_write](images/file_write.png "Write to the File")
 
-* Read from the File:
+* Read from the file:
 
-![file_read](images/RTT_File_read.png "Read from the File")
+![file_read](images/file_read.png "Read from the File")
 
-* Delete File:
+* Delete file:
 
-![file_delete](images/RTT_File_delete.png "Delete File")
+![file_delete](images/file_delete.png "Delete File")
 
-* Go back to the Main Menu:
+* Go back to the main menu:
 
-![file_go_back](images/RTT_File_back_to_main_menu.png "Go back to the Main Menu")
+![file_back_to_main_menu](images/file_back_to_main_menu.png "Go back to the Main Menu")

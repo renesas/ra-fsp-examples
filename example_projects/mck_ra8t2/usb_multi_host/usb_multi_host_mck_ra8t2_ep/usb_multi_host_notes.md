@@ -18,9 +18,9 @@ for general information on example projects and [readme.txt](./readme.txt) for s
 To build and run the usb host vendor example project, the following resources are needed.
 
 ### Software Requirements ###
-* Renesas Flexible Software Package (FSP): Version 6.6.0
-* e2 studio: Version 2026-07
-* SEGGER J-Link RTT Viewer: Version 9.64
+* Renesas Flexible Software Package (FSP): Version 6.7.0
+* e2 studio: Version 2026-10.1
+* SEGGER J-Link RTT Viewer: Version 9.96a
 * LLVM Embedded Toolchain for ARM: Version 22.1.0
 * Serial Terminal Console Application: Tera Term or a similar application
 

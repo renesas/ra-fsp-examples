@@ -1,236 +1,296 @@
 /***********************************************************************************************************************
  * File Name    : board_qspi.c
- * Description  : Contains data structures and functions used in board_qspi.c and littlefs_qspi_ep.c
+ * Description  : Contains data structures and functions used in board_qspi.c.
  **********************************************************************************************************************/
 /***********************************************************************************************************************
-* Copyright (c) 2024 Renesas Electronics Corporation and/or its affiliates
-*
-* SPDX-License-Identifier: BSD-3-Clause
-***********************************************************************************************************************/
+ * Copyright (c) 2024 - 2026 Renesas Electronics Corporation and/or its affiliates
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ **********************************************************************************************************************/
 
 #include "board_qspi.h"
+#include "littlefs_qspi_ep.h"
 
-/* Function declaration */
-static fsp_err_t qspi_wait_operation (uint32_t timeout);
+/* Private function */
+static fsp_err_t qspi_wait_operation(uint32_t timeout);
 
 /***********************************************************************************************************************
- *  Function Name: qspi_init
- *  Description  : This function initializes QSPI module and Flash device.
- *  Arguments    : None
- *  Return Value : FSP_SUCCESS     Upon successful initialization of QSPI module and Flash device
- *                 FSP_ERR_ABORTED Upon incorrect read data
- *                 Any Other Error code apart from FSP_SUCCESS Unsuccessful operation
+ * Function Name: qspi_init.
+ * Description  : This function initializes the QSPI module and the QSPI flash device.
+ * Arguments    : None.
+ * Return Value : FSP_SUCCESS               Initialized successfully.
+ *                Any other error codes     Failed to initialize.
  **********************************************************************************************************************/
 fsp_err_t qspi_init(void)
 {
     fsp_err_t err = FSP_SUCCESS;
-
-    uint8_t write_data[DATA_SIZE]  = {RESET_VALUE};
-    uint8_t status_reg             = RESET_VALUE;
-    uint8_t config_reg             = RESET_VALUE;
-
+    uint8_t write_data[DATA_SIZE] = {RESET_VALUE};
+    uint8_t status_reg = RESET_VALUE;
+    uint8_t config_reg = RESET_VALUE;
     spi_flash_status_t wip = {RESET_VALUE};
 
-    /* Open QSPI module */
+    /* Open the QSPI module */
     err = R_QSPI_Open(&g_qspi_ctrl, &g_qspi_cfg);
-    APP_ERR_RET(FSP_SUCCESS != err, err, "\r\n**R_QSPI_Open API FAILED!!!**\r\n");
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
 
-    /* Exit Quad mode in QSPI flash device if any
-     * This enable RESET function of RESET#/SIO3 pin */
-    write_data[ZERO] = EXIT_QPI;
-    R_QSPI_DirectWrite(&g_qspi_ctrl, write_data, LENGTH_ONE, false);
+    /* Exit the Quad mode in the QSPI flash device if any
+     * This enables the RESET function of the RESET#/SIO3 pin */
+    write_data[0] = EXIT_QPI;
+    err = R_QSPI_DirectWrite(&g_qspi_ctrl, write_data, 1, false);
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
 
-    /* Set RESET#/SIO3 pin in I/O mode */
-    R_IOPORT_PinCfg(&g_ioport_ctrl, RESET_SIO3_PIN, IOPORT_CFG_PORT_DIRECTION_OUTPUT | IOPORT_CFG_PORT_OUTPUT_HIGH);
+    /* Set the RESET#/SIO3 pin in I/O mode */
+    err = R_IOPORT_PinCfg(&g_ioport_ctrl, RESET_SIO3_PIN, IOPORT_CFG_PORT_DIRECTION_OUTPUT |
+                          IOPORT_CFG_PORT_OUTPUT_HIGH);
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
 
-    /* Reset QSPI flash device */
-    R_IOPORT_PinWrite(&g_ioport_ctrl, RESET_SIO3_PIN, BSP_IO_LEVEL_LOW);
+    /* Reset the QSPI flash device */
+    err = R_IOPORT_PinWrite(&g_ioport_ctrl, RESET_SIO3_PIN, BSP_IO_LEVEL_LOW);
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
 
     /* Wait 10 ms */
     R_BSP_SoftwareDelay(QSPI_TIME_RESET, QSPI_TIME_UNIT);
-    R_IOPORT_PinWrite(&g_ioport_ctrl, RESET_SIO3_PIN, BSP_IO_LEVEL_HIGH);
 
-    /* Set RESET#/SIO3 pin in peripheral mode */
-    R_IOPORT_PinCfg(&g_ioport_ctrl, RESET_SIO3_PIN,  ((uint32_t) IOPORT_CFG_DRIVE_HIGH | \
-            (uint32_t) IOPORT_CFG_PERIPHERAL_PIN | (uint32_t) IOPORT_PERIPHERAL_QSPI));
+    err = R_IOPORT_PinWrite(&g_ioport_ctrl, RESET_SIO3_PIN, BSP_IO_LEVEL_HIGH);
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
 
-    /* Set QSPI protocol to Extended mode */
+    /* Set the RESET#/SIO3 pin in peripheral mode */
+    err = R_IOPORT_PinCfg(&g_ioport_ctrl, RESET_SIO3_PIN, ((uint32_t)IOPORT_CFG_DRIVE_HIGH |
+                          (uint32_t)IOPORT_CFG_PERIPHERAL_PIN | (uint32_t)IOPORT_PERIPHERAL_QSPI));
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
+
+    /* Set the QSPI protocol to the extended mode */
     R_QSPI->SFMSPC_b.SFMSPI = QSPI_EXTENDED_SPI_PROTOCOL;
 
-    /* Read Configuration register */
-    write_data[ZERO] = READ_CONFIG_REG;
-    err = R_QSPI_DirectWrite(&g_qspi_ctrl, write_data, LENGTH_ONE, true);
-    APP_ERR_RET(FSP_SUCCESS != err, err, "\r\n**R_QSPI_DirectWrite API FAILED!!!**\r\n");
+    /* Read the configuration register */
+    write_data[0] = READ_CONFIG_REG;
+    err = R_QSPI_DirectWrite(&g_qspi_ctrl, write_data, 1, true);
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
 
-    err = R_QSPI_DirectRead(&g_qspi_ctrl, &config_reg, LENGTH_ONE);
-    APP_ERR_RET(FSP_SUCCESS != err, err, "\r\n**R_QSPI_DirectRead API FAILED!!!**\r\n");
+    err = R_QSPI_DirectRead(&g_qspi_ctrl, &config_reg, 1);
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
 
-    /* Read Status register */
-    write_data[ZERO] = READ_STATUS_REG;
-    err = R_QSPI_DirectWrite(&g_qspi_ctrl, write_data, LENGTH_ONE, true);
-    APP_ERR_RET(FSP_SUCCESS != err, err, "\r\n**R_QSPI_DirectWrite API FAILED!!!**\r\n");
+    /* Read the status register */
+    write_data[0] = READ_STATUS_REG;
+    err = R_QSPI_DirectWrite(&g_qspi_ctrl, write_data, 1, true);
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
 
-    err = R_QSPI_DirectRead(&g_qspi_ctrl, &status_reg, LENGTH_ONE);
-    APP_ERR_RET(FSP_SUCCESS != err, err, "\r\n**R_QSPI_DirectRead API FAILED!!!**\r\n");
+    err = R_QSPI_DirectRead(&g_qspi_ctrl, &status_reg, 1);
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
 
-    /* Set the QE bit in the Status register if it has not been set up yet */
+    /* Set the QE bit in the status register if it has not been set up yet */
     if (QE_BIT_ENABLE != (status_reg & QE_BIT_ENABLE))
     {
-        /* Write Enable */
-        write_data[ZERO] = WRITE_ENABLE;
-        err = R_QSPI_DirectWrite(&g_qspi_ctrl, write_data, LENGTH_ONE, false);
-        APP_ERR_RET(FSP_SUCCESS != err, err, "\r\n**R_QSPI_DirectWrite API FAILED!!!**\r\n");
+        /* Write enable */
+        write_data[0] = WRITE_ENABLE;
+        err = R_QSPI_DirectWrite(&g_qspi_ctrl, write_data, 1, false);
+        if (FSP_SUCCESS != err)
+        {
+            return err;
+        }
 
-        /* Write Status register */
-        write_data[ZERO] = WRITE_STATUS_REG;
+        /* Write the status register and set the QE bit to 1 */
+        write_data[0] = WRITE_STATUS_REG;
+        write_data[1] = (uint8_t)(status_reg | QE_BIT_ENABLE);
+        write_data[2] = config_reg;
+        err = R_QSPI_DirectWrite(&g_qspi_ctrl, write_data, 3, false);
+        if (FSP_SUCCESS != err)
+        {
+            return err;
+        }
 
-        /* Set QE bit = 1 */
-        write_data[ONE] = (uint8_t)(status_reg | QE_BIT_ENABLE);
-        write_data[TWO] = config_reg;
-        err = R_QSPI_DirectWrite(&g_qspi_ctrl, write_data, LENGTH_THREE, false);
-        APP_ERR_RET(FSP_SUCCESS != err, err, "\r\n**R_QSPI_DirectWrite API FAILED!!!**\r\n");
-
+        /* Wait until the write operation completes */
         wip.write_in_progress = true;
         while (wip.write_in_progress)
         {
             err = R_QSPI_StatusGet(&g_qspi_ctrl, &wip);
-            APP_ERR_RET(FSP_SUCCESS != err, err, "\r\n**R_QSPI_StatusGet API FAILED!!!**\r\n");
+            if (FSP_SUCCESS != err)
+            {
+                return err;
+            }
         }
 
-        /* Write Disable */
-        write_data[ZERO] = WRITE_DISABLE;
-        err = R_QSPI_DirectWrite(&g_qspi_ctrl, write_data, LENGTH_ONE, false);
-        APP_ERR_RET(FSP_SUCCESS != err, err, "\r\n**R_QSPI_DirectWrite API FAILED!!!**\r\n");
+        /* Write disable */
+        write_data[0] = WRITE_DISABLE;
+        err = R_QSPI_DirectWrite(&g_qspi_ctrl, write_data, 1, false);
+        if (FSP_SUCCESS != err)
+        {
+            return err;
+        }
     }
 
-    /* Enter 4-byte mode in the QSPI device */
-    write_data[ZERO] = ENTER_4BYTE_MODE;
-    err = R_QSPI_DirectWrite(&g_qspi_ctrl, write_data, LENGTH_ONE, false);
-    APP_ERR_RET(FSP_SUCCESS != err, err, "\r\n**R_QSPI_DirectWrite API FAILED!!!**\r\n");
+    /* Enter the 4-byte mode in the QSPI flash device */
+    write_data[0] = ENTER_4BYTE_MODE;
+    err = R_QSPI_DirectWrite(&g_qspi_ctrl, write_data, 1, false);
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
 
-    /* Read Configuration register to verify 4BYTE bit*/
-    write_data[ZERO] = READ_CONFIG_REG;
-    err = R_QSPI_DirectWrite(&g_qspi_ctrl, write_data, LENGTH_ONE, true);
-    APP_ERR_RET(FSP_SUCCESS != err, err, "\r\n**R_QSPI_DirectWrite API FAILED!!!**\r\n");
+    /* Read the configuration register to verify the 4-byte mode bit */
+    write_data[0] = READ_CONFIG_REG;
+    err = R_QSPI_DirectWrite(&g_qspi_ctrl, write_data, 1, true);
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
 
-    err = R_QSPI_DirectRead(&g_qspi_ctrl, &config_reg, LENGTH_ONE);
-    APP_ERR_RET(FSP_SUCCESS != err, err, "\r\n**R_QSPI_DirectRead API FAILED!!!**\r\n");
+    err = R_QSPI_DirectRead(&g_qspi_ctrl, &config_reg, 1);
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
+
     if (FOUR_BYTE_BIT_ENABLE != (config_reg & FOUR_BYTE_BIT_ENABLE))
     {
-        err = FSP_ERR_ABORTED;
-        APP_ERR_RET(FSP_SUCCESS != err, err, "\r\nData mismatched when entering 4-byte mode!!!\r\n");
+        return FSP_ERR_ABORTED;
     }
 
-    /* Enable QPI in the QSPI device */
-    write_data[ZERO] = ENABLE_QPI;
-    err = R_QSPI_DirectWrite(&g_qspi_ctrl, write_data, LENGTH_ONE, false);
-    APP_ERR_RET(FSP_SUCCESS != err, err, "\r\n**R_QSPI_DirectWrite API FAILED!!!**\r\n");
+    /* Enable the QPI mode in the QSPI flash device */
+    write_data[0] = ENABLE_QPI;
+    err = R_QSPI_DirectWrite(&g_qspi_ctrl, write_data, 1, false);
+    if (FSP_SUCCESS != err)
+    {
+        return err;
+    }
 
-    /* Setting QSPI protocol to Quad mode */
+    /* Set the QSPI protocol to the Quad mode */
     R_QSPI->SFMSPC_b.SFMSPI = QSPI_QUAD_SPI_PROTOCOL;
 
-    /* Close QSPI module */
+    /* Close the QSPI module */
     err = R_QSPI_Close(&g_qspi_ctrl);
-    APP_ERR_RET(FSP_SUCCESS != err, err, "\r\n**R_QSPI_Close API FAILED!!!**\r\n");
 
     return err;
 }
 /***********************************************************************************************************************
-* End of function qspi_init
-***********************************************************************************************************************/
+ * End of function qspi_init
+ **********************************************************************************************************************/
 
 /***********************************************************************************************************************
- *  Function Name: erase_qspi_flash
- *  Description  : This function erases the flash memory using lower level flash APIs.
- *  Arguments    : erase_size      The size of flash to be erased
- *  Return Value : FSP_SUCCESS     Upon successful operation
- *                 Any Other Error code apart from FSP_SUCCESS Unsuccessful operation
+ * Function Name: erase_qspi_flash.
+ * Description  : This function erases the QSPI flash device using the lower-level flash APIs.
+ * Arguments    : erase_size                The size of the flash area to be erased.
+ * Return Value : FSP_SUCCESS               Erased successfully.
+ *                Any other error codes     Failed to erase.
  **********************************************************************************************************************/
 fsp_err_t erase_qspi_flash(uint32_t erase_size)
 {
     fsp_err_t err = FSP_SUCCESS;
 
-    /* Open QSPI module */
-    if (MODULE_CLOSE == g_qspi_ctrl.open)
+    /* Open the QSPI module if it is not open yet */
+    if (RESET_VALUE == g_qspi_ctrl.open)
     {
         err = R_QSPI_Open(&g_qspi_ctrl, &g_qspi_cfg);
-        APP_ERR_RET(FSP_SUCCESS != err, err, "\r\n**R_QSPI_Open API FAILED!!!**\r\n");
+        if (FSP_SUCCESS != err)
+        {
+            return err;
+        }
     }
 
-    /* Erase flash */
     if (SPI_FLASH_ERASE_SIZE_CHIP_ERASE == erase_size)
     {
-        APP_PRINT("\r\n\r\nErase the entire qspi flash...\r\n\r\n");
-        APP_PRINT("\r\nThis operation will take several minutes. Please wait!\r\n");
-
+        /* Erase the entire flash */
         err = R_QSPI_Erase(&g_qspi_ctrl, (uint8_t *)QSPI_START_ADDRESS, SPI_FLASH_ERASE_SIZE_CHIP_ERASE);
-        APP_ERR_RET(FSP_SUCCESS != err, err, "\r\n**R_QSPI_Erase API FAILED!!!**\r\n");
+        if (FSP_SUCCESS != err)
+        {
+            return err;
+        }
 
         err = qspi_wait_operation(UINT32_MAX);
-        APP_ERR_RET(FSP_SUCCESS != err, err, "qspi_wait_operation failed!!!\r\n");
-
-        APP_PRINT("\r\n\r\nErased entire QSPI flash successfully!\r\n");
-        APP_PRINT("\r\nPlease FORMAT FILE SYSTEM after erase the entire QSPI flash!\r\n");
+        if (FSP_SUCCESS != err)
+        {
+            return err;
+        }
     }
     else if (QSPI_32KB_BLOCK_SIZE == erase_size)
     {
-        APP_PRINT("\r\n\r\nErase the first 32 KB of the QSPI flash...\r\n\r\n");
-
+        /* Erase the first 32 KB of the flash */
         err = R_QSPI_Erase(&g_qspi_ctrl, (uint8_t *)QSPI_START_ADDRESS, QSPI_32KB_BLOCK_SIZE);
-        APP_ERR_RET(FSP_SUCCESS != err, err, "\r\n**R_QSPI_Erase API FAILED!!!**\r\n");
+        if (FSP_SUCCESS != err)
+        {
+            return err;
+        }
 
         err = qspi_wait_operation(QSPI_TIME_32KB_BLOCK_ERASE);
-        APP_ERR_RET(FSP_SUCCESS != err, err, "qspi_wait_operation failed!!!\r\n");
-
-        APP_PRINT("\r\n\r\nErased the first 32 KB of the QSPI flash successfully!\r\n");
-        APP_PRINT("\r\nPlease FORMAT FILE SYSTEM after erase the first 32 KB of the QSPI flash!\r\n");
+        if (FSP_SUCCESS != err)
+        {
+            return err;
+        }
     }
     else
     {
-        APP_PRINT("\r\n\r\nThis EP only supports erase entire flash or 32 KB flash!\r\n\r\n");
-        return err;
+        return FSP_ERR_INVALID_ARGUMENT;
     }
 
     return err;
 }
 /***********************************************************************************************************************
-* End of function erase_qspi_flash
-***********************************************************************************************************************/
+ * End of function erase_qspi_flash
+ **********************************************************************************************************************/
 
 /***********************************************************************************************************************
- *  Function Name: qspi_wait_operation
- *  Description  : This function waits until QSPI operation completes.
- *  Arguments    : timeout         Maximum waiting time
- *  Return Value : FSP_SUCCESS     Upon successful operation
- *                 FSP_ERR_TIMEOUT Upon time out
- *                 Any Other Error code apart from FSP_SUCCESS Unsuccessful operation
+ * Function Name: qspi_wait_operation.
+ * Description  : This function waits until the QSPI operation completes.
+ * Arguments    : timeout                   The maximum waiting time.
+ * Return Value : FSP_SUCCESS               The operation completed successfully.
+ *                Any other error codes     Failed to get the status of the QSPI flash device.
  **********************************************************************************************************************/
 static fsp_err_t qspi_wait_operation(uint32_t timeout)
 {
-    fsp_err_t          err    = FSP_SUCCESS;
-
+    fsp_err_t err = FSP_SUCCESS;
     spi_flash_status_t status = {RESET_VALUE};
 
     status.write_in_progress = true;
     while (status.write_in_progress)
     {
-        /* Get device status */
-        R_QSPI_StatusGet(&g_qspi_ctrl, &status);
-        APP_ERR_RET(FSP_SUCCESS != err, err, "**R_QSPI_StatusGet API FAILED!!!**\r\n");
-        if(RESET_VALUE == timeout)
+        /* Get the status of the QSPI flash device */
+        err = R_QSPI_StatusGet(&g_qspi_ctrl, &status);
+        if (FSP_SUCCESS != err)
         {
-            err = FSP_ERR_TIMEOUT;
-            APP_ERR_RET(FSP_SUCCESS != err, err, "QSPI time out occurred!!!\r\n");
+            return err;
         }
-        R_BSP_SoftwareDelay(1, QSPI_TIME_UNIT);
-        timeout --;
 
-        APP_PRINT(RESET_VALUE == (timeout % PERIODIC_PRINT_OUT) ? ".":"");
-        APP_PRINT(RESET_VALUE == (timeout % PERIODIC_LINE_FEED) ? "\r\n":"");
+        if (RESET_VALUE == timeout)
+        {
+            return FSP_ERR_TIMEOUT;
+        }
+
+        R_BSP_SoftwareDelay(1, QSPI_TIME_UNIT);
+        timeout--;
     }
 
     return err;
 }
 /***********************************************************************************************************************
-* End of function qspi_wait_operation
-***********************************************************************************************************************/
+ * End of function qspi_wait_operation
+ **********************************************************************************************************************/

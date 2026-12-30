@@ -32,11 +32,11 @@
 	  Verifying Operation section.
 
 2. Software Requirements:
-	Renesas Flexible Software Package (FSP): Version 6.6.0
-	e2 studio: Version 2026-07
+	Renesas Flexible Software Package (FSP): Version 6.7.0
+	e2 studio: Version 2026-10.1
 	LLVM Embedded Toolchain for ARM: Version 22.1.0
 	Terminal Console Application: Tera Term or a similar application
-	SEGGER J-Link RTT Viewer: Version 9.64
+	SEGGER J-Link RTT Viewer: Version 9.96a
 	Socket Application (e.g., sokit version 1.3)
 	Browser Application (e.g., Microsoft Edge, Google Chrome)
 

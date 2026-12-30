@@ -1,44 +1,48 @@
 # Introduction #
-This project demonstrates the basic functionalities of Local Interconnect Network (LIN) on Renesas RA MCUs based on the Renesas FSP. The LIN modules communicate with transceivers that satisfy the ISO9141 protocol. The Master defines four distinct messages, each assigned a unique ID, allowing the user to select and transmit a specific message to the Slave. The Master sends a start frame with the selected ID to retrieve data,  and the Slave responds accordingly. The user can select a baud rate (2400, 4800, 9600, 10400, 14400, 19200) from the application menu. Additionally, the LIN module's baud rate can be configured to other supported values, as specified in the markdown file, by modifying the configuration.xml. For the SAU LIN Slave, users can enter Low Power Mode (Software Standby) via the EP menu and wake up when triggered by the Master.
+
+The example project demonstrates the basic functionalities of LIN on Renesas RA MCUs based on Renesas FSP. The Master defines four distinct messages, each assigned a unique ID, allowing the user to select and transmit a specific message to the Slave. The Master sends a start frame with the selected ID to retrieve data, and the Slave responds accordingly. The user can configure the baud rate to other supported values. The SAU LIN Slave also supports Low Power Mode (Software Standby) and wake-up triggered by the Master.  
 
 **Key Features**
 
 Illustrates how a LIN Master sends and receives messages based on user-selected LIN IDs, along with the corresponding response behavior of the LIN Slave.
 
-**LIN Main Menu**
-1. **Configure Baud Rate**
-2. **Transmit LIN Data**
-3. **Transmit and Receive LIN Data**
-4. **Send a wake-up signal**
+**LIN MASTER MODE**
 
-**LIN Baud Rate Selection**
-- [1]. 2400 bps
-- [2]. 4800 bps
-- [3]. 9600 bps
-- [4]. 10400 bps
-- [5]. 14400 bps
-- [6]. 19200 bps (Default)
+In **Main menu**, the user selects operations to perform.  
+1. Configure baud rate
+2. Transmit LIN data
+3. Transmit and receive LIN data
+4. Send a wake-up signal (Only support in SAU LIN)
 
-**LIN Write Selection**
-- [1]. Frame ID: 0x20
-- [2]. Frame ID: 0x21
-- [3]. Frame ID: 0x22
-- [4]. Frame ID: 0x23
-- [0]. Exit
+In **Configure baud rate menu**, the user can configure the baud rate to other supported values.  
+1. 2400 bps
+2. 4800 bps
+3. 9600 bps
+4. 10400 bps
+5. 14400 bps
+6. 19200 bps (Default)
 
-The **Master** sends messages (Frame IDs 0x20–0x23) based on the user-selected LIN IDs. Upon receiving the data, the **Slave** processes the message and prints the corresponding data to the terminal.
+In **Write menu**, the **LIN Master** sends messages (Frame IDs 0x20–0x23) based on the user-selected LIN IDs. Upon receiving the data, the **Slave** processes the message and prints the corresponding data to the terminal.  
+1. Frame ID: 0x20
+2. Frame ID: 0x21
+3. Frame ID: 0x22
+4. Frame ID: 0x23
+0. Exit
 
-**LIN Read Selection**
+In **Read menu**, the **LIN Master** sends specific Frame IDs (0x10–0x13) to request data from the **LIN Slave**. The **LIN Slave** detects the corresponding Frame ID and responds with a 2-byte predefined message, providing the requested information.
+1. Frame ID: 0x10
+2. Frame ID: 0x11
+3. Frame ID: 0x12
+4. Frame ID: 0x13
+0. Exit
 
-- [1]. Frame ID: 0x10
-- [2]. Frame ID: 0x11
-- [3]. Frame ID: 0x12
-- [4]. Frame ID: 0x13
-- [0]. Exit
+**LIN SLAVE MODE**  
 
-The **Master** sends specific Frame IDs (0x10–0x13) to request data from the **Slave**. The **Slave** detects the corresponding Frame ID and responds with a 2-byte predefined message, providing the requested information.
+In **Main menu**, the user selects operations to perform or wait for **LIN Master** communication.  
+1. Configure baud rate
+2. Enter software standby mode (Only support in SAU LIN)  
 
-**Note on Module Differences:**
+**Note on Module Differences:**  
 
 In this example, there are key differences between SCI LIN, SCI B LIN and SAU LIN simplementations:
 
@@ -48,21 +52,18 @@ In this example, there are key differences between SCI LIN, SCI B LIN and SAU LI
 - **LIN Wake-Up Signal:**  
   This functionality is available only on **SAU LIN**. The LIN wake-up signal is used to bring nodes out of a low-power state when activity is detected on the bus. The wake-up signal is transmitted by the Master, and all Slaves on the bus receive it. After receiving the wake-up signal, each Slave monitors the subsequent header and responds only if the PID (Protected Identifier) matches one that the Slave is configured to respond to.
 
-Please refer to the [Example Project Usage Guide](https://github.com/renesas/ra-fsp-examples/blob/master/example_projects/Example%20Project%20Usage%20Guide.pdf)
-for general information on example projects and [readme.txt](./readme.txt) for specifics of operation.
+Please refer to the [Example Project Usage Guide](https://github.com/renesas/ra-fsp-examples/blob/master/example_projects/Example%20Project%20Usage%20Guide.pdf) for general information on example projects.
 
-## Required Resources ##
-
+## Required Resources ##  
 To build and run this example project, the following resources are needed.
 
-### Hardware Requirements ###
-
+### Hardware Requirements ###  
 - Supported RA boards
 
 | Module name | Supported RA boards                                                                          |
 |-------------|----------------------------------------------------------------------------------------------|
-| SAU LIN     | FPB-RA0E2                                                                                    |
-| SCI B LIN   | EK-RA8M1, EK-RA8D1, EK-RA8D2, EK-RA8E2, EK-RA8M2, FPB-RA8E1, MCK-RA8T1, MCK-RA8T2            |
+| SAU LIN     | FPB-RA0E1, FPB-RA0E2, FPB-RA0E3, FPB-RA0L1                                                   |
+| SCI B LIN   | EK-RA8M1, EK-RA8D1, EK-RA8D2, EK-RA8E2, EK-RA8M2, FPB-RA8E1, MCK-RA8T1, MCK-RA8T2, MCK-RA6T2 |
 | SCI LIN     | EK-RA4C1, EK-RA4L1                                                                           |
 
 - 2 x RA boards
@@ -77,92 +78,114 @@ To build and run this example project, the following resources are needed.
 
 ### Hardware Connections ###
 
-| Board     | Pin Name | Pin Number       |
-|-----------|----------|------------------|
-| FPB-RA0E2 | RX_PIN   | P403 (J1, Pin 4) |
-|           | TX_PIN   | P402 (J1, Pin 3) |
-|           | P3V3     | 3V3  (J3, Pin 4) |
-|           | GND      | GND  (J3, Pin 6) |
+| Board     | Pin Name | Pin Number   |
+|-----------|----------|--------------|
+| FPB-RA0E1 | RX_PIN   | P110 (J2:19) |
+|           | TX_PIN   | P109 (J2:18) |
+|           | P3V3     | 3V3  (J3:4)  |
+|           | GND      | GND  (J3:6)  |
 
-| Board    | Pin Name | Pin Number         |
-|----------|----------|--------------------|
-| EK-RA8M1 | RX_PIN   | P610 (J54 Pin 22)  |
-|          | TX_PIN   | P609 (J54 Pin 16)  |
-|          | P3V3     | 3V3  (J54, Pin 1)  |
-|          | GND      | GND  (J54, Pin 39) |
+| Board     | Pin Name | Pin Number   |
+|-----------|----------|--------------|
+| FPB-RA0E2 | RX_PIN   | P403 (J1:4)  |
+|           | TX_PIN   | P402 (J1:3)  |
+|           | P3V3     | 3V3  (J3:4)  |
+|           | GND      | GND  (J3:6)  |
 
-| Board    | Pin Name | Pin Number        |
-|----------|----------|-------------------|
-| EK-RA4C1 | RX_PIN   | P401 (J1, Pin 4)  |
-|          | TX_PIN   | P400 (J1, Pin 3)  |
-|          | P3V3     | VCC  (J1, Pin 1)  |
-|          | GND      | VSS  (J1, pin 25) |
+| Board     | Pin Name | Pin Number   |
+|-----------|----------|--------------|
+| FPB-RA0E3 | RX_PIN   | P100 (J2:7)  |
+|           | TX_PIN   | P101 (J2:6)  |
+|           | P3V3     | 3V3  (J21:4) |
+|           | GND      | GND  (J21:6) |
 
-**Note**: For EK-RA4C1, the user must place jumper J6 on pins 2-3, J8 on pins 1-2, J9 on pins 2-3 and turn OFF SW4-4 to use the on-board debug functionality.
+| Board     | Pin Name | Pin Number   |
+|-----------|----------|--------------|
+| FPB-RA0L1 | RX_PIN   | P110 (J2:3)  |
+|           | TX_PIN   | P109 (J2:2)  |
+|           | P3V3     | VCC  (J1:9)  |
+|           | GND      | VSS  (J1:6)  |
 
-| Board    | Pin Name | Pin Number        |
-|----------|----------|-------------------|
-| EK-RA4L1 | RX_PIN   | P401 (J4, Pin 5)  |
-|          | TX_PIN   | P400 (J4, Pin 6)  |
-|          | P3V3     | VCC  (J4, Pin 1)  |
-|          | GND      | VSS  (J4, Pin 25) |
+| Board    | Pin Name | Pin Number    |
+|----------|----------|---------------|
+| EK-RA4C1 | RX_PIN   | P401 (J1:4)   |
+|          | TX_PIN   | P400 (J1:3)   |
+|          | P3V3     | VCC  (J1:1)   |
+|          | GND      | VSS  (J1:25)  |
 
-| Board    | Pin Name | Pin Number         |
-|----------|----------|--------------------|
-| EK-RA8D1 | RX_PIN   | P610 (J55, Pin 3)  |
-|          | TX_PIN   | P609 (J55, Pin 1)  |
-|          | P3V3     | 3V3  (J55, Pin 2)  |
-|          | GND      | GND  (J55, Pin 20) |
+| Board    | Pin Name | Pin Number    |
+|----------|----------|---------------|
+| EK-RA4L1 | RX_PIN   | P401 (J4:5)   |
+|          | TX_PIN   | P400 (J4:6)   |
+|          | P3V3     | VCC  (J4:1)   |
+|          | GND      | VSS  (J4:25)  |
 
-**Note**: For EK-RA8D1, user need to turn ON SW1-1 to use P609 and P610 in UART mode.
-Please note that SW1‑7 must remain OFF when SW1‑1 is set to ON.
+| Board    | Pin Name | Pin Number    |
+|----------|----------|---------------|
+| EK-RA8M1 | RX_PIN   | P610 (J54:22) |
+|          | TX_PIN   | P609 (J54:16) |
+|          | P3V3     | 3V3  (J54:1)  |
+|          | GND      | GND  (J54:39) |
 
-| Board    | Pin Name | Pin Number        |
-|----------|----------|-------------------|
-| EK-RA8D2 | RX_PIN   | P602 (J4, Pin 8)  |
-|          | TX_PIN   | P603 (J4, Pin 4)  |
-|          | P3V3     | 3V3  (J4, Pin 1)  |
-|          | GND      | GND  (J4, Pin 19) |
+| Board    | Pin Name | Pin Number    |
+|----------|----------|---------------|
+| EK-RA8D1 | RX_PIN   | P610 (J55:3)  |
+|          | TX_PIN   | P609 (J55:1)  |
+|          | P3V3     | 3V3  (J55:2)  |
+|          | GND      | GND  (J55:20) |
 
-| Board    | Pin Name | Pin Number         |
-|----------|----------|--------------------|
-| EK-RA8E2 | RX_PIN   | P610 (J14, Pin 9)  |
-|          | TX_PIN   | P609 (J14, Pin 11) |
-|          | P3V3     | 3V3  (J14, Pin 1)  |
-|          | GND      | GND  (J14, Pin 26) |
+| Board    | Pin Name | Pin Number    |
+|----------|----------|---------------|
+| EK-RA8D2 | RX_PIN   | P602 (J4:8)   |
+|          | TX_PIN   | P603 (J4:4)   |
+|          | P3V3     | 3V3  (J4:1)   |
+|          | GND      | GND  (J4:19)  |
 
-| Board    | Pin Name | Pin Number        |
-|----------|----------|-------------------|
-| EK-RA8M2 | RX_PIN   | P602 (J3, Pin 40) |
-|          | TX_PIN   | P603 (J37, Pin 3) |
-|          | P3V3     | 3V3  (J3, Pin 1)  |
-|          | GND      | GND  (J3, Pin 39) |
+| Board    | Pin Name | Pin Number    |
+|----------|----------|---------------|
+| EK-RA8E2 | RX_PIN   | P610 (J14:9)  |
+|          | TX_PIN   | P609 (J14:11) |
+|          | P3V3     | 3V3  (J14:1)  |
+|          | GND      | GND  (J14:26) |
 
-| Board     | Pin Name | Pin Number        |
-|-----------|----------|-------------------|
-| FPB-RA8E1 | RX_PIN   | P610 (J3, Pin 14) |
-|           | TX_PIN   | P609 (J3, Pin 13) |
-|           | P3V3     | 3V3  (J3, Pin 1)  |
-|           | GND      | GND  (J3, Pin 20) |
+| Board    | Pin Name | Pin Number    |
+|----------|----------|---------------|
+| EK-RA8M2 | RX_PIN   | P602 (J3:40)  |
+|          | TX_PIN   | P603 (J37:3)  |
+|          | P3V3     | 3V3  (J3:1)   |
+|          | GND      | GND  (J3:39)  |
 
-| Board     | Pin Name | Pin Number         |
-|-----------|----------|--------------------|
-| MCK-RA8T1 | RX_PIN   | P610 (CN4, Pin 27) |
-|           | TX_PIN   | P609 (CN1, Pin 27) |
-|           | P3V3     | VCC  (CN1, Pin 23) |
-|           | GND      | VSS  (CN1, Pin 25) |
+| Board     | Pin Name | Pin Number   |
+|-----------|----------|--------------|
+| FPB-RA8E1 | RX_PIN   | P610 (J3:14) |
+|           | TX_PIN   | P609 (J3:13) |
+|           | P3V3     | 3V3  (J3:1)  |
+|           | GND      | GND  (J3:20) |
 
-| Board     | Pin Name | Pin Number         |
-|-----------|----------|--------------------|
-| MCK-RA8T2 | RX_PIN   | P602 (CN1, Pin 31) |
-|           | TX_PIN   | P603 (CN1, Pin 33) |
-|           | P3V3     | 3V3  (CN1, Pin 23) |
-|           | GND      | GND  (CN1, Pin 25) |
+| Board     | Pin Name | Pin Number    |
+|-----------|----------|---------------|
+| MCK-RA6T2 | RX_PIN   | PA10 (CN6:3)  |
+|           | TX_PIN   | PA09 (CN7:31) |
+|           | P3V3     | VCC  (CN7:23) |
+|           | GND      | VSS  (CN7:25) |
 
+| Board     | Pin Name | Pin Number    |
+|-----------|----------|---------------|
+| MCK-RA8T1 | RX_PIN   | P610 (CN4:27) |
+|           | TX_PIN   | P609 (CN1:27) |
+|           | P3V3     | VCC  (CN1:23) |
+|           | GND      | VSS  (CN1:25) |
+
+| Board     | Pin Name | Pin Number    |
+|-----------|----------|---------------|
+| MCK-RA8T2 | RX_PIN   | P602 (CN1:31) |
+|           | TX_PIN   | P603 (CN1:33) |
+|           | P3V3     | 3V3  (CN1:23) |
+|           | GND      | GND  (CN1:25) |
 
 Please refer to the RX_PIN, TX_PIN, P3V3, and GND assignments above for the connections below:
 
-![hardware_connection](images/lin_connection.png "Lin Connection")
+![hardware_connection](images/lin_connection.png "Lin Hardware Connection")
 
 Note:
 
@@ -171,7 +194,7 @@ Note:
 - The RX pin of LIN transceiver requires an external pull-up resistor connected to the microcontroller supply to define the output voltage level (as shown in the image above).
 - For LIN transceiver Master Mode, the resistor at JP2 (MODE) must be relocated to the right side: Removing the resistor at the left side and soldering it at the right side.
 
-### Hardware configuration ###
+### Hardware Configuration ###
 
 **LIN transceiver settings**
 
@@ -180,13 +203,29 @@ Note:
 | JP1   | VCC SEL | Left    | Power supply voltage selection: Left position (3.3V), Right position (5V).              |
 | JP2   | MODE    | Left    | Communication mode selection: Left position (Slave mode), Right position (Master mode). |
 
+For FPB-RA0E2:
+  - The user must close E46, E47 to use J-Link OB VCOM for Serial Terminal (UART).
+
+For FPB-RA0E3:
+  - The user must turn OFF S3 to use the on-board debug functionality.
+
+For FPB-RA0L1: 
+  - The user must place jumper J9 on pins 1-2 to use the on-board debug functionality.
+  - The user must close E28, E29 to use J-Link OB VCOM for Serial Terminal (UART).
+
+For EK-RA4C1:
+  - The user must place jumper J6 on pins 2-3, J8 on pins 1-2, J9 on pins 2-3 and turn OFF SW4-4 to use the on-board debug functionality.
+
+For EK-RA8D1: 
+  - The user must turn ON SW1-1 to use P609 and P610 in UART mode.
+  - Please note that SW1‑7 must remain OFF when SW1‑1 is set to ON.
+
 ### Software Requirements ###
 
-- Renesas Flexible Software Package (FSP): Version 6.6.0
-- e2 studio: Version 2026-07
-- GCC ARM Embedded Toolchain: Version 13.2.1.arm-13-7
-- Serial Terminal Console Application: Tera Term or a similar application
-- SEGGER J-Link RTT Viewer: Version 9.64
+- Renesas Flexible Software Package (FSP): Version 6.7.0
+- e2 studio: Version 2026-10.1
+- LLVM Embedded Toolchain for ARM: Version 22.1.0
+- Terminal Console Application: Tera Term or a similar application
 
 Refer to the software required section in [Example Project Usage Guide](https://github.com/renesas/ra-fsp-examples/blob/master/example_projects/Example%20Project%20Usage%20Guide.pdf)
 
@@ -248,7 +287,8 @@ List all the various modules that are used in this example project. Refer to the
 
 ## Module Configuration Notes ##
 
-This section describes FSP configuration properties that are important or different from those selected by default.
+This section describes FSP configuration properties that are important or different from those selected by default.  
+**Note: The configuration shown in this document is based on the original target board (e.g., EK-RA8D2). Some settings may differ on other supported boards due to hardware differences.** 
 
 ### SAU LIN Configuration
 
@@ -359,20 +399,30 @@ The table below lists the FSP provided API used at the application layer in this
 | 17 | R_TAU_Close                  | R_GPT_Close                    | R_GPT_Close                  | Close timer module                                              |
 
 ## Verifying Operation ##
+* Import, generate, and build the example project.
+* Before running the example project, make sure [Hardware Connections](#hardware-connections) are completed.
+* Open a serial terminal application (e.g., Tera Term) to view output log, configure the settings as shown below:
+    * To make sure the received data shows properly, the user needs to set:
+        * [Setup] -> [Terminal...] -> [New-line] -> Select [Receive: CR] & [Transmit: CR].
+    * To echo back characters typed in Tera Term, the user needs to enable it through:
+        * [Setup] -> [Terminal...] -> Check [Local echo].
+    * The configuration parameters of the serial port on the serial terminal application:
+        * Port: The port is provided by the J-Link On-Board.
+        * Speed: 115200
+        * Data: 8 bit
+        * Parity: none
+        * Stop bits: 1 bit
+        * Flow control: none
+* Debug or flash the EP to the RA board.
+* The user selects the appropriate option in the EP menu to initiate the LIN example operation. For further details, please refer to the image below.
 
-1. Import the project into e2 studio, generate project content, build, and flash the compiled project onto the RA board.
-2. Open a terminal application (e.g., Tera Term or SEGGER RTT Viewer) on the host PC and connect to the RA board’s debug port.  
-   - Note: For using the serial terminal:
-        - Please ensure that the connection to the SEGGER J-Link RTT Viewer has been terminated.
-        - The COM port is provided by the J-Link onboard, with a baud rate of 115200 bps, a data length of 8 bits, no parity check, one stop bit, and no flow control.
-        - To echo back typed content in Tera Term, go to [Setup] -> [Terminal...] and check [Local echo].
-3. The user selects the appropriate option in the EP menu to initiate the LIN example operation. For further details, please refer to the image below.
+### The images below showcase the output log ###
 
-### The below images showcase the output on the terminal application ###
+Note: Execution results may vary depending on the supported features and hardware capabilities of each board. The following example shows the execution output on the FPB-RA0E2 (support SAU LIN) board:
 
 **The EP information**
 
-![The EP Information](images/lin_ep_information.png "The EP Information")
+![The EP information](images/lin_ep_information.png "The EP information")
 
 **The user selects the baud rate to change**: Ensure that both the Master and Slave boards are configured with the same baud rate.
 
@@ -388,24 +438,9 @@ The table below lists the FSP provided API used at the application layer in this
 
 **This applies only to SAU LIN: To initiate Software Standby mode, the user inputs '2' on the slave board. To wake the slave device, the user inputs '4' on the master board.**
 
-![Master reads](images/lin_wakeup.png "Master reads")
+![LIN wakeup](images/lin_wakeup.png "LIN wakeup")
 
 ## Special Topics ##
-
-### Select Display Terminal
-
-Information can be displayed using either the SEGGER J-Link RTT Viewer or a serial terminal (UART) via J-Link OB VCOM, depending on availability. If J-Link OB VCOM is unsupported, the example project defaults to the SEGGER J-Link RTT Viewer. If supported, it defaults to the serial terminal (UART).
-
-The board supports J-Link OB VCOM: EK-RA8M1, FPB-RA0E2, EK-RA8D1, EK-RA8D2, EK-RA8E2, EK-RA8M2, FPB-RA8E1, MCK-RA8T1, MCK-RA8T2, EK-RA4C1, EK-RA4L1.
-
-**For UART via J-Link OB VCOM**: Define `USE_VIRTUAL_COM=1`
-
-**For J-Link RTT Viewer**: Define `USE_VIRTUAL_COM=0` (When using the SEGGER J-Link RTT Viewer, the RTT block address may be required to observe the EP's operation. Find the address
-    for the _SEGGER_RTT variable in the .map file (e2studio\Debug).)
-
-Set this in **Project Properties** -> **C/C++ Build** -> **Settings** -> **Tool Settings** -> **GNU ARM Cross C Compiler** -> **Preprocessor**.
-
-![USE_VIRTUAL_COM settings](images/use_virtual_com_setting.png "USE_VIRTUAL_COM settings")
 
 ### ID Filter Configuration for SCI LIN EP
 
@@ -451,3 +486,7 @@ This configuration ensures that received messages with a PID matching either the
   - **Bit 3 Check:**
     - For `0x11` (`0001 0001`), bit 3 is `0`.
     - **Result:** The bit values match, allowing the identifier to pass through the filter.
+
+### FPB-RA0E3 limitations
+
+Due to the limited RAM size (2 KB), Serial Terminal is not supported on FPB-RA0E3.

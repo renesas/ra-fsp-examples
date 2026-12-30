@@ -1,8 +1,12 @@
 /***********************************************************************************************************************
-* Copyright (c) 2020 - 2024 Renesas Electronics Corporation and/or its affiliates
-*
-* SPDX-License-Identifier: BSD-3-Clause
-***********************************************************************************************************************/
+ * File Name    : hal_entry.c
+ * Description  : Contains data structures and functions used in hal_entry.c.
+ **********************************************************************************************************************/
+/***********************************************************************************************************************
+ * Copyright (c) 2020 - 2026 Renesas Electronics Corporation and/or its affiliates
+ *
+ * SPDX-License-Identifier: BSD-3-Clause
+ **********************************************************************************************************************/
 
 #include "hal_data.h"
 
@@ -21,15 +25,20 @@ void hal_entry(void)
 {
     /* TODO: add your own code here */
 
-    /* Wake up 2nd core if this is first core and we are inside a multicore project. */
-#if (0 == _RA_CORE) && (1 == BSP_MULTICORE_PROJECT) && !BSP_TZ_NONSECURE_BUILD
+    /* Wake up 2nd core if this is primary core and we are inside a multicore project. */
+#if (0 == BSP_SECONDARY_CORE_BUILD) && (1 == BSP_MULTICORE_PROJECT) && !BSP_TZ_NONSECURE_BUILD
 
 #if BSP_TZ_SECURE_BUILD
     /* Take semaphore so 2nd core can clear it */
     R_BSP_IpcSemaphoreTake(&g_core_start_semaphore);
 #endif
 
-    R_BSP_SecondaryCoreStart();
+  #if (_RA_CORE != CPU0)
+    R_BSP_CPU0_Start();
+  #endif
+  #if (_RA_CORE != CPU1)
+    R_BSP_CPU1_Start();
+  #endif
 
 #if BSP_TZ_SECURE_BUILD
     /* Wait for 2nd core to start and clear semaphore */
@@ -40,11 +49,10 @@ void hal_entry(void)
 #endif
 #endif
 
-#if (1 == _RA_CORE) && (1 == BSP_MULTICORE_PROJECT) && BSP_TZ_SECURE_BUILD
-    /* Signal to 1st core that 2nd core has started */
+#if (1 == BSP_SECONDARY_CORE_BUILD) && (1 == BSP_MULTICORE_PROJECT) && BSP_TZ_SECURE_BUILD
+    /* Signal to primary core that 2nd core has started */
     R_BSP_IpcSemaphoreGive(&g_core_start_semaphore);
 #endif
-
 
 #if BSP_TZ_SECURE_BUILD
     /* Enter non-secure code */

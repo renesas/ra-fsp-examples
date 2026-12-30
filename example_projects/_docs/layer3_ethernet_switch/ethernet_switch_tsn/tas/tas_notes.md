@@ -56,7 +56,8 @@ geometry, and shared gate schedule remain compile-time configuration.
 
 | # | Board | MCU | Board-Specific Guide |
 |---|-------|-----|----------------------|
-| 1 | MCK-RA8T2 | R7KA8T2LFECAC | [MCK-RA8T2 Guide](tas_board_specific_notes.md#mck-ra8t2--board-specific-guide) |
+| 1 | MCK-RA8T2 | R7KA8T2LFECAC | [MCK-RA8T2 Guide](tas_board_specific_notes.md#ra8t2-mck) |
+| 2 | EK-RA8T2 | R7KA8T2LFECAC | [EK-RA8T2 Guide](tas_board_specific_notes.md#ek-ra8t2) |
 
 </div><br>
 

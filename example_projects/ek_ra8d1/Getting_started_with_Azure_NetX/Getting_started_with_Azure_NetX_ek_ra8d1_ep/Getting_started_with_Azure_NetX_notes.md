@@ -48,7 +48,7 @@ To build and run the NetX_tcp_udp example project, the following resources are n
 * Renesas Flexible Software Package (FSP): Version 6.7.0
 * e2 studio: Version 2026-10.1
 * GCC ARM Embedded Toolchain: Version 15.3.1.arm-15-149
-* Terminal Console Application: Tera Term version 4.99 or SEGGER RTT J-Link Viewer version 7.98g
+* Terminal Console Application: Tera Term version 4.99 or SEGGER RTT J-Link Viewer version 9.96a
 * Web Browser Application: Microsoft Edge, Google Chrome.
 * Socket Application: Sokit.
 

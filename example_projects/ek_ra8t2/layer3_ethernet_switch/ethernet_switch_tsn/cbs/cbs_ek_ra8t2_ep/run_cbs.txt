@@ -1,0 +1,71 @@
+@echo off
+cd /d "%~dp0"
+chcp 65001 >nul
+title CBS Example - Windows Setup
+
+echo ==================================================
+echo           CBS Example - Windows Setup
+echo ==================================================
+echo.
+
+echo [1/4] Checking Python...
+python --version >nul 2>&1
+if %errorLevel% neq 0 (
+    echo [ERROR] Python is not installed!
+    echo Download: https://www.python.org/downloads/
+    pause
+    exit /b 1
+)
+for /f "tokens=*" %%i in ('python --version') do echo [OK] %%i
+
+echo.
+echo [2/4] Checking Npcap...
+reg query "HKLM\SOFTWARE\Npcap" >nul 2>&1
+if %errorLevel% neq 0 reg query "HKLM\SOFTWARE\WOW6432Node\Npcap" >nul 2>&1
+if %errorLevel% neq 0 (
+    echo [WARNING] Npcap is not installed!
+    echo Download: https://npcap.com
+    echo Make sure to check "WinPcap API-compatible Mode" during install
+    choice /C YN /M "Continue anyway?"
+    if errorlevel 2 (
+        start https://npcap.com
+        pause
+        exit /b 1
+    )
+) else (
+    echo [OK] Npcap is installed
+)
+
+echo.
+echo [3/4] Setting up virtual environment...
+if not exist "venv\" (
+    python -m venv venv
+    echo [OK] Virtual environment created
+) else (
+    echo [OK] Virtual environment already exists
+)
+
+call venv\Scripts\activate.bat
+
+echo.
+echo [4/4] Installing dependencies...
+pip show scapy >nul 2>&1
+if %errorLevel% neq 0 (
+    pip install scapy --quiet
+    echo [OK] Scapy installed
+) else (
+    echo [OK] Scapy already installed
+)
+
+echo.
+echo ================================================
+echo Starting cbs_example_win.py
+echo Press Ctrl+C to stop
+echo ================================================
+echo.
+
+python cbs_example_win.py
+
+echo.
+echo Program finished.
+pause

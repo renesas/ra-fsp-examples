@@ -65,7 +65,8 @@ SEGGER RTT. Use the RTT console's `gptp prio` command to change the local BMCA p
 
 | # | Board | MCU | J-Link OB VCOM | Role Support | Board-Specific Guide |
 |---|-------|-----|----------------|--------------|-----------------------|
-| 1 | MCK-RA8T2 | R7KA8T2LFECAC | ☑ | Grand Master, Bridge, Device | [MCK-RA8T2 Guide](gptp_board_specific_notes.md#mck-ra8t2--board-specific-guide) |
+| 1 | MCK-RA8T2 | R7KA8T2LFECAC | ☑ | Grand Master, Bridge, Device | [MCK-RA8T2 Guide](gptp_board_specific_notes.md#ra8t2-mck) |
+| 2 | EK-RA8T2 | R7KA8T2LFECAC | ☑ | Grand Master, Bridge, Device | [EK-RA8T2 Guide](gptp_board_specific_notes.md#ek-ra8t2) |
 
 </div><br>
 
@@ -78,8 +79,8 @@ SEGGER RTT. Use the RTT console's `gptp prio` command to change the local BMCA p
 
 #### Required Boards
 
-* 3 × MCK-RA8T2 boards for the default use case (1 Grand Master + 1 Bridge + 1 TSN Device).
-* Additional MCK-RA8T2 boards can be added to the chain using the same firmware image.
+* 3 × [supported boards](#supported-boards) of the same type for the default use case (1 Grand Master + 1 Bridge + 1 TSN Device).
+* Additional boards of the same type can be added to the chain using the same firmware image.
 
 #### Additional Hardware
 
@@ -122,7 +123,7 @@ None.
 **Optional** — an independent, hardware-level cross-check of synchronization accuracy on top of
 the role-specific RTT status (see [Execution Output](#execution-output)).
 
-Every MCK-RA8T2 board outputs the pulse signal named `GPTP1_PPS` on the same pin, so probing is
+Every supported board outputs the pulse signal named `GPTP1_PPS` on the same pin, so probing is
 identical on all three boards. The pin is driven by the gPTP hardware timer, not by application
 code. In the middleware version supplied with this EP, `GPTP_OUTPUT_PULSE_PERIOD` is hard-coded to
 `GPTP_PULSE_PERIOD_MSEC`, so the output pulse repeats every **1 ms** despite the signal name.

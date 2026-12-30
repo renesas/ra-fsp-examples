@@ -11,9 +11,9 @@
         in e² studio. The error LED will turn on if an error occurs.
 
 2. Software Requirements:
-	Renesas Flexible Software Package (FSP): Version 6.6.0
-        e2 studio: Version 2026-07
-    GCC ARM Embedded Toolchain: Version 13.2.1.arm-13-7
+	Renesas Flexible Software Package (FSP): Version 6.7.0
+        e2 studio: Version 2026-10.1
+    GCC ARM Embedded Toolchain: Version 15.3.1.arm-15-149
     Terminal Console Application: Tera Term or a similar application
 
 3. Hardware Requirements:

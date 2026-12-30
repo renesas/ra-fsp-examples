@@ -47,7 +47,7 @@ void hcdc_acm_thread_entry(void)
     app_rtt_print_data(RTT_OUTPUT_MESSAGE_BANNER, RESET_VALUE, NULL);
 
     /* ux_system_initialization */
-    status = _ux_system_initialize(g_ux_pool_memory, MEMPOOL_SIZE, UX_NULL, RESET_VALUE);
+    status = ux_system_initialize(g_ux_pool_memory, MEMPOOL_SIZE, UX_NULL, RESET_VALUE);
     if (UX_SUCCESS != status)
     {
         PRINT_ERR_STR("_UX_SYSTEM_INITIALIZE API FAILED..");

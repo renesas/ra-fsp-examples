@@ -1,9 +1,9 @@
 /***********************************************************************************************************************
  * File Name    : kint_ep.h
- * Description  : Contains data structures and functions used in kint_ep.h
+ * Description  : Contains declarations of data structures and functions used in kint_ep.c.
  **********************************************************************************************************************/
 /***********************************************************************************************************************
- * Copyright (c) 2020 - 2024 Renesas Electronics Corporation and/or its affiliates
+ * Copyright (c) 2020 - 2026 Renesas Electronics Corporation and/or its affiliates
  *
  * SPDX-License-Identifier: BSD-3-Clause
  **********************************************************************************************************************/
@@ -11,11 +11,16 @@
 #ifndef KINT_EP_H_
 #define KINT_EP_H_
 
+#include "hal_data.h"
+
+/* Macro for the reset value */
+#define RESET_VALUE                 (0x00)
+
 /* Channel masks */
 typedef enum
 {
     CH_MASK_0 = 0x01,
-    CH_MAKS_1 = 0x02,
+    CH_MASK_1 = 0x02,
     CH_MASK_2 = 0x04,
     CH_MASK_3 = 0x08,
     CH_MASK_4 = 0x10,
@@ -23,27 +28,6 @@ typedef enum
     CH_MASK_6 = 0x40,
     CH_MASK_7 = 0x80
 } channel_mask_t;
-
-/* For RTT Viewer display of column number in ASCII */
-typedef enum
-{
-    COL_DISP_A_ = 0x41, COL_DISP_B_ = 0x42
-} col_identifier_t;
-
-/* User specific macro */
-
-#define ERR_MSG_FRAME(str1, str2)       (#str1 #str2)
-
-/* Check IO-port API return and trap error (if any error occurs) cleans up and display failure details on RTT Viewer */
-#define VALIDATE_IO_PORT_API(err,API)   ({(err) = (API);                                    \
-                                        if (FSP_SUCCESS != (err))                           \
-										{                                                   \
-                                        	/* Close KINT Module */                         \
-                                        	de_init_kint();                                 \
-                                        	APP_ERR_PRINT(ERR_MSG_FRAME(#API , : Failed));  \
-                                        	/* Trap here */                                 \
-                                        	APP_ERR_TRAP(err);                              \
-                                        }})
 
 #if defined (BOARD_RA2A1_EK)
 #define KEYPAD_PORT                 ((bsp_io_port_t) BSP_IO_PORT_03)
@@ -60,6 +44,10 @@ typedef enum
 #define ROW_A_BIT                   (1U)  /* P301 */
 #define ROW_B_BIT                   (2U)  /* P302 */
 
+/* KINT channel mask of the columns */
+#define COL_A_CH_MASK               (CH_MASK_6)
+#define COL_B_CH_MASK               (CH_MASK_7)
+
 #elif defined (BOARD_RA6T1_RSSK)
 #define KEYPAD_PORT                 ((bsp_io_port_t) BSP_IO_PORT_01)
 
@@ -74,6 +62,10 @@ typedef enum
 #define COL_B_BIT                   (3U)  /* P103 */
 #define ROW_A_BIT                   (1U)  /* P101 */
 #define ROW_B_BIT                   (2U)  /* P102 */
+
+/* KINT channel mask of the columns */
+#define COL_A_CH_MASK               (CH_MASK_0)
+#define COL_B_CH_MASK               (CH_MASK_3)
 
 #elif defined (BOARD_RA2E2_EK)
 #define KEYPAD_PORT                 ((bsp_io_port_t) BSP_IO_PORT_01)
@@ -90,6 +82,10 @@ typedef enum
 #define ROW_A_BIT                   (11U) /* P111 */
 #define ROW_B_BIT                   (12U) /* P112 */
 
+/* KINT channel mask of the columns */
+#define COL_A_CH_MASK               (CH_MASK_0)
+#define COL_B_CH_MASK               (CH_MASK_1)
+
 #elif defined (BOARD_RA6T2_MCK)
 #define KEYPAD_PORT                 ((bsp_io_port_t) BSP_IO_PORT_10)
 
@@ -105,7 +101,11 @@ typedef enum
 #define ROW_A_BIT                   (10U) /* PA10 */
 #define ROW_B_BIT                   (11U) /* PA11 */
 
-#elif defined (BOARD_RA2E3_FPB)
+/* KINT channel mask of the columns */
+#define COL_A_CH_MASK               (CH_MASK_0)
+#define COL_B_CH_MASK               (CH_MASK_1)
+
+#elif defined (BOARD_RA2E3_FPB) || defined (BOARD_RA2T1_FPB)
 #define KEYPAD_PORT                 ((bsp_io_port_t) BSP_IO_PORT_01)
 
 /* Keypad pin details */
@@ -119,6 +119,10 @@ typedef enum
 #define COL_B_BIT                   (1U)  /* P101 */
 #define ROW_A_BIT                   (2U)  /* P102 */
 #define ROW_B_BIT                   (3U)  /* P103 */
+
+/* KINT channel mask of the columns */
+#define COL_A_CH_MASK               (CH_MASK_0)
+#define COL_B_CH_MASK               (CH_MASK_1)
 
 #elif defined (BOARD_RA2L2_EK)
 #define KEYPAD_PORT                 ((bsp_io_port_t) BSP_IO_PORT_01)
@@ -135,6 +139,10 @@ typedef enum
 #define ROW_A_BIT                   (1U)  /* P101 */
 #define ROW_B_BIT                   (2U)  /* P102 */
 
+/* KINT channel mask of the columns */
+#define COL_A_CH_MASK               (CH_MASK_3)
+#define COL_B_CH_MASK               (CH_MASK_6)
+
 #else
 #define KEYPAD_PORT                 ((bsp_io_port_t) BSP_IO_PORT_01)
 
@@ -150,35 +158,25 @@ typedef enum
 #define ROW_A_BIT                   (1U)  /* P101 */
 #define ROW_B_BIT                   (2U)  /* P102 */
 
-#endif
+/* KINT channel mask of the columns */
+#define COL_A_CH_MASK               (CH_MASK_6)
+#define COL_B_CH_MASK               (CH_MASK_7)
 
-/* Row pins set as LOW */
-#define ROW_A_LOW()                 (VALIDATE_IO_PORT_API(err,\
-                                     R_IOPORT_PinWrite(&g_ioport_ctrl, ROW_A, BSP_IO_LEVEL_LOW)))
-
-#define ROW_B_LOW()                 (VALIDATE_IO_PORT_API(err,\
-                                     R_IOPORT_PinWrite(&g_ioport_ctrl, ROW_B, BSP_IO_LEVEL_LOW)))
-
-/* Row pins set as HIGH */
-#define ROW_A_HIGH()                (VALIDATE_IO_PORT_API(err,\
-                                     R_IOPORT_PinWrite(&g_ioport_ctrl, ROW_A, BSP_IO_LEVEL_HIGH)))
-
-#define ROW_B_HIGH()                (VALIDATE_IO_PORT_API(err,\
-                                     R_IOPORT_PinWrite(&g_ioport_ctrl, ROW_B, BSP_IO_LEVEL_HIGH)))
-
-/* Set row and column pin at initial state i.e. HIGH */
-#define ROW_INIT_LEVEL_SET()        ({ROW_A_HIGH();\
-                                     ROW_B_HIGH();})
+#endif /* Specific board */
 
 /* Read value of the bit from the variable */
 #define READ_BIT(number, position)  ((uint8_t)((ioport_size_t)((number) >> (uint8_t)(position)) & 1U))
 
 #define PORT_RAW_DATA               (0xFFFF)
 
-#define EP_INFO                "\r\n\r\nThe Project demonstrates KINT module functionality for processing \r\n"\
-                               "keys in a 2x2 key matrix. "\
-                               "Please connect matrix keypad to MCU pins\r\nas mentioned in readme file. "\
-                               "On pressing one of the keys connected\r\nto the board, the key-event"\
-                               " is detected and displayed on J-Link RTT Viewer\r\n\r\n\r\n"
+/* Extern variable - Defined in kint_ep.c */
+extern volatile uint32_t g_kint_signal;
+
+/* Function declarations */
+fsp_err_t kint_init(void);
+uint32_t kint_signal_get(void);
+fsp_err_t kint_pin_write(bsp_io_port_pin_t pin, bsp_io_level_t level);
+fsp_err_t kint_port_read(bsp_io_port_t port, ioport_size_t * p_port_data);
+void kint_deinit(void);
 
 #endif /* KINT_EP_H_ */

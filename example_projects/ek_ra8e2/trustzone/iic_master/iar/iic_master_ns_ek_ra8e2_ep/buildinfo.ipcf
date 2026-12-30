@@ -20,7 +20,7 @@
         <group name="RA Smart Configurator">
             <argVar>
                 <name>RASC_EXE_PATH</name>
-                <value>C:\Users\nabui\AppData\Local\Programs\Renesas\RA\sc_v2026-10_fsp_v6.7.0\eclipse\rasc.exe</value>
+                <value>C:\Users\a5138885\AppData\Local\Programs\Renesas\RA\sc_v2026-10_fsp_v6.7.0\eclipse\rasc.exe</value>
             </argVar>
             <argVar>
                 <name>RASC_DEVICE_FAMILY</name>
@@ -88,10 +88,12 @@
                 <path>ra/fsp/inc/api/r_i2c_master_api.h</path>
                 <path>ra/fsp/inc/api/r_ioport_api.h</path>
                 <path>ra/fsp/inc/api/r_transfer_api.h</path>
+                <path>ra/fsp/inc/api/r_uart_api.h</path>
                 <path>ra/fsp/inc/fsp_features.h</path>
                 <path>ra/fsp/inc/fsp_version.h</path>
                 <path>ra/fsp/inc/instances/r_iic_master.h</path>
                 <path>ra/fsp/inc/instances/r_ioport.h</path>
+                <path>ra/fsp/inc/instances/r_sci_b_uart.h</path>
                 <path>ra/fsp/src/bsp/cmsis/Device/RENESAS/Include/R7FA8E2AF.h</path>
                 <path>ra/fsp/src/bsp/cmsis/Device/RENESAS/Include/renesas.h</path>
                 <path>ra/fsp/src/bsp/cmsis/Device/RENESAS/Include/system.h</path>
@@ -137,7 +139,9 @@
                 <path>ra/fsp/src/bsp/mcu/ra8e2/bsp_override.h</path>
                 <path>ra/fsp/src/bsp/mcu/ra8e2/bsp_peripheral.h</path>
                 <path>ra/fsp/src/bsp/mcu/ra8e2/r_ospi_b_device_types.h</path>
+                <path>ra/fsp/src/r_iic_master/r_iic_master.c</path>
                 <path>ra/fsp/src/r_ioport/r_ioport.c</path>
+                <path>ra/fsp/src/r_sci_b_uart/r_sci_b_uart.c</path>
             </group>
         </group>
         <group name="Build Configuration">
@@ -150,6 +154,7 @@
             <path>ra_cfg/fsp_cfg/bsp/bsp_pin_cfg.h</path>
             <path>ra_cfg/fsp_cfg/r_iic_master_cfg.h</path>
             <path>ra_cfg/fsp_cfg/r_ioport_cfg.h</path>
+            <path>ra_cfg/fsp_cfg/r_sci_b_uart_cfg.h</path>
         </group>
         <group name="Generated Data">
             <path>ra_gen/bsp_clock_cfg.h</path>
@@ -163,14 +168,15 @@
             <path>ra_gen/vector_data.h</path>
         </group>
         <group name="Program Entry">
-            <path>src/common_utils.h</path>
+            <path>src/console/syscalls_iar.c</path>
+            <path>src/console/uart_console.c</path>
+            <path>src/console/uart_console.h</path>
             <path>src/hal_entry.c</path>
-            <path>src/i2c_sensor.c</path>
-            <path>src/i2c_sensor.h</path>
-            <path>src/SEGGER_RTT/SEGGER_RTT.c</path>
-            <path>src/SEGGER_RTT/SEGGER_RTT.h</path>
-            <path>src/SEGGER_RTT/SEGGER_RTT_Conf.h</path>
-            <path>src/SEGGER_RTT/SEGGER_RTT_printf.c</path>
+            <path>src/hal_warmstart.c</path>
+            <path>src/iic_master_example_app.c</path>
+            <path>src/iic_master_example_app.h</path>
+            <path>src/iic_sensor.c</path>
+            <path>src/iic_sensor.h</path>
         </group>
         <group name="Objects">
             <path>secure.o</path>

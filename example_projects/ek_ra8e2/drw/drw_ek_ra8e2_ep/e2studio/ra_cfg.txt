@@ -135,7 +135,7 @@ FSP Configuration
     Heap size (bytes): 0x2000
     Bootloader Secondary XIP: Disabled
     MCU Vcc (mV): 3300
-    Parameter checking: Enabled
+    Parameter checking: Disabled
     Assert Failures: Return FSP_ERR_ASSERTION
     Clock Registers not Reset Values during Startup: Disabled
     Main Oscillator Populated: Populated
@@ -164,7 +164,7 @@ FSP Configuration
     PLL2R Div /2
     Clock Src: PLL1P
     CLKOUT Disabled
-    SCICLK Disabled
+    SCICLK Src: PLL1P
     SPICLK Disabled
     CANFDCLK Disabled
     LCDCLK Src: PLL1P
@@ -266,8 +266,8 @@ FSP Configuration
       P411 D13 - - - - Disabled - - "AGT1: AGTOA1; BUS: A20; IRQ4: IRQ4; SCI3: CTS_RTS3; SCI3: DE3; SPI1: MOSI1; USB FS: USB_ID" - None - - 
       P412 C15 - - - - Disabled - - "AGT1: AGTEE1; BUS: A21; SCI3: CTS3; SPI1: RSPCK1; USB FS: USB_EXICEN" - None - - 
       P413 A15 - - - - Disabled - - "BUS: A22; SPI1: SSLB0; ULPT1: ULPTEE1" - None - - 
-      P414 D15 - JLINK_VCOM_RXD4 - - Disabled - - "BUS: A23; CANFD1: CRX1; GPT0: GTIOC0B; GPT_POEG: GTADSM1; IRQ9: IRQ9; SCI4: RXD4; SPI1: SSLB1" - None - - 
-      P415 C14 - JLINK_VCOM_TXD4 - - Disabled - - "BUS: WAIT; CANFD1: CTX1; GPT0: GTIOC0A; GPT_POEG: GTADSM0; IRQ8: IRQ8; SCI4: TXD4; SPI1: SSLB2" - None - - 
+      P414 D15 SCI4_RXD4 JLINK_VCOM_RXD4 L None "Peripheral mode" - - "BUS: A23; CANFD1: CRX1; GPT0: GTIOC0B; GPT_POEG: GTADSM1; IRQ9: IRQ9; SCI4: RXD4; SPI1: SSLB1" - I - - 
+      P415 C14 SCI4_TXD4 JLINK_VCOM_TXD4 L None "Peripheral mode" - - "BUS: WAIT; CANFD1: CTX1; GPT0: GTIOC0A; GPT_POEG: GTADSM0; IRQ8: IRQ8; SCI4: TXD4; SPI1: SSLB2" - O - - 
       P500 P5 - USBFS_VBUS_SEL - - Disabled - - "CAC: CACREF; USB FS: USB_VBUSEN" - None - - 
       P501 R5 - - - - Disabled - - "USB FS: USB_OVRCURA" - None - - 
       P502 P6 - - - - Disabled - - "USB FS: USB_OVRCURB" - None - - 
@@ -491,8 +491,8 @@ FSP Configuration
       P411 D13 - - - - Disabled - - "AGT1: AGTOA1; BUS: A20; IRQ4: IRQ4; SCI3: CTS_RTS3; SCI3: DE3; SPI1: MOSI1; USB FS: USB_ID" - None - - 
       P412 C15 - - - - Disabled - - "AGT1: AGTEE1; BUS: A21; SCI3: CTS3; SPI1: RSPCK1; USB FS: USB_EXICEN" - None - - 
       P413 A15 - - - - Disabled - - "BUS: A22; SPI1: SSLB0; ULPT1: ULPTEE1" - None - - 
-      P414 D15 - JLINK_VCOM_RXD4 - - Disabled - - "BUS: A23; CANFD1: CRX1; GPT0: GTIOC0B; GPT_POEG: GTADSM1; IRQ9: IRQ9; SCI4: RXD4; SPI1: SSLB1" - None - - 
-      P415 C14 - JLINK_VCOM_TXD4 - - Disabled - - "BUS: WAIT; CANFD1: CTX1; GPT0: GTIOC0A; GPT_POEG: GTADSM0; IRQ8: IRQ8; SCI4: TXD4; SPI1: SSLB2" - None - - 
+      P414 D15 - JLINK_VCOM_RXD4 L None Disabled - - "BUS: A23; CANFD1: CRX1; GPT0: GTIOC0B; GPT_POEG: GTADSM1; IRQ9: IRQ9; SCI4: RXD4; SPI1: SSLB1" - I - - 
+      P415 C14 - JLINK_VCOM_TXD4 L None Disabled - - "BUS: WAIT; CANFD1: CTX1; GPT0: GTIOC0A; GPT_POEG: GTADSM0; IRQ8: IRQ8; SCI4: TXD4; SPI1: SSLB2" - O - - 
       P500 P5 - USBFS_VBUS_SEL - - Disabled - - "CAC: CACREF; USB FS: USB_VBUSEN" - None - - 
       P501 R5 - - - - Disabled - - "USB FS: USB_OVRCURA" - None - - 
       P502 P6 - - - - Disabled - - "USB FS: USB_OVRCURB" - None - - 
@@ -662,6 +662,12 @@ FSP Configuration
   Module "Graphics LCD (r_glcdc)"
     Parameter Checking: Default (BSP)
     Color Correction: Off
+    
+  Module "UART (r_sci_b_uart)"
+    Parameter Checking: Default (BSP)
+    FIFO Support: Disable
+    DTC Support: Disable
+    Flow Control Support: Disable
     
   HAL
     Instance "g_ioport I/O Port (r_ioport)"
@@ -849,4 +855,31 @@ FSP Configuration
       Dithering: Pattern B: Pattern 11
       Dithering: Pattern C: Pattern 11
       Dithering: Pattern D: Pattern 11
+      
+    Instance "g_uart_console UART (r_sci_b_uart)"
+      General: Name: g_uart_console
+      General: Channel: 4
+      General: Data Bits: 8bits
+      General: Parity: None
+      General: Stop Bits: 1bit
+      Baud: Baud Rate: 115200
+      Baud: Baud Rate Modulation: Disabled
+      Baud: Max Error (%): 5
+      Flow Control: CTS/RTS Selection: Hardware RTS
+      Flow Control: Software RTS Port: Disabled
+      Flow Control: Software RTS Pin: Disabled
+      Extra: Clock Source: Internal Clock
+      Extra: Start bit detection: Falling Edge
+      Extra: Noise Filter: Disable
+      Extra: Receive FIFO Trigger Level: Max
+      Extra: RS-485: DE Pin: Disable
+      Extra: RS-485: DE Pin Polarity: Active High
+      Extra: RS-485: DE Pin Assertion Time: 1
+      Extra: RS-485: DE Pin Negation Time: 1
+      Extra: TXI/TEI Synchronization Delay Cycles: 0
+      Interrupts: Callback: uart_console_callback
+      Interrupts: Receive Interrupt Priority: Priority 15
+      Interrupts: Transmit Data Empty Interrupt Priority: Priority 15
+      Interrupts: Transmit End Interrupt Priority: Priority 15
+      Interrupts: Error Interrupt Priority: Priority 15
       
